@@ -23,6 +23,16 @@ variant file ────────► gene table ─┘                      
 1. The EEG model has seen only epileptic patients. It can say "slowing after the event", never "this is PNES". Its likelihood ratio in the ledger is against a normal baseline EEG, and "PNES looks like a normal EEG afterwards" is an assumption from the literature.
 2. The video signs are rules with published weights, not a trained network. We will tune thresholds on a handful of acted clips, which proves the pipeline works, not that it is clinically accurate.
 3. It supports a doctor. It does not diagnose, and the prior is the doctor's.
+4. The gene table is a small, checked slice (19 rows, 16 verified against their papers), not a drug-safety system. The laboratory classifies variants; the tool never does, and "no flag" never means "safe".
+
+## What exists today (final build)
+
+- **App** (`app/`): six steps (Case, Capture, Evidence, EEG, Genetics, Report), static build, no network calls while it runs, 49 tests. `npm run dev`. It imports the engine; it does not copy it.
+- **Engine** (`engine/`): evidence ledger, EEG filter, features and model, drug-light checker. 59 tests.
+- **Video signs** (`app/src/signs/`): the extractor, with 32 tests, and a tuning tool (`app/tools/tune.html`). Thresholds are placeholders until they are tuned on acted clips; the camera and upload path has not yet been run on a real video.
+- **Gene table** (`engine/genes.json`): 19 rows, 16 verified, 3 hidden (opinion only). Re-checked in `verification-genes.md`.
+- **Literature sweep** (`lr_candidates.md`): the nine qualitative signs still have no likelihood ratio in the ledger; three have counts that can be derived from abstracts, and none is solid enough to adopt without reading the full papers.
+- **Pitch pack** (`pitch/`) and a separate **brain preview** (an illustration; its mesh has no licence, so it is private-use only).
 
 ## How to study this
 

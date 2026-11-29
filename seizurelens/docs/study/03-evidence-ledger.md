@@ -23,16 +23,19 @@ For a sign S: `LR(S present) = P(S | epileptic) / P(S | PNES)`, and `LR(S absent
 |---|---|---|---|---|
 | Eyes closed during event | 0.030 (-> PNES) | 20.6 (-> epileptic) | Chung 2006, doi:10.1212/01.wnl.0000218160.31537.87 | Counts: PNES closed 50, open 2; epileptic closed 4, open 152. One centre |
 | Bite on the side of the tongue | 21.4 (CI 1.3 to 345) | 0.785 (CI 0.705 to 0.875) | Brigo 2012, doi:10.1016/j.yebeh.2012.06.020 | Huge CI. Biting anywhere on the tongue is useless (LR 1.5) |
-| Prolactin raised, drawn 10-20 min after | 15 | 0.417 | Chen 2005 (AAN), doi:10.1212/01.wnl.0000178391.96957.d0 | For generalized tonic-clonic. Cannot separate seizure from fainting. No CI published, we assume sd 0.5 |
-| High cardiosympathetic index (heart-rate variability) | 3.3 | 0.16 | Ponnusamy 2012, doi:10.1111/j.1528-1167.2012.03518.x | 26 vs 24 patients, tested on the same patients it was fitted on: optimistic |
+| Prolactin raised, drawn 10-20 min after | 15 | 0.417 | Chen 2005 (AAN), doi:10.1212/01.wnl.0000178391.96957.d0 | Pooled sensitivity 60.0% for generalized tonic-clonic (46.1% for complex partial), specificity about 96%. Cannot separate seizure from fainting. No CI published, we assume sd 0.5 |
+| High cardiosympathetic index (heart-rate variability) | 3.3 | 0.16 | Ponnusamy 2012, doi:10.1111/j.1528-1167.2012.03518.x | 26 patients with temporal lobe epilepsy vs 24 with PNES, one seizure each, tested on the same patients it was fitted on (88% and 73% classified correctly): optimistic, and temporal lobe epilepsy only |
 
-Qualitative signs favour PNES but have **no usable LR**, so they are listed in the report and never change the number: long duration, fluctuating course, asynchronous movements, pelvic thrusting, side-to-side head movement, ictal crying, memory of the event, no confusion afterwards (Avbersek 2010, doi:10.1136/jnnp.2009.197996). Snoring-like breathing afterwards favours a generalized epileptic seizure (Rosemergy 2013, doi:10.1016/j.yebeh.2012.12.024).
+Qualitative signs favour PNES but have **no usable LR**, so they are listed in the report and never change the number: long duration, fluctuating course, asynchronous movements, pelvic thrusting, side-to-side head movement, ictal crying, memory of the event, no confusion afterwards (Avbersek 2010, doi:10.1136/jnnp.2009.197996). Snoring-like breathing afterwards favours a generalized epileptic seizure (Rosemergy 2013, doi:10.1016/j.yebeh.2012.12.024; convulsive events only: 59 generalized tonic-clonic versus 13 PNES events).
 
-## Three safeguards that make it honest
+A literature sweep for counts that could turn these signs into likelihood ratios is in `lr_candidates.md`. Result: three signs (long duration, fluctuating course, pelvic thrusting) have counts that can be derived from abstracts, with serious caveats; for the other six none could be read. **None has been added to the ledger.**
+
+## Four safeguards that make it honest
 
 1. **Correlation guard.** Signs in the same group (for example two eye signs) are not independent. Multiplying both double-counts. Keep only the strongest per group.
 2. **Range, not a point.** Each LR has an uncertainty (sd of log LR). Add the variances of the kept signs; range = `logOdds +/- 1.96 x sqrt(sum of variances)`, mapped back to a probability. A wide range is a message: "evidence is thin".
 3. **Conflict flag.** If one sign pushes at least 5x toward epileptic and another at least 5x toward PNES, show "signs disagree: video-EEG needed" instead of a confident average.
+4. **Unknown counts for nothing.** A sign that is `null` or `undefined` is skipped. (A bug where `null` was read as "absent" was found and fixed: it turned an unseen face into a 95% epileptic reading.)
 
 ## Worked example (hand-checked: the code's tests must reproduce these)
 

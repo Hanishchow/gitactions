@@ -1,6 +1,6 @@
 # 6. Questions judges will ask, and honest answers
 
-Practise saying these out loud. Short answers beat long ones.
+Practise saying these out loud. Short answers beat long ones. The extended version, with answers based on the final results, is `pitch/qa.md`; where it sharpens a question below it says so (5 and 9 especially).
 
 **1. Is this a diagnosis?**
 No. It organises published evidence into a probability with a range, and tells the doctor what to do next. The doctor owns the prior and the decision.
@@ -15,7 +15,7 @@ No, and nobody can yet: there is no public PNES video or EEG dataset. We say so 
 No labelled data to train it on, no way to explain a result to a doctor, and it would not run privately in a phone browser. Explainable evidence beats an unverifiable score for a medical decision.
 
 **5. Where does 89% / 95% come from?**
-Tatum 2020 (doi:10.1001/jamaneurol.2019.4785): human experts watching phone videos. It shows the idea has clinical value. It is not our app's accuracy.
+Tatum 2020 (doi:10.1001/jamaneurol.2019.4785): human experts watching phone videos of 44 outpatients predicted the video-EEG diagnosis of epileptic seizures correctly 89.1% of the time; adding the video to history and examination raised correct diagnoses from 78.6% to 95.2%. It shows the idea has clinical value. It is not our app's accuracy.
 
 **6. What if the signs disagree?**
 The screen says so ("conflict: signs disagree") and recommends video-EEG instead of averaging them into a confident number. Worked example: eyes closed plus a side-of-tongue bite gives 39%, range 3-92%, conflict flag.

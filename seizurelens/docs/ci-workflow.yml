@@ -1,0 +1,41 @@
+# DRAFT for a human to install: copy this file to .github/workflows/ci.yml in the repository.
+# Runs the JavaScript and TypeScript tests (engine, video signs, app) and the type check on every push and pull request.
+# It does not run the Python training tests (they need numpy and scipy) and it does not deploy anything.
+# No secrets are used. Review the action versions before installing.
+name: seizurelens-ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.18'
+
+      - name: Engine tests (ledger, EEG, genes)
+        working-directory: seizurelens/engine
+        run: node --test
+
+      - name: App install (no install scripts)
+        working-directory: seizurelens/app
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: App tests (app + video signs)
+        working-directory: seizurelens/app
+        run: npm test
+
+      - name: Type check
+        working-directory: seizurelens/app
+        run: npm run typecheck
+
+      - name: Build
+        working-directory: seizurelens/app
+        run: npm run build

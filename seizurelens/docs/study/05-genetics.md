@@ -5,7 +5,7 @@ Question it answers: before the first prescription, does this patient's genetic 
 ## Why genetics belongs in epilepsy
 
 - Exome sequencing finds a genetic cause in about 34% of epilepsy patients, and in 34.7% of epileptic encephalopathy (Chang 2025 meta-analysis of 416 studies, doi:10.1186/s13643-025-02896-y). Exome beat panels (34.2% vs 24.0%) and microarray (13.3%).
-- Guidelines strongly recommend testing everyone with unexplained epilepsy, with a genetic counsellor to interpret (NSGC 2022, doi:10.1002/jgc4.1646). Counsellors are scarce, which is the gap this fills.
+- Guidelines strongly recommend testing everyone with unexplained epilepsy, with a genetic counsellor to interpret (NSGC practice guideline, Smith 2023, online 2022, doi:10.1002/jgc4.1646). Counsellors are scarce, which is the gap this fills.
 
 ## Two kinds of genetic information
 
@@ -21,13 +21,29 @@ Question it answers: before the first prescription, does this patient's genetic 
 Input: a list of variants the lab already called as pathogenic or likely pathogenic, plus HLA results. We do not interpret raw DNA and we do not classify variants ourselves.
 Output: per drug, green / amber / red, with the row's source. Variants of uncertain significance never turn anything red.
 
-## Verification status (be honest about it)
+## Verification status (re-checked in Round 2: see `verification-genes.md`)
 
-| Row | Status |
-|---|---|
-| SCN1A: avoid lamotrigine | verified (Guerrini 1998) |
-| HLA-B*15:02: carbamazepine | verified (Khor 2014, Amstutz 2014) |
-| Other genes (POLG and valproate, CYP2C9 and phenytoin, SCN2A/SCN8A, TSC1/2, ...) | **to verify in task T7 before they appear in the app.** Do not demo a row without a source |
+19 rows; 16 verified, 3 hidden. Advice levels: `avoid` (red), `caution` (amber), `prefer` (green, favoured), `consider` (green, "worth considering": tiny series).
+
+| Row | Level | Basis |
+|---|---|---|
+| SCN1A + lamotrigine | avoid | worse in 17 of 21 young patients with Dravet-type epilepsy (Guerrini 1998); one uncontrolled series |
+| HLA-B*15:02 + carbamazepine | avoid | CPIC strong recommendation for people not yet on the drug (Phillips 2018, doi:10.1002/cpt.1004); OR 38.54 (95% CI 6.83-217.34) in Indians (Khor 2014); positive predictive value about 7.7% |
+| HLA-B*15:02 + oxcarbazepine | avoid | CPIC strong recommendation; positive predictive value about 0.73% |
+| HLA-A*31:01 + carbamazepine | avoid | CPIC strong recommendation if alternatives exist; consider with closer monitoring if none |
+| HLA-B*15:02 + phenytoin | caution | CPIC: consider another drug unless the benefit clearly outweighs the risk |
+| CYP2C9 + phenytoin | caution | CPIC dosing guideline (dose numbers not copied) |
+| POLG + valproate | avoid | 53 of 102 exposed patients with recessive variants died (Ratnaike 2024); needs two alleles |
+| SCN2A + sodium channel blockers | caution | helpful under 3 months of age, rarely helpful and sometimes harmful after (Wolff 2017); the tool does not know the age at onset |
+| KCNQ2 + carbamazepine, oxcarbazepine | prefer | cohort of 282, loss-of-function variants (Millevert 2026) |
+| KCNQ2 + phenytoin | consider | 15 patients (Pisano 2015) |
+| SCN8A + phenytoin | consider | 4 children (Boerma 2016) |
+| TSC1 / TSC2 + vigabatrin | prefer | infantile spasms; first-line in 28 guidelines; retinal toxicity caveat (Chiron 2016) |
+| ALDH7A1 + pyridoxine | prefer | consensus guideline; needs two alleles |
+| SLC2A1 + ketogenic diet | prefer | international consensus (Klepper 2020) |
+| SCN1A + carbamazepine / oxcarbazepine / phenytoin | hidden | opinion piece only (Delgado-Escueta 2008) |
+
+A clinician must confirm the list (last section of `verification-genes.md`) before any gene row is shown to patients. Nothing is claimed about Glut1 deficiency drug avoidance, lacosamide, eslicarbazepine, or SCN1A with sodium channel blockers other than lamotrigine: no source was read.
 
 ## Check yourself
 

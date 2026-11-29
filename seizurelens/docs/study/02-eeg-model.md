@@ -61,6 +61,30 @@ Full tables: `reports/eeg_review.md`. Interpretation: `reports/eeg_commentary.md
 
 Read it like this: the EEG sign is a real but weak piece of evidence. In the ledger it moves the probability about as much as the heart-rate sign, and far less than eye closure.
 
+## How the app turns windows into one sign (final build)
+
+The ledger needs one answer for the whole recording, not 199 window scores. The rule (`app/src/eegPipeline.ts`, tested in `app/tests/eeg.test.ts`):
+
+- Use the 4-second windows that start after the headband went on and end within 120 seconds of that moment.
+- **Present** if at least 50% of them are flagged (the model's own event-level rule), **absent** if fewer than 25%, **borderline** in between. Borderline, and fewer than 10 windows, add nothing to the probability.
+- Headband on more than 5 minutes after the event: a warning, because the model was trained on the first 5 minutes.
+- Present uses LR+ 2.08 and absent LR- 0.48 from the leave-one-patient-out result, through `toLedgerSign`.
+
+The 25% band was added after the replayed demo recording came out at 44%; without it that would have been called "absent" and would have pushed the probability the wrong way. It is a design choice, not a validated threshold.
+
+What the replayed recording (event `chb01_03`, baseline `chb01_01`, seizure 96-136 s) gives, all deterministic:
+
+| Period | Windows flagged |
+|---|---|
+| before the seizure, 0-90 s | 0 of 44 |
+| during the seizure, 96-136 s | 10 of 19 |
+| the 2 minutes after it, 136-256 s | 26 of 59 (44%): borderline |
+| 256-400 s | 0 of 71 |
+
+Every window from 120 to 160 s is flagged and none from 200 s on, so the recording **does** show slowing after the seizure that fades within about a minute, but not enough of the two minutes to pass the 50% rule. With the headband put on 30 seconds late the share falls to 19% ("absent"). One replayed example shows that the pipeline runs; it says nothing about accuracy.
+
+**Say this next to the replay: it is in-sample.** The recording is from patient `chb01`, one of the eight patients the shipped model was trained on (`ml/fetch_data.py`). So the clear slowing it shows is not a test of the model. When chb01 was held out, the model scored an AUROC of 0.57 (second-worst of the 8) and caught 2 of 6 seizures (`reports/eeg_review.md`). The app shows this sentence on the EEG step and in the report.
+
 ## Limits (all of these go in the pitch)
 
 - Children's data, hospital EEG caps, not a consumer headband. A different device has different noise, so the model is a demonstration, not a validated product.

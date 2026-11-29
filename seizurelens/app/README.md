@@ -10,7 +10,7 @@ npm install --ignore-scripts      # first time only
 npm run mediapipe:copy            # first time only: copies MediaPipe's wasm files into public/
 npm run dev                       # development server
 npm run build                     # type-check, then a static build in dist/ (open dist/ with any static server)
-npm test                          # 47 app tests + 32 sign-extractor tests
+npm test                          # 49 app tests + 32 sign-extractor tests
 npm run dev, then open /tools/tune.html   # threshold-tuning tool (see tools/FILMING-GUIDE.md)
 npm run typecheck
 ```
@@ -49,6 +49,7 @@ What the demo recording shows (all deterministic, asserted in `tests/eeg.test.ts
 
 ## Honest limits
 
+- The replayed recording is from patient chb01, one of the 8 patients the shipped model was trained on: **in-sample, not a test**. Held out, chb01 scored AUROC 0.57 (second-worst) and 2 of 6 seizures were caught. The EEG step and the report say so.
 - The EEG model has seen only epileptic patients (CHB-MIT). Its sign is "post-event slowing versus this person's own calm baseline", likelihood ratio about 2 (1.5 to 3.0). It never says "this is PNES". It assumes a PNES event leaves a normal EEG afterwards, which a clinician must confirm.
 - Video signs are rules with thresholds that are placeholders until they are tuned on acted clips (see `tools/tune.html` once built).
 - The MediaPipe code path (upload, camera) was **type-checked and unit-tested for its conversions, but never run on a real video here**: no camera, no clips and no model files were available.
