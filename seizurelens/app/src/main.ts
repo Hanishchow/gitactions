@@ -35,6 +35,7 @@ function drawStepper(): void {
 }
 
 function go(i: number): void {
+  main.firstElementChild?.dispatchEvent(new Event('seizurelens:dispose'));
   app.step = Math.max(0, Math.min(STEPS.length - 1, i));
   history.replaceState(null, '', `#${STEPS[app.step]!.toLowerCase()}`);
   drawStepper();

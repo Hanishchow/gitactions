@@ -183,7 +183,7 @@ export function viewCapture(app: App): HTMLElement {
         } }, 'Use the demo case'),
       ]);
     } else if (mode === 'upload') {
-      append(panel, [uploadPanel(app, statusLine, showResult)]);
+      append(panel, [uploadPanel(app, statusLine, showResult, captureAbort.signal)]);
     } else {
       append(panel, [cameraPanel(app, statusLine, showResult, renderClock, captureAbort.signal)]);
     }
@@ -208,7 +208,7 @@ export function viewCapture(app: App): HTMLElement {
   draw(app.case.source);
   renderClock();
 
-  return h('div', { class: 'step' },
+  const root = h('div', { class: 'step' },
     card('Coaching: what to film',
       h('ul', {},
         h('li', {}, 'Film the face and keep the whole body in frame.'),
@@ -221,6 +221,8 @@ export function viewCapture(app: App): HTMLElement {
     card('Source of the video', h('fieldset', { class: 'modes' }, h('legend', {}, 'Choose one'), ...radios), panel, statusLine),
     card('Signs measured from the video', resultBox),
   );
+  root.addEventListener('seizurelens:dispose', () => captureAbort?.abort());
+  return root;
 }
 
 export function renderEventClock(app: App, box: HTMLElement): void {
@@ -242,9 +244,10 @@ export function renderEventClock(app: App, box: HTMLElement): void {
   ]);
 }
 
-function uploadPanel(app: App, status: HTMLElement, showResult: () => void): HTMLElement {
+function uploadPanel(app: App, status: HTMLElement, showResult: () => void, signal: AbortSignal): HTMLElement {
   const video = h('video', { class: 'preview', muted: true, playsinline: true, controls: true });
   let objectUrl: string | null = null;
+  signal.addEventListener('abort', () => { if (objectUrl) URL.revokeObjectURL(objectUrl); objectUrl = null; });
   const run = h('button', { type: 'button', disabled: true }, 'Analyse the clip in this browser');
   const input = h('input', {
     type: 'file', accept: 'video/*', id: 'clip',
@@ -270,7 +273,7 @@ function uploadPanel(app: App, status: HTMLElement, showResult: () => void): HTM
       const detector = await createMediaPipeDetector();
       const samples = await sampleClip(video, detector, { fps: 10, onProgress: (d, t) => (status.textContent = `Analysing frames: ${d} of ${t}`) });
       detector.close();
-      if (objectUrl !== analysedUrl || app.case.source !== 'upload') return;
+      if (signal.aborted || objectUrl !== analysedUrl || app.case.source !== 'upload') return;
       app.case.video = extractSigns(samples);
       app.case.source = 'upload';
       status.textContent = `Done: ${samples.length} frames analysed on this device.`;
