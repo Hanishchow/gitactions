@@ -11,6 +11,7 @@ Updated: 2026-11-29. All seven items of MASTER-TASKS-claude-2.md are done or lis
 - [x] 5. Pitch pack in `pitch/` (b06, b09); no .pptx (BLOCKED #2)
 - [x] 6. Documentation and sceptical review (b08; findings in `ALL-DONE.md`)
 - [x] 7. `ALL-DONE.md`
+- [x] 8. Round 3 (AUTORESEARCH-TASK): `ml/autoresearch/results/` (batch b10). Dev AUROC 0.703 -> 0.837, mostly from one change (causal smoothing, K=30); run on a numpy stand-in because scipy is blocked here; re-run with real scikit-learn
 
 ## How to run the tests
 

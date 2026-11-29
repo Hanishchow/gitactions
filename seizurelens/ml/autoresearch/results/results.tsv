@@ -1,0 +1,67 @@
+experiment	val_auroc	lr_pos	events	worst	status	description
+0	0.7032	1.79	22/30	0.592	baseline	baseline as shipped: logistic regression, 9 relative features, C=1, balanced, no smoothing (numpy stand-in for scikit-learn; expected 0.7033 / 1.78 / 22/30 / 0.592)
+1	0.7044	1.78	22/30	0.592	discard	C 1.0 -> 0.1 (stronger regularisation)
+2	0.7120	1.81	22/30	0.590	discard	C 1.0 -> 0.01
+3	0.7031	1.79	22/30	0.592	discard	C 1.0 -> 10 (weaker regularisation)
+4	0.7093	1.86	18/30	0.591	discard	no class weighting (class_weight=None)
+5	0.7490	2.09	22/30	0.608	discard	causal smoothing K=5 windows (10 s) [also passed the keep rule; a better candidate in the same batch won]
+6	0.7681	2.33	22/30	0.624	discard	causal smoothing K=10 (20 s) [also passed the keep rule; a better candidate in the same batch won]
+7	0.7855	2.47	22/30	0.651	discard	causal smoothing K=20 (40 s) [also passed the keep rule; a better candidate in the same batch won]
+8	0.7927	2.33	20/30	0.674	keep	causal smoothing K=30 (60 s), the largest allowed
+9	0.7061	1.70	20/30	0.594	discard	add line_length (patient-normalised) to the features
+10	0.6871	1.79	18/30	0.580	discard	add log_var (patient-normalised) to the features
+11	0.7038	1.80	21/30	0.593	discard	drop delta_asym
+12	0.7089	1.73	20/30	0.596	discard	drop sef90
+13	0.7192	2.25	23/30	0.523	discard	only the 5 features with the largest effect size (slowing_index, hjorth_complexity, rel_delta, rel_alpha, sef90)
+14	0.7934	2.34	20/30	0.674	discard	with K=30: C 1.0 -> 0.1
+15	0.7968	2.47	20/30	0.672	discard	with K=30: C 1.0 -> 0.01
+16	0.7926	2.34	20/30	0.674	discard	with K=30: C 1.0 -> 10
+17	0.7900	2.39	17/30	0.674	discard	with K=30: no class weighting
+18	0.7966	2.24	19/30	0.677	discard	with K=30: add line_length
+19	0.7686	2.25	16/30	0.672	discard	with K=30: add log_var
+20	0.7917	2.30	19/30	0.677	discard	with K=30: drop delta_asym
+21	0.7984	2.21	19/30	0.679	discard	with K=30: drop sef90 [also passed the keep rule; a better candidate in the same batch won]
+22	0.7908	2.65	20/30	0.663	discard	add squares of slowing_index and hjorth_complexity
+23	0.7763	2.13	20/30	0.649	discard	add product slowing_index x hjorth_complexity
+24	0.8073	3.06	22/30	0.666	keep	add product rel_delta x rel_alpha
+25	0.7581	1.89	19/30	0.559	discard	training only: weight postictal windows by exp(-seconds since the seizure end / 120)
+26	0.7481	1.89	22/30	0.546	discard	training only: use only windows from files that contain a postictal period
+27	0.7919	2.68	23/30	0.666	discard	also add product rel_theta x rel_beta
+28	0.8181	3.08	22/30	0.708	discard	also add product rel_delta x rel_beta [also passed the keep rule; a better candidate in the same batch won]
+29	0.8058	2.93	23/30	0.679	discard	also add product slowing_index x rel_alpha
+30	0.8226	3.20	23/30	0.653	discard	also add square of rel_delta [also passed the keep rule; a better candidate in the same batch won]
+31	0.8184	3.15	22/30	0.656	discard	also add square of rel_alpha [also passed the keep rule; a better candidate in the same batch won]
+32	0.7919	2.78	21/30	0.701	discard	also add product hjorth_mobility x hjorth_complexity
+33	0.8229	3.11	22/30	0.726	discard	also add product rel_delta x sef90 [also passed the keep rule; a better candidate in the same batch won]
+34	0.8015	3.13	21/30	0.698	discard	also add product rel_alpha x rel_beta
+35	0.8119	3.05	23/30	0.686	discard	with the product: C 1.0 -> 0.01
+36	0.8080	3.06	22/30	0.669	discard	with the product: C 1.0 -> 0.1
+37	0.8243	3.11	23/30	0.728	keep	with the product: drop sef90
+38	0.8044	3.12	20/30	0.655	discard	with the product: drop delta_asym
+39	0.8142	3.07	23/30	0.692	discard	with the product: drop hjorth_mobility [also passed the keep rule; a better candidate in the same batch won]
+40	0.8064	3.07	22/30	0.651	discard	with the product: add line_length
+41	0.8296	3.14	24/30	0.733	discard	on the current best: also add product rel_delta x rel_beta [also passed the keep rule; a better candidate in the same batch won]
+42	0.8352	3.20	23/30	0.726	discard	on the current best: also add square of rel_delta [also passed the keep rule; a better candidate in the same batch won]
+43	0.8315	3.13	24/30	0.741	discard	on the current best: add product rel_delta x sef90 (sef90 itself stays out) [also passed the keep rule; a better candidate in the same batch won]
+44	0.8366	3.20	24/30	0.728	keep	on the current best: also add square of rel_alpha
+45	0.8224	3.14	22/30	0.721	discard	on the current best: smoothing K 30 -> 25
+46	0.8201	3.08	23/30	0.714	discard	on the current best: smoothing K 30 -> 20
+47	0.8246	3.10	24/30	0.728	discard	on the current best: C 1.0 -> 0.01
+48	0.8249	3.23	23/30	0.734	discard	on the current best: drop hjorth_mobility
+49	0.8222	3.18	22/30	0.722	discard	on the current best: drop delta_asym
+50	0.8282	3.18	22/30	0.720	discard	on the current best: drop rel_theta
+51	0.8216	3.04	23/30	0.726	discard	on the current best: drop rel_beta
+52	0.8217	3.01	23/30	0.730	discard	on the current best: also add product slowing_index x rel_alpha
+53	0.8089	2.94	20/30	0.724	discard	on the current best: no class weighting
+54	0.8020	3.03	20/30	0.705	discard	training only: drop training windows where any normalised feature hit the +/-10 clip
+55	0.8377	3.01	22/30	0.735	discard	on the current best: add squares of slowing_index and hjorth_complexity
+56	0.8349	3.23	23/30	0.727	discard	on the current best: also add square of rel_delta
+57	0.8325	3.33	22/30	0.725	discard	on the current best: also add product rel_theta x rel_alpha
+58	0.8352	3.20	23/30	0.730	discard	on the current best: also add product hjorth_complexity x rel_alpha
+59	0.8362	3.21	24/30	0.728	discard	on the current best: C 1.0 -> 0.1
+60	0.8366	3.20	24/30	0.728	discard	on the current best: C 1.0 -> 3
+61	0.8398	3.11	24/30	0.747	discard	on the current best: drop slowing_index
+62	0.8370	3.11	24/30	0.728	discard	on the current best: drop hjorth_complexity
+63	0.8326	3.11	20/30	0.723	diagnostic	DIAGNOSTIC (not kept): every pairwise product and square of the 8 features (44 columns), C=0.01: is there more signal in the allowed transforms?
+64	0.7620	3.35	19/30	0.567	diagnostic	DIAGNOSTIC (not kept): same 44 columns, C=1 (weak regularisation: shows how fast it overfits)
+65	0.7631	2.21	26/30	0.646	diagnostic	DIAGNOSTIC (not kept): the final features without any smoothing (K=1): how much of the final gain is the smoothing?

@@ -1,0 +1,72 @@
+{
+  "note": "Reference only: fitted on the 6 dev patients of the autoresearch kit, to let a JavaScript port be checked. Refit on your own training patients before shipping; the threshold depends on them.",
+  "inputs": "the 11 window features after per-patient baseline normalisation: (x - baseline median) / baseline IQR, clipped to +/-10",
+  "columns": [
+    "rel_delta",
+    "rel_theta",
+    "rel_alpha",
+    "rel_beta",
+    "slowing_index",
+    "hjorth_mobility",
+    "hjorth_complexity",
+    "delta_asym",
+    "rel_delta*rel_alpha",
+    "rel_alpha^2"
+  ],
+  "column_formulas": {
+    "rel_delta": "rel_delta",
+    "rel_theta": "rel_theta",
+    "rel_alpha": "rel_alpha",
+    "rel_beta": "rel_beta",
+    "slowing_index": "slowing_index",
+    "hjorth_mobility": "hjorth_mobility",
+    "hjorth_complexity": "hjorth_complexity",
+    "delta_asym": "delta_asym",
+    "rel_delta*rel_alpha": "rel_delta * rel_alpha",
+    "rel_alpha^2": "rel_alpha * rel_alpha"
+  },
+  "scaler_mean": [
+    -0.2605627394897589,
+    -0.00425011502936048,
+    0.4088873101807656,
+    1.2179769773793385,
+    0.30078045688284183,
+    1.0758884591213957,
+    -0.14248478318814045,
+    0.11298839506570406,
+    -1.3059656419185373,
+    2.5972058143890724
+  ],
+  "scaler_scale": [
+    1.271306934227751,
+    0.975563566947087,
+    1.5588511741789384,
+    2.910019791610425,
+    1.7083640086638967,
+    2.857097711292887,
+    1.3881422152804377,
+    1.1067036092364353,
+    4.202815755605187,
+    8.968462520177223
+  ],
+  "coef": [
+    0.5336180479993038,
+    0.16593459743041605,
+    -0.9854508402173769,
+    0.6820339979576514,
+    0.24505616918199857,
+    -0.48182672192856546,
+    0.17358273431362797,
+    -0.12911655397805152,
+    -0.6107635247057762,
+    0.4294595974602791
+  ],
+  "intercept": -0.47189731794070877,
+  "score": "score = intercept + sum(coef[i] * (column[i] - scaler_mean[i]) / scaler_scale[i])",
+  "causal_smoothing_K": 30,
+  "smoothing": "smoothed[i] = mean(score[max(0, i-K+1) .. i]) within one recording (a window sees at most the K-1 windows before it, never later ones); restart at the start of each recording",
+  "threshold_youden_on_smoothed_dev_scores": 0.01720005567927118,
+  "C": 1.0,
+  "class_weight": "balanced",
+  "rows_used_to_fit": 49545
+}

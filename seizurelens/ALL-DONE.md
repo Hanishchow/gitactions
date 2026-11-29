@@ -11,6 +11,15 @@ Everything on the master list is either done or listed in `BLOCKED.md` with what
 - [x] 5. Pitch pack in `pitch/` (summary 148 words, demo script, 8 slides with notes, Q&A). **No .pptx** (BLOCKED #2)
 - [x] 6. Quality and documentation (docs/study 01-06, README, CI draft, sceptical review below)
 - [x] 7. This file
+- [x] 8. Round 3: autoresearch on the EEG model (batch b10; `ml/autoresearch/results/`): see below
+
+## Round 3: autoresearch on the post-event EEG model
+
+62 experiments plus 3 diagnostics on the 6 dev patients (stopped by "15 in a row with no keep"). Dev AUROC 0.703 -> **0.837**, LR+ 1.79 -> 3.20, events 22/30 -> 24/30, worst patient 0.592 -> 0.728. **The real gain is one change, causal smoothing over the last 30 windows (+0.09, better in 5 of 6 patients);** the three feature changes after it (+0.044 together) were picked from about 40 tries on the same six patients and are probably partly noise. Still a logistic regression on whitelisted transforms plus a causal moving average, so it can be ported. `train_smoothing_only.py` is the safer alternative: test both on the two held-out patients.
+
+- **Run on a numpy stand-in, not real scikit-learn**: scipy's DLL is blocked on this PC by an Application Control policy (I did not work around it). The baseline reproduced within 0.0001 AUROC, but **re-run both files once with real scikit-learn**.
+- The app's EEG rule (50% / 25% of windows flagged) assumes independent window flags and will not fit a 60-second moving average unchanged; it would need re-deriving if this model ships. I did not touch the engine or the app.
+- Full details, per-patient tables and caveats: `ml/autoresearch/results/autoresearch-report.md`.
 
 ## Test counts (all passing when last run, Node v24.22.3)
 
