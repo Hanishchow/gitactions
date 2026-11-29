@@ -212,8 +212,7 @@ test('required sentences are present exactly', () => {
   assert.ok(content.PROGRESS.every((p) => ['done', 'turn', 'next'].includes(p.state)));
 });
 test('forbidden claims never appear in the page copy', () => {
-  // the project's own question ("which anti-seizure drug is safe for this patient's genes?") is allowed; claims that a drug IS safe are not
-  const text = [readFileSync(join(site, 'index.html'), 'utf8'), readFileSync(join(site, 'js', 'content.js'), 'utf8')].join('\n').replace(/which anti-seizure drug is safe for this patient/gi, '');
+  const text = [readFileSync(join(site, 'index.html'), 'utf8'), readFileSync(join(site, 'js', 'content.js'), 'utf8')].join('\n');
   for (const re of [/AI-powered/i, /FDA[- ]?(cleared|approved)/i, /CE[- ]?(marked|cleared)/i, /\bdetects? (epilepsy|PNES)\b/i, /testimonial/i, /\bclinically validated\b(?! in| in patients)/i, /\bdiagnoses (epilepsy|PNES)\b/i, /\b(is|are) safe\b/i]) {
     assert.ok(!re.test(text.replace(/(not|never|no)[^.]*clinically validated[^.]*\./gi, '')), `forbidden phrase ${re}`);
   }
