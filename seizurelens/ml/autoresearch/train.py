@@ -23,17 +23,22 @@ def features(split):
     return split["X"][:, idx]
 
 
-def smooth(scores, fid, k):
-    """Causal rolling mean within each file: row i averages rows i-k+1..i of the same file."""
+def smooth(scores, fid, k, lab):
+    """Causal rolling mean within each file: row i averages rows i-k+1..i of the same file, SKIPPING ictal rows
+    (lab == 1). That simulates a headband put on AFTER the event: the seizure itself is never recorded, so it
+    must not leak into the first minutes of the post-event windows. Ictal rows keep their raw score (never scored)."""
     if k <= 1:
         return scores
-    out = np.empty_like(scores)
+    out = scores.astype(float).copy()
     for f in np.unique(fid):
         m = np.where(fid == f)[0]
-        c = np.cumsum(np.insert(scores[m], 0, 0.0))
+        v = (lab[m] != 1).astype(float)
+        cs = np.cumsum(np.insert(np.where(v > 0, scores[m], 0.0), 0, 0.0))
+        cv = np.cumsum(np.insert(v, 0, 0.0))
         n = np.arange(1, len(m) + 1)
         lo = np.maximum(n - k, 0)
-        out[m] = (c[n] - c[lo]) / (n - lo)
+        cnt = cv[n] - cv[lo]
+        out[m] = np.where(cnt > 0, (cs[n] - cs[lo]) / np.maximum(cnt, 1), scores[m])
     return out
 
 
@@ -42,8 +47,8 @@ def fit_predict(train, test):
     y = (train["lab"][keep] == prepare.POST).astype(int)
     model = make_pipeline(StandardScaler(), LogisticRegression(C=C, class_weight="balanced", max_iter=2000))
     model.fit(features(train)[keep], y)
-    s_tr = smooth(model.decision_function(features(train)), train["fid"], SMOOTH_K)
-    s_te = smooth(model.decision_function(features(test)), test["fid"], SMOOTH_K)
+    s_tr = smooth(model.decision_function(features(train)), train["fid"], SMOOTH_K, train["lab"])
+    s_te = smooth(model.decision_function(features(test)), test["fid"], SMOOTH_K, test["lab"])
     return s_tr, s_te
 
 

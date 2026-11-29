@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-HELD_OUT = {"chb03", "chb10"}
+HELD_OUT = {"chb03", "chb10", "chb14", "chb23"}  # kept by the owner; patients missing from the data are skipped
 # ml/train.py must be importable by name (Python 3.14 worker processes re-import it), and it must win over
 # this folder's own train.py (the agent's file), so put the ml folder first on the path.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))

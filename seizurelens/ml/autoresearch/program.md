@@ -28,7 +28,7 @@ Stop after **80 experiments**, or after 15 in a row with no keep, then write the
 
 ## Hard rules
 - Edit only `train.py`. Never edit `prepare.py` or the data. No network. Read no other project files.
-- **No leakage.** Nothing from the test patient may influence training. You are not given patient names; do not try to recover them or special-case anyone. Smoothing must be **causal**: row `i` may use only rows `i-k+1..i` of the same file (`fid`).
+- **No leakage.** Nothing from the test patient may influence training. You are not given patient names; do not try to recover them or special-case anyone. Smoothing must be **causal** (row `i` may use only rows `i-k+1..i` of the same file, `fid`) and must **skip ictal rows** (`lab == 1`): the headband goes on after the event, so the seizure itself is never recorded. `train.py` already has `smooth(scores, fid, k, lab)` doing exactly this; keep it that way. Without this rule a smoothing window leaks seizure-time signal into the first minutes after the seizure and inflates the score.
 - **Must stay deployable in the browser.** The best model must be a `LogisticRegression` on features built **only** from: the raw columns; `log` of a positive column; a ratio or a product of two columns; a square; plus an optional causal moving average of the decision score with `K <= 30`. Trees, kernels, neural networks, KNN: allowed **only as diagnostics** (to see whether more signal exists). Log them as `diagnostic` and never keep them as the best.
 - Honesty about noise: with 6 patients, differences under about 0.01 AUROC are noise, and every kept change overfits the dev patients a little. The owner will test your final `train_best.py` once on 2 patients you never see. Do not try to guess or approximate them.
 

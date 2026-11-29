@@ -204,6 +204,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--post-s", type=int, default=POST_S, help="seconds after a seizure that count as postictal")
     ap.add_argument("--out-suffix", default="", help="appended to output file names, e.g. _120s")
+    ap.add_argument("--tasks", default="post,ictal", help="comma list of: post, ictal")
+    ap.add_argument("--models", default="logreg,hgb", help="comma list of: logreg, hgb")
     ap.add_argument("--data", default=str(ROOT / "data" / "eeg4"))
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--baseline-min", type=float, default=5.0, help="minutes of calm baseline per patient")
@@ -218,11 +220,11 @@ def main():
           f"window labels: {counts}", flush=True)
 
     results = {"windows": counts, "baseline_minutes": args.baseline_min, "runs": {}}
-    for task in TASKS:
+    for task in [t for t in TASKS if t in args.tasks.split(",")]:
         for fs_name, names in FEATURE_SETS.items():
             cols = [FEATURE_NAMES.index(n) for n in names]
             for norm, X in inputs.items():
-                for m_name, factory in (("logreg", make_lr), ("hgb", make_hgb)):
+                for m_name, factory in [(n, f) for n, f in (("logreg", make_lr), ("hgb", make_hgb)) if n in args.models.split(",")]:
                     s = summarize(lopo(X, lab, seg, pat, cols, factory, task, base))
                     results["runs"][f"{task}/{fs_name}/{norm}/{m_name}"] = s
                     print(f"{task:5s} {fs_name:8s} {norm:8s} {m_name:6s} AUROC {s['auroc_mean']:.3f} +/- {s['auroc_sd']:.3f} "
