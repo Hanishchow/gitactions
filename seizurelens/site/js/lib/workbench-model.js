@@ -32,7 +32,7 @@ export function exampleState() {
   };
 }
 
-/** What the ledger is given: measured values first, then hand entries on top ("unknown" by hand changes nothing). */
+/** What the ledger is given: measured values first, then explicit hand entries on top. */
 const KNOWN_IDS = new Set(SIGNS.map((s) => s.id));
 /** An id the ledger does not know (a buggy analyser, a hostile page) is dropped here, so it can never make the ledger throw. */
 const usable = (id) => KNOWN_IDS.has(id) && id !== 'eeg_post_slowing'; // the EEG is never an input: experimental, excluded
@@ -44,6 +44,7 @@ export function observationsOf(state) {
     if (!usable(id)) continue;
     if (v === 'yes') obs[id] = true;
     else if (v === 'no') obs[id] = false;
+    else if (v === 'unknown') delete obs[id];
   }
   return obs;
 }
@@ -58,6 +59,7 @@ export function computeView(state) {
 export function originOf(state, id) {
   const e = state.entries?.[id];
   if (e === 'yes' || e === 'no') return 'hand';
+  if (e === 'unknown') return 'unknown';
   const m = state.measured?.[id];
   return m === true || m === false ? 'measured' : 'unknown';
 }
@@ -67,6 +69,7 @@ export function valueOf(state, id) {
   const e = state.entries?.[id];
   if (e === 'yes') return true;
   if (e === 'no') return false;
+  if (e === 'unknown') return null;
   const m = state.measured?.[id];
   return m === true || m === false ? m : null;
 }

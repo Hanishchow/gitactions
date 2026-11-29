@@ -12,7 +12,7 @@ import { validateVideoFile, pipelineState } from './lib/upload-rules.js';
 import { clockView, PROLACTIN_CLOSE_MS } from './lib/clock.js';
 import { pct, lrText, fmtBytes, fmtClock, findDois } from './lib/format.js';
 import { buildReportHtml } from './lib/report.js';
-import { CONFLICT_LINE, UNKNOWN_LINE } from './lib/disclaimers.js';
+import { CONFLICT_LINE, UNKNOWN_LINE, DISCLAIMER_LINE, ESTIMATE_LINE } from './lib/disclaimers.js';
 import { SCORED_SIGNS, CHIP_SIGNS, EXAMPLE_BADGE } from './content.js';
 
 const SOURCES = ['example', 'clip', 'camera'];
@@ -81,14 +81,17 @@ export function initWorkbench() {
   $('analyseBtn').addEventListener('click', async () => {
     const a = analyser();
     if (!a || !clip.file || run.running) return;
+    const analysedFile = clip.file, analysedUrl = clip.url;
     run.running = true; renderPipeline();
     try {
-      const res = await a.analyse(clip.file, { onProgress: () => {} });
+      const res = await a.analyse(analysedFile, { onProgress: () => {} });
+      // A result belongs only to the exact clip that was analysed, even if the user replaced it meanwhile.
+      if (clip.file !== analysedFile || clip.url !== analysedUrl) return;
       states.clip = { ...applyAnalysis(states.clip, res, 'clip'), entries: states.clip.entries };
       run.measuredOnClip = true; run.notes = states.clip.notes ?? [];
       showError('');
     } catch (err) {
-      showError('The analyser stopped: ' + (err && err.message ? err.message : err) + '. Signs stay unknown, which changes nothing.');
+      if (clip.file === analysedFile && clip.url === analysedUrl) showError('The analyser stopped: ' + (err && err.message ? err.message : err) + '. Signs stay unknown, which changes nothing.');
     } finally { run.running = false; renderAll(); }
   });
 
@@ -114,13 +117,14 @@ export function initWorkbench() {
   function renderSigns() {
     const st = cur();
     mount($('signsList'), SCORED_SIGNS.map((sg) => {
-      const entry = st.entries[sg.id] ?? 'unknown';
+      const measured = st.measured?.[sg.id] === true || st.measured?.[sg.id] === false;
+      const entry = st.entries[sg.id] ?? (measured ? 'auto' : 'unknown');
       const name = `sign-${sg.id}`;
-      const radio = (value, text) => h('label', {}, h('input', { type: 'radio', name, value, checked: entry === value, onChange: () => { cur().entries[sg.id] = value; afterEdit(); } }), h('span', {}, text));
+      const radio = (value, text) => h('label', {}, h('input', { type: 'radio', name, value, checked: entry === value, onChange: () => { if (value === 'auto') delete cur().entries[sg.id]; else cur().entries[sg.id] = value; afterEdit(); } }), h('span', {}, text));
       const origin = originOf(st, sg.id);
       return h('div', { class: 'sign', role: 'radiogroup', 'aria-label': sg.label, dataset: { sign: sg.id } },
         h('div', { class: 'sign-top' }, h('span', { class: 'sign-label' }, sg.label), h('span', { class: 'origin', dataset: { origin } }, origin === 'hand' ? 'entered' : origin === 'measured' ? 'measured' : 'unknown')),
-        h('div', { class: 'tri' }, radio('unknown', 'Unknown'), radio('yes', 'Yes'), radio('no', 'No')),
+        h('div', { class: 'tri' }, measured ? radio('auto', 'Use measured') : null, radio('unknown', 'Unknown'), radio('yes', 'Yes'), radio('no', 'No')),
         h('p', { class: 'sign-hint' }, sg.hint),
       );
     }));
@@ -188,6 +192,8 @@ export function initWorkbench() {
       h('div', { class: 'oc-head' }, h('span', { class: 'oc-label' }, 'Probability that the event is epileptic'), example ? h('span', { class: 'badge' }, EXAMPLE_BADGE) : h('span', { class: 'badge' }, run.source === 'clip' ? (run.measuredOnClip ? 'Your clip, measured' : 'Your clip, signs entered by hand') : 'Nothing entered')),
       h('div', { class: 'oc-num' }, h('span', { class: 'big' }, pct(r.probEpileptic)), h('span', { class: 'range' }, evidence ? `range ${pct(r.interval[0])} to ${pct(r.interval[1])} · starts from the doctor’s ${pct(view.state.prior)}` : `the doctor’s starting estimate; no range until a sign is entered`)),
       bar,
+      h('p', { class: 'conflict', role: 'note' }, DISCLAIMER_LINE),
+      h('p', { class: 'muted small' }, ESTIMATE_LINE),
       r.conflict ? h('p', { class: 'conflict', role: 'alert' }, h('strong', {}, CONFLICT_LINE), ' A strong sign for each side is present, so the combined number is not a verdict.') : null,
       r.warnings.map((w) => h('p', { class: 'muted small' }, w)),
       h('div', { class: 'oc-grid' }, left, right),
@@ -206,7 +212,7 @@ export function initWorkbench() {
     return h('div', { class: 'contrib' },
       h('div', { class: 'contrib-top' }, h('strong', {}, c.label), h('span', { class: 'tag' }, present ? 'present' : 'absent')),
       h('div', { class: 'weight', role: 'img', 'aria-label': c.logLR > 0 ? 'points toward epileptic' : 'points toward non-epileptic' }, h('i', { class: c.logLR > 0 ? 'to-ep' : 'to-pnes', style: `width:${mag.toFixed(1)}%` })),
-      h('div', {}, `Likelihood ratio x${lrText(c.lr)} `, h('span', { class: 'muted' }, `(95% ${lrText(c.lr / spread)} to ${lrText(c.lr * spread)}); toward ${c.logLR > 0 ? 'epileptic' : 'non-epileptic'}`)),
+      h('div', {}, `Likelihood ratio x${lrText(c.lr)} `, h('span', { class: 'muted' }, `(illustrative model range ${lrText(c.lr / spread)} to ${lrText(c.lr * spread)}); toward ${c.logLR > 0 ? 'epileptic' : 'non-epileptic'}`)),
       h('div', { class: 'contrib-src' }, cite, dois.length ? ' · ' : '', dois.map((d, i) => [i ? ' ' : '', doiLink(d, `doi:${d}`)])),
     );
   }

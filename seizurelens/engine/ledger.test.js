@@ -229,3 +229,10 @@ test('null means "not observed", exactly like undefined (found by claude-2)', ()
   // a null prolactin must not stop nextBestTest from suggesting it
   assert.ok(nextBestTest(nulls).some((s) => s.test === 'prolactin'));
 });
+
+test('non-boolean observations are rejected rather than silently treated as present', () => {
+  for (const value of ['false', 'no', 1, 0, {}, []]) {
+    assert.throws(() => posterior({ observations: { eyes_closed: value } }), TypeError);
+    assert.throws(() => posterior({ observations: { pelvic_thrusting: value } }), TypeError);
+  }
+});

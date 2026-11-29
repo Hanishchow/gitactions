@@ -1,6 +1,6 @@
 /** Wording that must be identical on the page and in the printed report. */
 
-export const DISCLAIMER = 'Not a medical device. It supports a doctor; it does not diagnose.';
+export const DISCLAIMER = 'Not a medical device. Research prototype only. Not clinically validated. Do not use for diagnosis, treatment, or other clinical decisions.';
 
 export const PRIVACY =
   'Video is analysed in this browser. Nothing is uploaded, there is no analytics, and the app makes no network calls while it runs: everything it needs is bundled with it.';
@@ -29,7 +29,7 @@ export const NEVER_CLAIM: string[] = [
   'It has not been validated in patients and is not a medical device.',
 ];
 
-export const GENES_NOTE = 'No flag does not mean safe. The table covers a few genes and drugs; the laboratory, not this tool, classifies variants.';
+export const GENES_NOTE = 'Research prototype only; do not use these rules for prescribing. No flag does not mean safe. The table covers a few genes and drugs; the laboratory, not this tool, classifies variants.';
 
 export const CONFLICT_TEXT = 'The signs disagree: video-EEG is needed.';
 

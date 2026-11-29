@@ -2,8 +2,8 @@
 // Rule: if a claim is not in that file, it is not here. Every statistic carries its source as a DOI.
 
 export const REPO_URL = 'https://github.com/Hanishchow/gitactions';
-export const FOOTER_LINE = 'A hackathon prototype built with AI agents. Not a medical device. Supports a doctor; never diagnoses.';
-export const PRIVACY_LINE = 'Your video is analysed in this browser and never leaves your device.';
+export const FOOTER_LINE = 'Research prototype only. Not clinically validated. Do not use for clinical decisions.';
+export const PRIVACY_LINE = 'The built-in preview opens clips locally and has no analyser. Any separately connected analyser may handle data differently; review its privacy practices before use.';
 export const EXAMPLE_BADGE = 'Example case, not patient data.';
 
 export const STATS = [

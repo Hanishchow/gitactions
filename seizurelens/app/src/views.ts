@@ -122,7 +122,7 @@ export function viewCase(app: App): HTMLElement {
       h('p', { id: 'priorHelp', class: 'muted' }, PRIOR_HELP),
     ),
     card('Privacy', h('p', {}, PRIVACY)),
-    card('What it is', h('p', {}, 'SeizureLens turns what can be seen and measured about a seizure-like event into a probability with a range, shows where every number comes from, and checks a genetic result against drug-safety rules. It supports a doctor. It does not diagnose.')),
+    card('What it is', h('p', {}, 'SeizureLens illustrates how seizure signs can be combined and shows selected genetic drug warnings. Its estimates and rules are not clinically validated. Do not use for diagnosis, treatment, or other clinical decisions.')),
   );
 }
 
@@ -357,7 +357,7 @@ export function renderLedger(app: App, box: HTMLElement): void {
     card('Probability that the event is epileptic',
       h('p', { class: 'big' }, pct(r.probEpileptic), h('span', { class: 'rangeText' }, ` range ${pct(r.interval[0])} to ${pct(r.interval[1])}`)),
       bar,
-      h('p', { class: 'muted' }, `Starts from the prior of ${pct(app.case.prior)} set by the doctor. The range is a 95% interval from the uncertainty in each published likelihood ratio.`),
+      h('p', { class: 'muted' }, `Starts from the prior of ${pct(app.case.prior)}. The illustrative range uses assumptions about likelihood-ratio uncertainty and independence; it is not a validated confidence interval.`),
       h('p', { class: 'estimate-caveat' }, ESTIMATE_CAVEAT),
       r.conflict ? h('div', { class: 'banner conflict', role: 'alert' }, h('strong', {}, CONFLICT_TEXT), ' A strong sign for each side is present, so the combined number is not a verdict.') : null,
       ...r.warnings.map((w) => h('p', { class: 'warn' }, w)),

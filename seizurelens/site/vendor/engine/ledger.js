@@ -176,6 +176,9 @@ export function posterior({ prior = 0.5, observations = {}, custom = [] } = {}) 
     // undefined and null both mean "not observed" (the sign extractor reports unknown as null).
     // Without this, Boolean(null) was false and an unknown sign was scored as "absent".
     if (value === undefined || value === null) continue;
+    if (typeof value !== 'boolean') {
+      throw new TypeError(`Observation ${id} must be true, false, null, or undefined`);
+    }
 
     if (sign.qualitative) {
       if (Boolean(value)) {

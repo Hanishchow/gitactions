@@ -1,7 +1,7 @@
 // The print-ready report for the workbench, built as an HTML string from the same view the page shows, so the two
 // cannot disagree. Everything inserted is escaped. The page prints it through a print stylesheet (see site.css).
 import { esc, lrText, pct, doiUrl, findDois } from './format.js';
-import { DISCLAIMER_LINE } from './disclaimers.js';
+import { DISCLAIMER_LINE, ESTIMATE_LINE } from './disclaimers.js';
 import { NEVER_CLAIM, EXAMPLE_BADGE } from '../content.js';
 
 const FAVOURS = { pnes: 'a non-epileptic event', epileptic: 'an epileptic event' };
@@ -14,7 +14,7 @@ export function buildReportHtml({ view, generated }) {
     .map((c) => {
       const present = view.observations[c.id];
       const spread = Math.exp(1.96 * c.sd);
-      return `<tr><td>${esc(c.label)}</td><td>${present ? 'present' : 'absent'}</td><td>x${lrText(c.lr)} <span class="muted">(95% ${lrText(c.lr / spread)} to ${lrText(c.lr * spread)})</span></td><td>${esc(c.source)}</td></tr>`;
+      return `<tr><td>${esc(c.label)}</td><td>${present ? 'present' : 'absent'}</td><td>x${lrText(c.lr)} <span class="muted">(illustrative model range ${lrText(c.lr / spread)} to ${lrText(c.lr * spread)})</span></td><td>${esc(c.source)}</td></tr>`;
     })
     .join('');
   const chips = r.qualitative
@@ -32,6 +32,7 @@ export function buildReportHtml({ view, generated }) {
   <section>
     <h2>Probability that the event is epileptic</h2>
     <p class="big">${pct(r.probEpileptic)} <span class="muted">(range ${pct(r.interval[0])} to ${pct(r.interval[1])}; the prior was ${pct(view.state.prior)}, set by the doctor)</span></p>
+    <p>${esc(ESTIMATE_LINE)}</p>
     ${r.conflict ? '<p class="warn"><strong>The signs disagree: video-EEG is needed.</strong> A strong sign for each side is present.</p>' : ''}
     ${r.warnings.map((w) => `<p class="warn">${esc(w)}</p>`).join('')}
   </section>

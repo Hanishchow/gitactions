@@ -57,6 +57,10 @@ test('unknown never counts: no entries is the prior, "unknown" by hand and null 
   const v = view({ prior: 0.2, entries: { eyes_closed: 'unknown' }, measured: { eyes_closed: null, long_duration: null } });
   assert.equal(v.result.probEpileptic, 0.2);
   assert.deepEqual(v.result.contributions, []);
+  const hidden = view({ entries: { eyes_closed: 'unknown' }, measured: { eyes_closed: true } });
+  assert.equal(hidden.result.probEpileptic, 0.5);
+  assert.equal(valueOf(hidden.state, 'eyes_closed'), null);
+  assert.equal(originOf(hidden.state, 'eyes_closed'), 'unknown');
 });
 test('the EEG can never move the probability, whatever is passed in', () => {
   const base = view({ entries: { eyes_closed: 'yes' } }).result;
@@ -206,8 +210,8 @@ test('required sentences are present exactly', () => {
   assert.equal(content.FOLD_CAPTION, 'Illustrative fold. SeizureLens does not predict protein structure; it looks up lab-reported variants in a sourced table.');
   assert.ok(content.EEG.caption.startsWith('Experimental. Trained on epileptic EEG only;'));
   assert.equal(content.EEG.summary, 'Experimental and weak; not used in the probability.');
-  assert.equal(content.FOOTER_LINE, 'A hackathon prototype built with AI agents. Not a medical device. Supports a doctor; never diagnoses.');
-  assert.equal(content.PRIVACY_LINE, 'Your video is analysed in this browser and never leaves your device.');
+  assert.match(content.FOOTER_LINE, /Do not use for clinical decisions/);
+  assert.match(content.PRIVACY_LINE, /separately connected analyser may handle data differently/);
   assert.match(content.GENES.note, /No flag does not mean safe/);
   assert.ok(content.PROGRESS.every((p) => ['done', 'turn', 'next'].includes(p.state)));
 });
