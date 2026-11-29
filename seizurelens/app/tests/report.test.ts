@@ -43,7 +43,7 @@ test('genetics, the EEG caveat, the "will never claim" box and the not-a-device 
   assert.match(h, /No flag does not mean safe/);
   assert.match(h, /not been validated against PNES/);
   for (const line of NEVER_CLAIM) assert.ok(h.includes(esc(line)), line.slice(0, 40));
-  assert.match(h, /Not a medical device/);
+  assert.match(h, /Research prototype only/);
   assert.match(h, /The EEG step was not run/);
 });
 

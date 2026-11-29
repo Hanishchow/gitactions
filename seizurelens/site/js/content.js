@@ -7,10 +7,10 @@ export const PRIVACY_LINE = 'The built-in preview opens clips locally and has no
 export const EXAMPLE_BADGE = 'Example case, not patient data.';
 
 export const STATS = [
-  { id: 'delay', value: '7.2 years', label: 'Average wait for the right PNES diagnosis', detail: 'Average over 313 patients, from the first event to the right diagnosis.', cite: 'Reuber 2002, Neurology', doi: '10.1212/wnl.58.3.493' },
-  { id: 'experts', value: '89.1%', label: 'Epilepsy experts reading a phone video get the diagnosis right', detail: '95% CI 84.2 to 92.9. Experts reading the video, not an app.', cite: 'Tatum 2020, JAMA Neurology', doi: '10.1001/jamaneurol.2019.4785' },
-  { id: 'video', value: '78.6% → 95.2%', label: 'Correct diagnoses when video is added to history and exam', detail: '44 patients: 11 epileptic, 30 PNES, 3 physiological.', cite: 'Tatum 2020, JAMA Neurology', doi: '10.1001/jamaneurol.2019.4785' },
-  { id: 'lamotrigine', value: '17 of 21', label: 'Children with Dravet-type epilepsy whose seizures got worse on lamotrigine', detail: 'Some drugs are dangerous for some genes, and nobody checks at the moment of prescribing.', cite: 'Guerrini 1998, Epilepsia', doi: '10.1111/j.1528-1157.1998.tb01413.x' },
+  { id: 'delay', value: '7.2 years', label: 'Average diagnostic delay in a 2002 PNES study', detail: 'Historical study of 313 patients; not a current universal estimate.', cite: 'Reuber 2002, Neurology', doi: '10.1212/wnl.58.3.493' },
+  { id: 'experts', value: '89.1%', label: 'Expert video-review accuracy for epileptic seizures in one study', detail: 'Unknown reviews excluded; repeated expert reviews of a 44-person sample. This is not the app’s accuracy.', cite: 'Tatum 2020, JAMA Neurology', doi: '10.1001/jamaneurol.2019.4785' },
+  { id: 'video', value: '78.6% → 95.2%', label: 'Expert diagnosis accuracy when video was added in one study', detail: 'Paired history and video reviews were available for 42 of 44 participants; this is not app performance.', cite: 'Tatum 2020, JAMA Neurology', doi: '10.1001/jamaneurol.2019.4785' },
+  { id: 'lamotrigine', value: '17 of 21', label: 'Patients in a small severe myoclonic epilepsy series with worse seizures', detail: 'This uncontrolled series does not establish the effect for every person with an SCN1A variant.', cite: 'Guerrini 1998, Epilepsia', doi: '10.1111/j.1528-1157.1998.tb01413.x' },
 ];
 
 export const PIPELINE = {
@@ -95,7 +95,7 @@ export const NEVER_CLAIM = [
 export const HONEST_LIMITS = [
   'The EEG model was trained on epileptic patients only (public CHB-MIT data, 8 children). It has no PNES validation and is experimental.',
   'The video step is rules with published weights, not a trained network. Its thresholds are placeholders.',
-  'It is a prototype for a hackathon: not a medical device, not validated in patients.',
+  'It is a research prototype and has not been validated for patient care.',
   'The gene table is a small, checked slice. A clinician has not yet reviewed it.',
 ];
 

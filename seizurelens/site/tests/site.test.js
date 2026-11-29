@@ -143,7 +143,7 @@ test('report html: key facts, escaped, with doi links in the text', () => {
   const html = buildReportHtml({ view: computeView(exampleState()), generated: '2026-11-29 12:00 UTC' });
   assert.match(html, /39%/); assert.match(html, /3\.3% to 92\.3%/); assert.match(html, /video-EEG is needed/);
   assert.match(html, /Example case, not patient data/); assert.match(html, /not part of this probability/);
-  assert.match(html, /doi:10\.1212\/01\.wnl\.0000218160\.31537\.87/); assert.match(html, /Not a medical device/);
+  assert.match(html, /doi:10\.1212\/01\.wnl\.0000218160\.31537\.87/); assert.match(html, /Research prototype only/);
   const hostile = computeView(exampleState());
   hostile.result = { ...hostile.result, contributions: [{ ...hostile.result.contributions[0], label: '<script>alert(1)</script>' }] };
   assert.ok(!buildReportHtml({ view: hostile }).includes('<script>'));

@@ -1,0 +1,1502 @@
+{
+ "source": "reports/eeg_event_audit_dev19.json",
+ "cache_sha256": "b9429a28253bf7ec490512f6ed2c803db3c9ac268c3f8c323e3f2428a8953516",
+ "patients": 19,
+ "delays": {
+  "0": {
+   "events": 100,
+   "calm_spans": 3939,
+   "postictal": {
+    "present": 76,
+    "borderline": 13,
+    "absent": 11
+   },
+   "interictal": {
+    "present": 1846,
+    "borderline": 881,
+    "absent": 1212
+   },
+   "check": {
+    "pooled_matches_file": true,
+    "estimates_match_file": true
+   },
+   "ratios": {
+    "present": {
+     "estimate": 1.6161697404508932,
+     "my_bootstrap_95": [
+      1.141832969452934,
+      2.7393374340711047
+     ],
+     "file_bootstrap_95": [
+      1.1321767406310368,
+      2.7461967232499296
+     ]
+    },
+    "borderline": {
+     "estimate": 0.5974289998483683,
+     "my_bootstrap_95": [
+      0.19889960597397227,
+      1.118255466302339
+     ],
+     "file_bootstrap_95": [
+      0.20281992700923376,
+      1.1396813696434764
+     ]
+    },
+    "absent": {
+     "estimate": 0.36999081351434115,
+     "my_bootstrap_95": [
+      0.07589068101950591,
+      0.8773657062532303
+     ],
+     "file_bootstrap_95": [
+      0.0649587654708476,
+      0.9016753811950128
+     ]
+    }
+   },
+   "jackknife_present": {
+    "min": 1.4068348250610252,
+    "max": 1.8196321421576485,
+    "most_influential": [
+     {
+      "patient": "chb07",
+      "ratio_without": 1.407,
+      "events": 3
+     },
+     {
+      "patient": "chb09",
+      "ratio_without": 1.82,
+      "events": 4
+     },
+     {
+      "patient": "chb04",
+      "ratio_without": 1.738,
+      "events": 4
+     }
+    ]
+   },
+   "paired": {
+    "patients": 19,
+    "mean_diff_present": 0.3668799242317648,
+    "mean_diff_present_95": [
+     0.1905128739810872,
+     0.5402538195530592
+    ],
+    "mean_diff_calm_minus_post_absent": 0.2459283808974674,
+    "sign_present": {
+     "n": 19,
+     "positive": 17,
+     "p": 0.000728607177734375
+    },
+    "wilcoxon_present": {
+     "n": 19,
+     "wPlus": 173,
+     "p": 0.000789642333984375,
+     "mean": 190
+    },
+    "patients_post_higher": 17,
+    "patients_tied": 0,
+    "patients_post_lower": 2
+   },
+   "per_patient": [
+    {
+     "patient": "chb01",
+     "events": 6,
+     "calm": 137,
+     "post_present": 1,
+     "calm_present": 0.7737226277372263,
+     "post_absent": 0,
+     "calm_absent": 0.10948905109489052,
+     "diff": 0.22627737226277367
+    },
+    {
+     "patient": "chb02",
+     "events": 3,
+     "calm": 105,
+     "post_present": 0.6666666666666666,
+     "calm_present": 0.34285714285714286,
+     "post_absent": 0,
+     "calm_absent": 0.4857142857142857,
+     "diff": 0.32380952380952377
+    },
+    {
+     "patient": "chb04",
+     "events": 4,
+     "calm": 491,
+     "post_present": 1,
+     "calm_present": 0.7393075356415478,
+     "post_absent": 0,
+     "calm_absent": 0.032586558044806514,
+     "diff": 0.26069246435845217
+    },
+    {
+     "patient": "chb05",
+     "events": 5,
+     "calm": 131,
+     "post_present": 1,
+     "calm_present": 0.1297709923664122,
+     "post_absent": 0,
+     "calm_absent": 0.48854961832061067,
+     "diff": 0.8702290076335878
+    },
+    {
+     "patient": "chb06",
+     "events": 8,
+     "calm": 763,
+     "post_present": 1,
+     "calm_present": 0.5307994757536042,
+     "post_absent": 0,
+     "calm_absent": 0.23328964613368283,
+     "diff": 0.4692005242463958
+    },
+    {
+     "patient": "chb07",
+     "events": 3,
+     "calm": 482,
+     "post_present": 1,
+     "calm_present": 0.006224066390041493,
+     "post_absent": 0,
+     "calm_absent": 0.7904564315352697,
+     "diff": 0.9937759336099585
+    },
+    {
+     "patient": "chb08",
+     "events": 5,
+     "calm": 152,
+     "post_present": 0.2,
+     "calm_present": 0.17763157894736842,
+     "post_absent": 0,
+     "calm_absent": 0.6381578947368421,
+     "diff": 0.022368421052631593
+    },
+    {
+     "patient": "chb09",
+     "events": 4,
+     "calm": 416,
+     "post_present": 1,
+     "calm_present": 0.9591346153846154,
+     "post_absent": 0,
+     "calm_absent": 0.007211538461538462,
+     "diff": 0.04086538461538458
+    },
+    {
+     "patient": "chb11",
+     "events": 3,
+     "calm": 98,
+     "post_present": 1,
+     "calm_present": 0.37755102040816324,
+     "post_absent": 0,
+     "calm_absent": 0.29591836734693877,
+     "diff": 0.6224489795918368
+    },
+    {
+     "patient": "chb12",
+     "events": 7,
+     "calm": 125,
+     "post_present": 1,
+     "calm_present": 0.968,
+     "post_absent": 0,
+     "calm_absent": 0,
+     "diff": 0.03200000000000003
+    },
+    {
+     "patient": "chb13",
+     "events": 7,
+     "calm": 137,
+     "post_present": 1,
+     "calm_present": 0.5109489051094891,
+     "post_absent": 0,
+     "calm_absent": 0.16058394160583941,
+     "diff": 0.4890510948905109
+    },
+    {
+     "patient": "chb15",
+     "events": 6,
+     "calm": 123,
+     "post_present": 0.3333333333333333,
+     "calm_present": 0.032520325203252036,
+     "post_absent": 0.5,
+     "calm_absent": 0.7804878048780488,
+     "diff": 0.30081300813008127
+    },
+    {
+     "patient": "chb16",
+     "events": 10,
+     "calm": 110,
+     "post_present": 0.5,
+     "calm_present": 0.37272727272727274,
+     "post_absent": 0.2,
+     "calm_absent": 0.34545454545454546,
+     "diff": 0.12727272727272726
+    },
+    {
+     "patient": "chb17",
+     "events": 3,
+     "calm": 120,
+     "post_present": 1,
+     "calm_present": 0.025,
+     "post_absent": 0,
+     "calm_absent": 0.6583333333333333,
+     "diff": 0.975
+    },
+    {
+     "patient": "chb18",
+     "events": 5,
+     "calm": 151,
+     "post_present": 0.2,
+     "calm_present": 0.24503311258278146,
+     "post_absent": 0.2,
+     "calm_absent": 0.3841059602649007,
+     "diff": -0.04503311258278145
+    },
+    {
+     "patient": "chb19",
+     "events": 2,
+     "calm": 115,
+     "post_present": 1,
+     "calm_present": 0.24347826086956523,
+     "post_absent": 0,
+     "calm_absent": 0.2608695652173913,
+     "diff": 0.7565217391304347
+    },
+    {
+     "patient": "chb20",
+     "events": 8,
+     "calm": 120,
+     "post_present": 1,
+     "calm_present": 0.15,
+     "post_absent": 0,
+     "calm_absent": 0.375,
+     "diff": 0.85
+    },
+    {
+     "patient": "chb22",
+     "events": 3,
+     "calm": 117,
+     "post_present": 1,
+     "calm_present": 0.811965811965812,
+     "post_absent": 0,
+     "calm_absent": 0.042735042735042736,
+     "diff": 0.18803418803418803
+    },
+    {
+     "patient": "chb24",
+     "events": 8,
+     "calm": 46,
+     "post_present": 0.25,
+     "calm_present": 0.782608695652174,
+     "post_absent": 0.625,
+     "calm_absent": 0.10869565217391304,
+     "diff": -0.532608695652174
+    }
+   ]
+  },
+  "30": {
+   "events": 99,
+   "calm_spans": 3939,
+   "postictal": {
+    "present": 73,
+    "borderline": 16,
+    "absent": 10
+   },
+   "interictal": {
+    "present": 1846,
+    "borderline": 881,
+    "absent": 1212
+   },
+   "check": {
+    "pooled_matches_file": true,
+    "estimates_match_file": true
+   },
+   "ratios": {
+    "present": {
+     "estimate": 1.5683184402924453,
+     "my_bootstrap_95": [
+      1.132349272671075,
+      2.625148691664436
+     ],
+     "file_bootstrap_95": [
+      1.1238154390453943,
+      2.6448977915462204
+     ]
+    },
+    "borderline": {
+     "estimate": 0.7374929098128191,
+     "my_bootstrap_95": [
+      0.3786031282003966,
+      1.2488309855591075
+     ],
+     "file_bootstrap_95": [
+      0.3754164910445369,
+      1.255206823227812
+     ]
+    },
+    "absent": {
+     "estimate": 0.34119587628865977,
+     "my_bootstrap_95": [
+      0.086020855964922,
+      0.7292832978487606
+     ],
+     "file_bootstrap_95": [
+      0.085322447212588,
+      0.7518550771950009
+     ]
+    }
+   },
+   "jackknife_present": {
+    "min": 1.3633244696467666,
+    "max": 1.7625071963154866,
+    "most_influential": [
+     {
+      "patient": "chb07",
+      "ratio_without": 1.363,
+      "events": 3
+     },
+     {
+      "patient": "chb09",
+      "ratio_without": 1.763,
+      "events": 4
+     },
+     {
+      "patient": "chb04",
+      "ratio_without": 1.683,
+      "events": 4
+     }
+    ]
+   },
+   "paired": {
+    "patients": 19,
+    "mean_diff_present": 0.34094007460770465,
+    "mean_diff_present_95": [
+     0.17459495354841167,
+     0.5132950877815385
+    ],
+    "mean_diff_calm_minus_post_absent": 0.24329680195009895,
+    "sign_present": {
+     "n": 19,
+     "positive": 17,
+     "p": 0.000728607177734375
+    },
+    "wilcoxon_present": {
+     "n": 19,
+     "wPlus": 173,
+     "p": 0.000789642333984375,
+     "mean": 190
+    },
+    "patients_post_higher": 17,
+    "patients_tied": 0,
+    "patients_post_lower": 2
+   },
+   "per_patient": [
+    {
+     "patient": "chb01",
+     "events": 6,
+     "calm": 137,
+     "post_present": 0.6666666666666666,
+     "calm_present": 0.7737226277372263,
+     "post_absent": 0,
+     "calm_absent": 0.10948905109489052,
+     "diff": -0.1070559610705597
+    },
+    {
+     "patient": "chb02",
+     "events": 3,
+     "calm": 105,
+     "post_present": 1,
+     "calm_present": 0.34285714285714286,
+     "post_absent": 0,
+     "calm_absent": 0.4857142857142857,
+     "diff": 0.6571428571428571
+    },
+    {
+     "patient": "chb04",
+     "events": 4,
+     "calm": 491,
+     "post_present": 1,
+     "calm_present": 0.7393075356415478,
+     "post_absent": 0,
+     "calm_absent": 0.032586558044806514,
+     "diff": 0.26069246435845217
+    },
+    {
+     "patient": "chb05",
+     "events": 5,
+     "calm": 131,
+     "post_present": 1,
+     "calm_present": 0.1297709923664122,
+     "post_absent": 0,
+     "calm_absent": 0.48854961832061067,
+     "diff": 0.8702290076335878
+    },
+    {
+     "patient": "chb06",
+     "events": 8,
+     "calm": 763,
+     "post_present": 1,
+     "calm_present": 0.5307994757536042,
+     "post_absent": 0,
+     "calm_absent": 0.23328964613368283,
+     "diff": 0.4692005242463958
+    },
+    {
+     "patient": "chb07",
+     "events": 3,
+     "calm": 482,
+     "post_present": 1,
+     "calm_present": 0.006224066390041493,
+     "post_absent": 0,
+     "calm_absent": 0.7904564315352697,
+     "diff": 0.9937759336099585
+    },
+    {
+     "patient": "chb08",
+     "events": 5,
+     "calm": 152,
+     "post_present": 0.2,
+     "calm_present": 0.17763157894736842,
+     "post_absent": 0,
+     "calm_absent": 0.6381578947368421,
+     "diff": 0.022368421052631593
+    },
+    {
+     "patient": "chb09",
+     "events": 4,
+     "calm": 416,
+     "post_present": 1,
+     "calm_present": 0.9591346153846154,
+     "post_absent": 0,
+     "calm_absent": 0.007211538461538462,
+     "diff": 0.04086538461538458
+    },
+    {
+     "patient": "chb11",
+     "events": 3,
+     "calm": 98,
+     "post_present": 0.6666666666666666,
+     "calm_present": 0.37755102040816324,
+     "post_absent": 0,
+     "calm_absent": 0.29591836734693877,
+     "diff": 0.2891156462585034
+    },
+    {
+     "patient": "chb12",
+     "events": 7,
+     "calm": 125,
+     "post_present": 1,
+     "calm_present": 0.968,
+     "post_absent": 0,
+     "calm_absent": 0,
+     "diff": 0.03200000000000003
+    },
+    {
+     "patient": "chb13",
+     "events": 7,
+     "calm": 137,
+     "post_present": 0.8571428571428571,
+     "calm_present": 0.5109489051094891,
+     "post_absent": 0,
+     "calm_absent": 0.16058394160583941,
+     "diff": 0.346193952033368
+    },
+    {
+     "patient": "chb15",
+     "events": 6,
+     "calm": 123,
+     "post_present": 0.16666666666666666,
+     "calm_present": 0.032520325203252036,
+     "post_absent": 0.5,
+     "calm_absent": 0.7804878048780488,
+     "diff": 0.13414634146341461
+    },
+    {
+     "patient": "chb16",
+     "events": 10,
+     "calm": 110,
+     "post_present": 0.6,
+     "calm_present": 0.37272727272727274,
+     "post_absent": 0.2,
+     "calm_absent": 0.34545454545454546,
+     "diff": 0.22727272727272724
+    },
+    {
+     "patient": "chb17",
+     "events": 3,
+     "calm": 120,
+     "post_present": 1,
+     "calm_present": 0.025,
+     "post_absent": 0,
+     "calm_absent": 0.6583333333333333,
+     "diff": 0.975
+    },
+    {
+     "patient": "chb18",
+     "events": 4,
+     "calm": 151,
+     "post_present": 0.25,
+     "calm_present": 0.24503311258278146,
+     "post_absent": 0.5,
+     "calm_absent": 0.3841059602649007,
+     "diff": 0.004966887417218541
+    },
+    {
+     "patient": "chb19",
+     "events": 2,
+     "calm": 115,
+     "post_present": 1,
+     "calm_present": 0.24347826086956523,
+     "post_absent": 0,
+     "calm_absent": 0.2608695652173913,
+     "diff": 0.7565217391304347
+    },
+    {
+     "patient": "chb20",
+     "events": 8,
+     "calm": 120,
+     "post_present": 0.875,
+     "calm_present": 0.15,
+     "post_absent": 0,
+     "calm_absent": 0.375,
+     "diff": 0.725
+    },
+    {
+     "patient": "chb22",
+     "events": 3,
+     "calm": 117,
+     "post_present": 1,
+     "calm_present": 0.811965811965812,
+     "post_absent": 0,
+     "calm_absent": 0.042735042735042736,
+     "diff": 0.18803418803418803
+    },
+    {
+     "patient": "chb24",
+     "events": 8,
+     "calm": 46,
+     "post_present": 0.375,
+     "calm_present": 0.782608695652174,
+     "post_absent": 0.375,
+     "calm_absent": 0.10869565217391304,
+     "diff": -0.40760869565217395
+    }
+   ]
+  },
+  "60": {
+   "events": 96,
+   "calm_spans": 3939,
+   "postictal": {
+    "present": 68,
+    "borderline": 19,
+    "absent": 9
+   },
+   "interictal": {
+    "present": 1846,
+    "borderline": 881,
+    "absent": 1212
+   },
+   "check": {
+    "pooled_matches_file": true,
+    "estimates_match_file": true
+   },
+   "ratios": {
+    "present": {
+     "estimate": 1.5068351660008767,
+     "my_bootstrap_95": [
+      1.1048810496080297,
+      2.5304471182827486
+     ],
+     "file_bootstrap_95": [
+      1.0949167869458665,
+      2.519455353852721
+     ]
+    },
+    "borderline": {
+     "estimate": 0.898538690493594,
+     "my_bootstrap_95": [
+      0.49936772143053215,
+      1.3896888931166669
+     ],
+     "file_bootstrap_95": [
+      0.5116526822197369,
+      1.419193044475435
+     ]
+    },
+    "absent": {
+     "estimate": 0.3182484854926135,
+     "my_bootstrap_95": [
+      0.07058512902363849,
+      0.7068420855546773
+     ],
+     "file_bootstrap_95": [
+      0.07451631005186007,
+      0.7195060766666526
+     ]
+    }
+   },
+   "jackknife_present": {
+    "min": 1.307059305553151,
+    "max": 1.6884728954259292,
+    "most_influential": [
+     {
+      "patient": "chb07",
+      "ratio_without": 1.307,
+      "events": 3
+     },
+     {
+      "patient": "chb09",
+      "ratio_without": 1.688,
+      "events": 4
+     },
+     {
+      "patient": "chb04",
+      "ratio_without": 1.612,
+      "events": 4
+     }
+    ]
+   },
+   "paired": {
+    "patients": 19,
+    "mean_diff_present": 0.31353823667955094,
+    "mean_diff_present_95": [
+     0.16447131459130962,
+     0.47175149308830266
+    ],
+    "mean_diff_calm_minus_post_absent": 0.24797516452319837,
+    "sign_present": {
+     "n": 19,
+     "positive": 17,
+     "p": 0.000728607177734375
+    },
+    "wilcoxon_present": {
+     "n": 19,
+     "wPlus": 174,
+     "p": 0.000644683837890625,
+     "mean": 190
+    },
+    "patients_post_higher": 17,
+    "patients_tied": 0,
+    "patients_post_lower": 2
+   },
+   "per_patient": [
+    {
+     "patient": "chb01",
+     "events": 6,
+     "calm": 137,
+     "post_present": 0.6666666666666666,
+     "calm_present": 0.7737226277372263,
+     "post_absent": 0,
+     "calm_absent": 0.10948905109489052,
+     "diff": -0.1070559610705597
+    },
+    {
+     "patient": "chb02",
+     "events": 3,
+     "calm": 105,
+     "post_present": 1,
+     "calm_present": 0.34285714285714286,
+     "post_absent": 0,
+     "calm_absent": 0.4857142857142857,
+     "diff": 0.6571428571428571
+    },
+    {
+     "patient": "chb04",
+     "events": 4,
+     "calm": 491,
+     "post_present": 1,
+     "calm_present": 0.7393075356415478,
+     "post_absent": 0,
+     "calm_absent": 0.032586558044806514,
+     "diff": 0.26069246435845217
+    },
+    {
+     "patient": "chb05",
+     "events": 5,
+     "calm": 131,
+     "post_present": 1,
+     "calm_present": 0.1297709923664122,
+     "post_absent": 0,
+     "calm_absent": 0.48854961832061067,
+     "diff": 0.8702290076335878
+    },
+    {
+     "patient": "chb06",
+     "events": 8,
+     "calm": 763,
+     "post_present": 1,
+     "calm_present": 0.5307994757536042,
+     "post_absent": 0,
+     "calm_absent": 0.23328964613368283,
+     "diff": 0.4692005242463958
+    },
+    {
+     "patient": "chb07",
+     "events": 3,
+     "calm": 482,
+     "post_present": 1,
+     "calm_present": 0.006224066390041493,
+     "post_absent": 0,
+     "calm_absent": 0.7904564315352697,
+     "diff": 0.9937759336099585
+    },
+    {
+     "patient": "chb08",
+     "events": 5,
+     "calm": 152,
+     "post_present": 0.2,
+     "calm_present": 0.17763157894736842,
+     "post_absent": 0,
+     "calm_absent": 0.6381578947368421,
+     "diff": 0.022368421052631593
+    },
+    {
+     "patient": "chb09",
+     "events": 4,
+     "calm": 416,
+     "post_present": 1,
+     "calm_present": 0.9591346153846154,
+     "post_absent": 0,
+     "calm_absent": 0.007211538461538462,
+     "diff": 0.04086538461538458
+    },
+    {
+     "patient": "chb11",
+     "events": 3,
+     "calm": 98,
+     "post_present": 0.6666666666666666,
+     "calm_present": 0.37755102040816324,
+     "post_absent": 0,
+     "calm_absent": 0.29591836734693877,
+     "diff": 0.2891156462585034
+    },
+    {
+     "patient": "chb12",
+     "events": 6,
+     "calm": 125,
+     "post_present": 1,
+     "calm_present": 0.968,
+     "post_absent": 0,
+     "calm_absent": 0,
+     "diff": 0.03200000000000003
+    },
+    {
+     "patient": "chb13",
+     "events": 7,
+     "calm": 137,
+     "post_present": 0.7142857142857143,
+     "calm_present": 0.5109489051094891,
+     "post_absent": 0,
+     "calm_absent": 0.16058394160583941,
+     "diff": 0.2033368091762252
+    },
+    {
+     "patient": "chb15",
+     "events": 6,
+     "calm": 123,
+     "post_present": 0.16666666666666666,
+     "calm_present": 0.032520325203252036,
+     "post_absent": 0.5,
+     "calm_absent": 0.7804878048780488,
+     "diff": 0.13414634146341461
+    },
+    {
+     "patient": "chb16",
+     "events": 9,
+     "calm": 110,
+     "post_present": 0.5555555555555556,
+     "calm_present": 0.37272727272727274,
+     "post_absent": 0.1111111111111111,
+     "calm_absent": 0.34545454545454546,
+     "diff": 0.18282828282828284
+    },
+    {
+     "patient": "chb17",
+     "events": 3,
+     "calm": 120,
+     "post_present": 0.6666666666666666,
+     "calm_present": 0.025,
+     "post_absent": 0,
+     "calm_absent": 0.6583333333333333,
+     "diff": 0.6416666666666666
+    },
+    {
+     "patient": "chb18",
+     "events": 4,
+     "calm": 151,
+     "post_present": 0.25,
+     "calm_present": 0.24503311258278146,
+     "post_absent": 0.5,
+     "calm_absent": 0.3841059602649007,
+     "diff": 0.004966887417218541
+    },
+    {
+     "patient": "chb19",
+     "events": 2,
+     "calm": 115,
+     "post_present": 1,
+     "calm_present": 0.24347826086956523,
+     "post_absent": 0,
+     "calm_absent": 0.2608695652173913,
+     "diff": 0.7565217391304347
+    },
+    {
+     "patient": "chb20",
+     "events": 8,
+     "calm": 120,
+     "post_present": 0.75,
+     "calm_present": 0.15,
+     "post_absent": 0,
+     "calm_absent": 0.375,
+     "diff": 0.6
+    },
+    {
+     "patient": "chb22",
+     "events": 2,
+     "calm": 117,
+     "post_present": 1,
+     "calm_present": 0.811965811965812,
+     "post_absent": 0,
+     "calm_absent": 0.042735042735042736,
+     "diff": 0.18803418803418803
+    },
+    {
+     "patient": "chb24",
+     "events": 8,
+     "calm": 46,
+     "post_present": 0.5,
+     "calm_present": 0.782608695652174,
+     "post_absent": 0.375,
+     "calm_absent": 0.10869565217391304,
+     "diff": -0.28260869565217395
+    }
+   ]
+  },
+  "120": {
+   "events": 94,
+   "calm_spans": 3939,
+   "postictal": {
+    "present": 60,
+    "borderline": 18,
+    "absent": 16
+   },
+   "interictal": {
+    "present": 1846,
+    "borderline": 881,
+    "absent": 1212
+   },
+   "check": {
+    "pooled_matches_file": true,
+    "estimates_match_file": true
+   },
+   "ratios": {
+    "present": {
+     "estimate": 1.3588724044066298,
+     "my_bootstrap_95": [
+      0.9835895695129818,
+      2.3065092290186078
+     ],
+     "file_bootstrap_95": [
+      0.9744818854103121,
+      2.3047500404036128
+     ]
+    },
+    "borderline": {
+     "estimate": 0.8704063050422426,
+     "my_bootstrap_95": [
+      0.5604635267649843,
+      1.2045071771864602
+     ],
+     "file_bootstrap_95": [
+      0.5695458438392763,
+      1.2202334393629048
+     ]
+    },
+    "absent": {
+     "estimate": 0.5643841562669561,
+     "my_bootstrap_95": [
+      0.23230284108733976,
+      1.111548973784916
+     ],
+     "file_bootstrap_95": [
+      0.2396859576513736,
+      1.110969549346957
+     ]
+    }
+   },
+   "jackknife_present": {
+    "min": 1.172362354217521,
+    "max": 1.5115564918673727,
+    "most_influential": [
+     {
+      "patient": "chb07",
+      "ratio_without": 1.172,
+      "events": 3
+     },
+     {
+      "patient": "chb09",
+      "ratio_without": 1.512,
+      "events": 4
+     },
+     {
+      "patient": "chb04",
+      "ratio_without": 1.443,
+      "events": 4
+     }
+    ]
+   },
+   "paired": {
+    "patients": 19,
+    "mean_diff_present": 0.26132436867620923,
+    "mean_diff_present_95": [
+     0.0851028868607492,
+     0.4452367837737946
+    ],
+    "mean_diff_calm_minus_post_absent": 0.19768276686237965,
+    "sign_present": {
+     "n": 19,
+     "positive": 16,
+     "p": 0.004425048828125
+    },
+    "wilcoxon_present": {
+     "n": 19,
+     "wPlus": 157,
+     "p": 0.01082611083984375,
+     "mean": 190
+    },
+    "patients_post_higher": 16,
+    "patients_tied": 0,
+    "patients_post_lower": 3
+   },
+   "per_patient": [
+    {
+     "patient": "chb01",
+     "events": 6,
+     "calm": 137,
+     "post_present": 0.5,
+     "calm_present": 0.7737226277372263,
+     "post_absent": 0.3333333333333333,
+     "calm_absent": 0.10948905109489052,
+     "diff": -0.27372262773722633
+    },
+    {
+     "patient": "chb02",
+     "events": 2,
+     "calm": 105,
+     "post_present": 1,
+     "calm_present": 0.34285714285714286,
+     "post_absent": 0,
+     "calm_absent": 0.4857142857142857,
+     "diff": 0.6571428571428571
+    },
+    {
+     "patient": "chb04",
+     "events": 4,
+     "calm": 491,
+     "post_present": 1,
+     "calm_present": 0.7393075356415478,
+     "post_absent": 0,
+     "calm_absent": 0.032586558044806514,
+     "diff": 0.26069246435845217
+    },
+    {
+     "patient": "chb05",
+     "events": 5,
+     "calm": 131,
+     "post_present": 1,
+     "calm_present": 0.1297709923664122,
+     "post_absent": 0,
+     "calm_absent": 0.48854961832061067,
+     "diff": 0.8702290076335878
+    },
+    {
+     "patient": "chb06",
+     "events": 8,
+     "calm": 763,
+     "post_present": 0.75,
+     "calm_present": 0.5307994757536042,
+     "post_absent": 0.125,
+     "calm_absent": 0.23328964613368283,
+     "diff": 0.2192005242463958
+    },
+    {
+     "patient": "chb07",
+     "events": 3,
+     "calm": 482,
+     "post_present": 1,
+     "calm_present": 0.006224066390041493,
+     "post_absent": 0,
+     "calm_absent": 0.7904564315352697,
+     "diff": 0.9937759336099585
+    },
+    {
+     "patient": "chb08",
+     "events": 5,
+     "calm": 152,
+     "post_present": 0.2,
+     "calm_present": 0.17763157894736842,
+     "post_absent": 0.4,
+     "calm_absent": 0.6381578947368421,
+     "diff": 0.022368421052631593
+    },
+    {
+     "patient": "chb09",
+     "events": 4,
+     "calm": 416,
+     "post_present": 1,
+     "calm_present": 0.9591346153846154,
+     "post_absent": 0,
+     "calm_absent": 0.007211538461538462,
+     "diff": 0.04086538461538458
+    },
+    {
+     "patient": "chb11",
+     "events": 3,
+     "calm": 98,
+     "post_present": 1,
+     "calm_present": 0.37755102040816324,
+     "post_absent": 0,
+     "calm_absent": 0.29591836734693877,
+     "diff": 0.6224489795918368
+    },
+    {
+     "patient": "chb12",
+     "events": 6,
+     "calm": 125,
+     "post_present": 1,
+     "calm_present": 0.968,
+     "post_absent": 0,
+     "calm_absent": 0,
+     "diff": 0.03200000000000003
+    },
+    {
+     "patient": "chb13",
+     "events": 6,
+     "calm": 137,
+     "post_present": 0.6666666666666666,
+     "calm_present": 0.5109489051094891,
+     "post_absent": 0,
+     "calm_absent": 0.16058394160583941,
+     "diff": 0.15571776155717754
+    },
+    {
+     "patient": "chb15",
+     "events": 6,
+     "calm": 123,
+     "post_present": 0.16666666666666666,
+     "calm_present": 0.032520325203252036,
+     "post_absent": 0.5,
+     "calm_absent": 0.7804878048780488,
+     "diff": 0.13414634146341461
+    },
+    {
+     "patient": "chb16",
+     "events": 9,
+     "calm": 110,
+     "post_present": 0.4444444444444444,
+     "calm_present": 0.37272727272727274,
+     "post_absent": 0.3333333333333333,
+     "calm_absent": 0.34545454545454546,
+     "diff": 0.07171717171717168
+    },
+    {
+     "patient": "chb17",
+     "events": 3,
+     "calm": 120,
+     "post_present": 0.6666666666666666,
+     "calm_present": 0.025,
+     "post_absent": 0,
+     "calm_absent": 0.6583333333333333,
+     "diff": 0.6416666666666666
+    },
+    {
+     "patient": "chb18",
+     "events": 4,
+     "calm": 151,
+     "post_present": 0.25,
+     "calm_present": 0.24503311258278146,
+     "post_absent": 0.25,
+     "calm_absent": 0.3841059602649007,
+     "diff": 0.004966887417218541
+    },
+    {
+     "patient": "chb19",
+     "events": 2,
+     "calm": 115,
+     "post_present": 1,
+     "calm_present": 0.24347826086956523,
+     "post_absent": 0,
+     "calm_absent": 0.2608695652173913,
+     "diff": 0.7565217391304347
+    },
+    {
+     "patient": "chb20",
+     "events": 8,
+     "calm": 120,
+     "post_present": 0.625,
+     "calm_present": 0.15,
+     "post_absent": 0,
+     "calm_absent": 0.375,
+     "diff": 0.475
+    },
+    {
+     "patient": "chb22",
+     "events": 2,
+     "calm": 117,
+     "post_present": 0.5,
+     "calm_present": 0.811965811965812,
+     "post_absent": 0,
+     "calm_absent": 0.042735042735042736,
+     "diff": -0.31196581196581197
+    },
+    {
+     "patient": "chb24",
+     "events": 8,
+     "calm": 46,
+     "post_present": 0.375,
+     "calm_present": 0.782608695652174,
+     "post_absent": 0.5,
+     "calm_absent": 0.10869565217391304,
+     "diff": -0.40760869565217395
+    }
+   ]
+  },
+  "180": {
+   "events": 94,
+   "calm_spans": 3939,
+   "postictal": {
+    "present": 53,
+    "borderline": 23,
+    "absent": 18
+   },
+   "interictal": {
+    "present": 1846,
+    "borderline": 881,
+    "absent": 1212
+   },
+   "check": {
+    "pooled_matches_file": true,
+    "estimates_match_file": true
+   },
+   "ratios": {
+    "present": {
+     "estimate": 1.2016474981116478,
+     "my_bootstrap_95": [
+      0.8751461709442057,
+      2.0050117632376234
+     ],
+     "file_bootstrap_95": [
+      0.8634895928759295,
+      1.9981767515164532
+     ]
+    },
+    "borderline": {
+     "estimate": 1.1056512523509567,
+     "my_bootstrap_95": [
+      0.793696400338567,
+      1.4556417445574203
+     ],
+     "file_bootstrap_95": [
+      0.7934201034224443,
+      1.4590645481592484
+     ]
+    },
+    "absent": {
+     "estimate": 0.632794357026587,
+     "my_bootstrap_95": [
+      0.3266486338311216,
+      1.1489038819103052
+     ],
+     "file_bootstrap_95": [
+      0.3366504262083177,
+      1.1609419420133977
+     ]
+    }
+   },
+   "jackknife_present": {
+    "min": 1.0500288911687363,
+    "max": 1.324284006149291,
+    "most_influential": [
+     {
+      "patient": "chb07",
+      "ratio_without": 1.05,
+      "events": 3
+     },
+     {
+      "patient": "chb09",
+      "ratio_without": 1.324,
+      "events": 4
+     },
+     {
+      "patient": "chb24",
+      "ratio_without": 1.273,
+      "events": 8
+     }
+    ]
+   },
+   "paired": {
+    "patients": 19,
+    "mean_diff_present": 0.18983314060603376,
+    "mean_diff_present_95": [
+     0.019999088848663447,
+     0.35860473550111127
+    ],
+    "mean_diff_calm_minus_post_absent": 0.14914475516647321,
+    "sign_present": {
+     "n": 19,
+     "positive": 15,
+     "p": 0.0192108154296875
+    },
+    "wilcoxon_present": {
+     "n": 19,
+     "wPlus": 145,
+     "p": 0.044559478759765625,
+     "mean": 190
+    },
+    "patients_post_higher": 15,
+    "patients_tied": 0,
+    "patients_post_lower": 4
+   },
+   "per_patient": [
+    {
+     "patient": "chb01",
+     "events": 6,
+     "calm": 137,
+     "post_present": 0.3333333333333333,
+     "calm_present": 0.7737226277372263,
+     "post_absent": 0.3333333333333333,
+     "calm_absent": 0.10948905109489052,
+     "diff": -0.440389294403893
+    },
+    {
+     "patient": "chb02",
+     "events": 2,
+     "calm": 105,
+     "post_present": 1,
+     "calm_present": 0.34285714285714286,
+     "post_absent": 0,
+     "calm_absent": 0.4857142857142857,
+     "diff": 0.6571428571428571
+    },
+    {
+     "patient": "chb04",
+     "events": 4,
+     "calm": 491,
+     "post_present": 1,
+     "calm_present": 0.7393075356415478,
+     "post_absent": 0,
+     "calm_absent": 0.032586558044806514,
+     "diff": 0.26069246435845217
+    },
+    {
+     "patient": "chb05",
+     "events": 5,
+     "calm": 131,
+     "post_present": 0.8,
+     "calm_present": 0.1297709923664122,
+     "post_absent": 0,
+     "calm_absent": 0.48854961832061067,
+     "diff": 0.6702290076335878
+    },
+    {
+     "patient": "chb06",
+     "events": 8,
+     "calm": 763,
+     "post_present": 0.625,
+     "calm_present": 0.5307994757536042,
+     "post_absent": 0.125,
+     "calm_absent": 0.23328964613368283,
+     "diff": 0.0942005242463958
+    },
+    {
+     "patient": "chb07",
+     "events": 3,
+     "calm": 482,
+     "post_present": 0.6666666666666666,
+     "calm_present": 0.006224066390041493,
+     "post_absent": 0,
+     "calm_absent": 0.7904564315352697,
+     "diff": 0.6604426002766252
+    },
+    {
+     "patient": "chb08",
+     "events": 5,
+     "calm": 152,
+     "post_present": 0,
+     "calm_present": 0.17763157894736842,
+     "post_absent": 0.6,
+     "calm_absent": 0.6381578947368421,
+     "diff": -0.17763157894736842
+    },
+    {
+     "patient": "chb09",
+     "events": 4,
+     "calm": 416,
+     "post_present": 1,
+     "calm_present": 0.9591346153846154,
+     "post_absent": 0,
+     "calm_absent": 0.007211538461538462,
+     "diff": 0.04086538461538458
+    },
+    {
+     "patient": "chb11",
+     "events": 3,
+     "calm": 98,
+     "post_present": 1,
+     "calm_present": 0.37755102040816324,
+     "post_absent": 0,
+     "calm_absent": 0.29591836734693877,
+     "diff": 0.6224489795918368
+    },
+    {
+     "patient": "chb12",
+     "events": 6,
+     "calm": 125,
+     "post_present": 1,
+     "calm_present": 0.968,
+     "post_absent": 0,
+     "calm_absent": 0,
+     "diff": 0.03200000000000003
+    },
+    {
+     "patient": "chb13",
+     "events": 6,
+     "calm": 137,
+     "post_present": 0.6666666666666666,
+     "calm_present": 0.5109489051094891,
+     "post_absent": 0,
+     "calm_absent": 0.16058394160583941,
+     "diff": 0.15571776155717754
+    },
+    {
+     "patient": "chb15",
+     "events": 6,
+     "calm": 123,
+     "post_present": 0.16666666666666666,
+     "calm_present": 0.032520325203252036,
+     "post_absent": 0.5,
+     "calm_absent": 0.7804878048780488,
+     "diff": 0.13414634146341461
+    },
+    {
+     "patient": "chb16",
+     "events": 9,
+     "calm": 110,
+     "post_present": 0.4444444444444444,
+     "calm_present": 0.37272727272727274,
+     "post_absent": 0.2222222222222222,
+     "calm_absent": 0.34545454545454546,
+     "diff": 0.07171717171717168
+    },
+    {
+     "patient": "chb17",
+     "events": 3,
+     "calm": 120,
+     "post_present": 0.3333333333333333,
+     "calm_present": 0.025,
+     "post_absent": 0.3333333333333333,
+     "calm_absent": 0.6583333333333333,
+     "diff": 0.3083333333333333
+    },
+    {
+     "patient": "chb18",
+     "events": 4,
+     "calm": 151,
+     "post_present": 0.5,
+     "calm_present": 0.24503311258278146,
+     "post_absent": 0.25,
+     "calm_absent": 0.3841059602649007,
+     "diff": 0.2549668874172185
+    },
+    {
+     "patient": "chb19",
+     "events": 2,
+     "calm": 115,
+     "post_present": 1,
+     "calm_present": 0.24347826086956523,
+     "post_absent": 0,
+     "calm_absent": 0.2608695652173913,
+     "diff": 0.7565217391304347
+    },
+    {
+     "patient": "chb20",
+     "events": 8,
+     "calm": 120,
+     "post_present": 0.5,
+     "calm_present": 0.15,
+     "post_absent": 0.125,
+     "calm_absent": 0.375,
+     "diff": 0.35
+    },
+    {
+     "patient": "chb22",
+     "events": 2,
+     "calm": 117,
+     "post_present": 0.5,
+     "calm_present": 0.811965811965812,
+     "post_absent": 0.5,
+     "calm_absent": 0.042735042735042736,
+     "diff": -0.31196581196581197
+    },
+    {
+     "patient": "chb24",
+     "events": 8,
+     "calm": 46,
+     "post_present": 0.25,
+     "calm_present": 0.782608695652174,
+     "post_absent": 0.375,
+     "calm_absent": 0.10869565217391304,
+     "diff": -0.532608695652174
+    }
+   ]
+  }
+ },
+ "six_patient_subset": {
+  "0": {
+   "events": 30,
+   "calm_spans": 743,
+   "postictal": {
+    "present": 25,
+    "borderline": 5,
+    "absent": 0
+   },
+   "interictal": {
+    "present": 241,
+    "borderline": 201,
+    "absent": 301
+   },
+   "present_ratio": 2.53416149068323,
+   "absent_ratio": 0.03980099502487562
+  },
+  "30": {
+   "events": 30,
+   "calm_spans": 743,
+   "postictal": {
+    "present": 22,
+    "borderline": 8,
+    "absent": 0
+   },
+   "interictal": {
+    "present": 241,
+    "borderline": 201,
+    "absent": 301
+   },
+   "present_ratio": 2.236024844720497,
+   "absent_ratio": 0.03980099502487562
+  },
+  "180": {
+   "events": 29,
+   "calm_spans": 743,
+   "postictal": {
+    "present": 15,
+    "borderline": 8,
+    "absent": 6
+   },
+   "interictal": {
+    "present": 241,
+    "borderline": 201,
+    "absent": 301
+   },
+   "present_ratio": 1.5917184265010353,
+   "absent_ratio": 0.5346600331674959
+  }
+ }
+}

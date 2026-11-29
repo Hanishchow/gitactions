@@ -1,6 +1,6 @@
 /** Wording that must be identical on the page and in the printed report. */
 
-export const DISCLAIMER = 'Not a medical device. Research prototype only. Not clinically validated. Do not use for diagnosis, treatment, or other clinical decisions.';
+export const DISCLAIMER = 'Research prototype only. Not clinically validated. Do not use for diagnosis, treatment, or other clinical decisions.';
 
 export const PRIVACY =
   'Video is analysed in this browser. Nothing is uploaded, there is no analytics, and the app makes no network calls while it runs: everything it needs is bundled with it.';
@@ -26,7 +26,7 @@ export const NEVER_CLAIM: string[] = [
   'The video signs are rules, not a trained model. Thresholds are placeholders and the camera and upload paths have not been tested on real video.',
   'It does not classify genetic variants, does not read raw DNA, and "no flag" never means a drug is safe. Variants of uncertain significance never flag anything.',
   'It does not replace video-EEG, a neurologist, or a genetic counsellor.',
-  'It has not been validated in patients and is not a medical device.',
+  'It has not been validated for patient care.',
 ];
 
 export const GENES_NOTE = 'Research prototype only; do not use these rules for prescribing. No flag does not mean safe. The table covers a few genes and drugs; the laboratory, not this tool, classifies variants.';
