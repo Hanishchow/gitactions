@@ -157,6 +157,12 @@ def main():
     state_file = root / "received" / ".state.json"
     state_file.parent.mkdir(exist_ok=True)
     state = json.loads(state_file.read_text()) if state_file.exists() else {}
+    if args.loop and sys.platform == "win32":
+        # Stop Windows from idle-sleeping while this loop runs (a closed lid still sleeps).
+        # It lasts only as long as this process and does not change any setting.
+        import ctypes
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)  # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
+        log(root, "keeping the PC awake while the integrator runs")
     log(root, f"integrator started; inboxes {[str(i) for i in inboxes]}")
     while True:
         if not args.inbox:
