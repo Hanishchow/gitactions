@@ -165,7 +165,10 @@ export function viewCapture(app: App): HTMLElement {
     { id: 'upload', label: 'Upload a clip' },
     { id: 'camera', label: 'Live camera' },
   ];
+  let captureAbort: AbortController | null = null;
   const draw = (mode: 'demo' | 'upload' | 'camera') => {
+    captureAbort?.abort();
+    captureAbort = new AbortController();
     clear(panel);
     statusLine.textContent = '';
     if (mode === 'demo') {
@@ -182,13 +185,22 @@ export function viewCapture(app: App): HTMLElement {
     } else if (mode === 'upload') {
       append(panel, [uploadPanel(app, statusLine, showResult)]);
     } else {
-      append(panel, [cameraPanel(app, statusLine, showResult, renderClock)]);
+      append(panel, [cameraPanel(app, statusLine, showResult, renderClock, captureAbort.signal)]);
     }
   };
 
   const radios = modes.map((m) =>
     h('label', { class: 'radio' },
-      h('input', { type: 'radio', name: 'mode', value: m.id, checked: m.id === app.case.source, onChange: () => draw(m.id) }),
+      h('input', { type: 'radio', name: 'mode', value: m.id, checked: m.id === app.case.source, onChange: () => {
+        if (app.case.source !== m.id) {
+          app.case.video = null;
+          app.case.manual = {};
+          app.case.source = m.id;
+          showResult();
+          app.changed();
+        }
+        draw(m.id);
+      } }),
       ' ', m.label),
   );
 
@@ -201,7 +213,7 @@ export function viewCapture(app: App): HTMLElement {
       h('ul', {},
         h('li', {}, 'Film the face and keep the whole body in frame.'),
         h('li', {}, 'Say the time out loud when the event starts, and again when it ends.'),
-        h('li', {}, 'Keep the phone still and the light on the face. Do not stop recording to help.'),
+        h('li', {}, 'Prioritize the person’s safety; record only if it does not interfere with helping.'),
         h('li', {}, 'Stay with the person; call emergency services if it lasts 5 minutes or more.'),
       ),
     ),
@@ -242,17 +254,23 @@ function uploadPanel(app: App, status: HTMLElement, showResult: () => void): HTM
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       objectUrl = URL.createObjectURL(f);
       video.src = objectUrl;
+      app.case.video = null;
+      app.case.manual = {};
+      showResult();
+      app.changed();
       run.disabled = false;
       status.textContent = `${f.name}: stays on this device; nothing is uploaded.`;
     },
   });
   run.addEventListener('click', async () => {
     run.disabled = true;
+    const analysedUrl = objectUrl;
     try {
       status.textContent = 'Loading the pose and face models from this app\'s own files…';
       const detector = await createMediaPipeDetector();
       const samples = await sampleClip(video, detector, { fps: 10, onProgress: (d, t) => (status.textContent = `Analysing frames: ${d} of ${t}`) });
       detector.close();
+      if (objectUrl !== analysedUrl || app.case.source !== 'upload') return;
       app.case.video = extractSigns(samples);
       app.case.source = 'upload';
       status.textContent = `Done: ${samples.length} frames analysed on this device.`;
@@ -267,19 +285,22 @@ function uploadPanel(app: App, status: HTMLElement, showResult: () => void): HTM
   return h('div', {}, h('label', { for: 'clip' }, 'Video file'), input, video, run);
 }
 
-function cameraPanel(app: App, status: HTMLElement, showResult: () => void, renderClock: () => void): HTMLElement {
+function cameraPanel(app: App, status: HTMLElement, showResult: () => void, renderClock: () => void, signal: AbortSignal): HTMLElement {
   const video = h('video', { class: 'preview', muted: true, playsinline: true });
   let stream: MediaStream | null = null;
   let recording = false;
+  signal.addEventListener('abort', () => { recording = false; stream?.getTracks().forEach((t) => t.stop()); });
   const start = h('button', { type: 'button' }, 'Start camera and record the event');
   const stop = h('button', { type: 'button', disabled: true }, 'Stop and analyse');
   start.addEventListener('click', async () => {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      if (signal.aborted) { stream.getTracks().forEach((t) => t.stop()); return; }
       video.srcObject = stream;
       await video.play();
       status.textContent = 'Loading the pose and face models…';
       const detector = await createMediaPipeDetector();
+      if (signal.aborted) { detector.close(); stream.getTracks().forEach((t) => t.stop()); return; }
       recording = true;
       start.disabled = true;
       stop.disabled = false;
@@ -292,6 +313,7 @@ function cameraPanel(app: App, status: HTMLElement, showResult: () => void, rend
       const samples = await sampleLive(video, detector, () => recording);
       detector.close();
       stream.getTracks().forEach((t) => t.stop());
+      if (signal.aborted) return;
       app.clock.running = false;
       app.clock.endedAtMs = performance.now();
       app.case.video = extractSigns(samples);
