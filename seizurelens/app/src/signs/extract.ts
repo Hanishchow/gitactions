@@ -26,10 +26,10 @@ import {
 } from './series.ts';
 import type { Point } from './series.ts';
 
-type LimbName = 'wristL' | 'wristR' | 'ankleL' | 'ankleR';
-const LIMBS: LimbName[] = ['wristL', 'wristR', 'ankleL', 'ankleR'];
+export type LimbName = 'wristL' | 'wristR' | 'ankleL' | 'ankleR';
+export const LIMBS: LimbName[] = ['wristL', 'wristR', 'ankleL', 'ankleR'];
 
-const faceOk = (s: FrameSample, cfg: SignConfig): boolean =>
+export const faceOk = (s: FrameSample, cfg: SignConfig): boolean =>
   !(isNum(s.faceConfidence) && s.faceConfidence < cfg.faceConfidenceMin);
 
 const poseOk = (s: FrameSample, cfg: SignConfig): boolean =>
@@ -38,7 +38,7 @@ const poseOk = (s: FrameSample, cfg: SignConfig): boolean =>
 const fmt = (x: number, digits = 2): string => x.toFixed(digits);
 
 /** Finite timestamps only, sorted, one sample per timestamp. The input is not changed. */
-function cleanSamples(samples: FrameSample[]): FrameSample[] {
+export function cleanSamples(samples: FrameSample[]): FrameSample[] {
   const sorted = samples.filter((s) => s && isNum(s.t)).sort((a, b) => a.t - b.t);
   const out: FrameSample[] = [];
   for (const s of sorted) {
@@ -122,13 +122,13 @@ function headMovement(
 
 // --------------------------------------------------------------------------- limbs
 
-interface LimbTrack {
+export interface LimbTrack {
   x: number[];
   y: number[];
   speed: number[];
 }
 
-function trackLimb(
+export function trackLimb(
   clean: FrameSample[],
   name: LimbName,
   cfg: SignConfig,
@@ -209,7 +209,7 @@ function asynchrony(
   return null;
 }
 
-function motionEnergy(tracks: Partial<Record<LimbName, LimbTrack>>, n: number): number[] {
+export function motionEnergy(tracks: Partial<Record<LimbName, LimbTrack>>, n: number): number[] {
   const out = new Array<number>(n).fill(NaN);
   const speeds = LIMBS.map((name) => tracks[name]?.speed).filter(
     (s): s is number[] => Array.isArray(s),
@@ -229,14 +229,14 @@ function motionEnergy(tracks: Partial<Record<LimbName, LimbTrack>>, n: number): 
   return out;
 }
 
-interface MotionSpan {
+export interface MotionSpan {
   firstIndex: number;
   lastIndex: number;
   seconds: number;
   energy: number[]; // smoothed
 }
 
-function motionSpan(energyRaw: number[], cfg: SignConfig): MotionSpan | null {
+export function motionSpan(energyRaw: number[], cfg: SignConfig): MotionSpan | null {
   // A median, not an average: a one-frame landmark glitch must not stretch the duration.
   const energy = medianFilter(energyRaw, Math.round(cfg.motionSmoothSeconds * cfg.resampleHz));
   let first = -1;

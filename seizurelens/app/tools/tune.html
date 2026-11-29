@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SeizureLens: threshold tuning</title>
+  <style>
+    .tune { max-width: 1200px; margin: 0 auto; padding: 16px clamp(12px, 3vw, 32px) 48px; display: grid; gap: 16px; }
+    .plots canvas { width: 100%; height: 170px; display: block; background: #0b0f14; border: 1px solid var(--line); border-radius: 6px; margin: 6px 0 12px; }
+    .knobrow { display: grid; grid-template-columns: minmax(180px, 2fr) minmax(140px, 3fr) 70px 30px; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
+    .knobrow .sign { font-size: 0.78rem; color: var(--bone-dim); }
+    .two { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 16px; }
+    @media (max-width: 860px) { .two { grid-template-columns: 1fr; } .knobrow { grid-template-columns: 1fr 1fr 60px 28px; } }
+    pre { white-space: pre-wrap; word-break: break-word; font-size: 0.8rem; max-height: 260px; overflow: auto; background: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>Threshold tuning</h1>
+      <p class="sub">Developer tool for the video-sign thresholds. Not part of the product. Everything runs in this browser; nothing is uploaded.</p>
+    </div>
+  </header>
+  <main class="tune" id="main" tabindex="-1">
+    <section class="card">
+      <h2>1. Load a clip</h2>
+      <p class="muted">Use the acted clips (see FILMING-GUIDE.md). The same sampler as the app measures each frame; you then move the thresholds and watch the five signs change. This shows that the measuring works on what was acted. It says nothing about clinical accuracy.</p>
+      <div class="row">
+        <label for="clip">Video file</label>
+        <input id="clip" type="file" accept="video/*">
+        <button id="analyse" type="button" disabled>Analyse the clip</button>
+        <button id="synthetic" type="button" class="ghost">Use the synthetic example instead</button>
+      </div>
+      <div class="row">
+        <label for="samplesIn">Load saved frames (JSON)</label>
+        <input id="samplesIn" type="file" accept="application/json">
+        <button id="samplesOut" type="button" class="ghost" disabled>Save the frames as JSON</button>
+      </div>
+      <video id="preview" class="preview" muted playsinline controls hidden></video>
+      <p id="status" class="muted" role="status"></p>
+    </section>
+
+    <div class="two">
+      <section class="card plots">
+        <h2>2. What was measured</h2>
+        <h3>Eye blink scores (both eyes) and the "closed" threshold</h3>
+        <canvas id="plotEyes" aria-label="Eye blink scores over time with the closed threshold"></canvas>
+        <h3>Head yaw (degrees); ticks mark each counted turn-back</h3>
+        <canvas id="plotYaw" aria-label="Head yaw over time with counted reversals"></canvas>
+        <h3>Limb speed and movement energy, with the "still" and "movement" thresholds</h3>
+        <canvas id="plotLimbs" aria-label="Limb speeds and movement energy over time"></canvas>
+      </section>
+      <section class="card">
+        <h2>3. What it says now</h2>
+        <div id="results" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>4. Thresholds</h2>
+      <div id="knobs"></div>
+      <div class="row">
+        <label for="longDur">Seconds above which an event is "long"</label>
+        <input id="longDur" type="number" min="1" step="1" placeholder="not reported">
+        <span class="muted">Leave empty: the team has no cited cutoff. Enter a number only with a source.</span>
+      </div>
+      <div class="row"><button id="reset" type="button" class="ghost">Reset all to the defaults</button></div>
+    </section>
+
+    <section class="card">
+      <h2>5. Export</h2>
+      <p class="muted">The JSON lists every setting and which ones you changed. Paste the "config" part into <code>src/signs/config.ts</code> (or pass it to <code>extractSigns</code>) and say in the commit that it was tuned on acted clips.</p>
+      <div class="row"><button id="download" type="button">Download config JSON</button><button id="copy" type="button" class="ghost">Copy</button></div>
+      <pre id="exported" aria-label="Exported configuration"></pre>
+    </section>
+  </main>
+  <script type="module" src="./tune.ts"></script>
+</body>
+</html>

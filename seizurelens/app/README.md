@@ -10,7 +10,8 @@ npm install --ignore-scripts      # first time only
 npm run mediapipe:copy            # first time only: copies MediaPipe's wasm files into public/
 npm run dev                       # development server
 npm run build                     # type-check, then a static build in dist/ (open dist/ with any static server)
-npm test                          # 41 app tests + 32 sign-extractor tests
+npm test                          # 47 app tests + 32 sign-extractor tests
+npm run dev, then open /tools/tune.html   # threshold-tuning tool (see tools/FILMING-GUIDE.md)
 npm run typecheck
 ```
 
@@ -61,6 +62,6 @@ src/        main.ts (page shell, stepper, clocks)  views.ts (the six steps)  led
             genetics.ts  report.ts  sampler.ts  demoCase.ts  clock.ts  texts.ts  dom.ts  styles.css
             signs/ (video-sign extractor, with its own tests)
 public/     demo_eeg.json (replayed recording)   models/ (put the .task files here)
-tests/      ledger  eeg  genetics  report  sampler
-tools/      copy-mediapipe.mjs
+tests/      ledger  eeg  genetics  report  sampler  inspect
+tools/      copy-mediapipe.mjs  tune.html + tune.ts (threshold tuning)  FILMING-GUIDE.md
 ```
