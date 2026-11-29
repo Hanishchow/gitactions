@@ -20,7 +20,7 @@ const views = [viewCase, viewCapture, viewEvidence, viewEeg, viewGenetics, viewR
 
 function updateChip(): void {
   const r = app.view.result;
-  chip.textContent = `Epileptic ${pct(r.probEpileptic)} (range ${pct(r.interval[0])} to ${pct(r.interval[1])})${r.conflict ? ' · signs disagree' : ''}`;
+  chip.textContent = `${app.case.source === 'demo' ? 'Example · ' : ''}Estimate ${pct(r.probEpileptic)} (range ${pct(r.interval[0])} to ${pct(r.interval[1])})${r.conflict ? ' · signs disagree' : ''}`;
   chip.classList.toggle('conflict', r.conflict);
 }
 
@@ -48,6 +48,11 @@ function go(i: number): void {
   main.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
+
+document.addEventListener('seizurelens:navigate', (event: Event) => {
+  const target = (event as CustomEvent<unknown>).detail;
+  if (typeof target === 'number' && Number.isInteger(target)) go(target);
+});
 
 // the 5-minute banner and the clocks tick once a second
 function tick(): void {

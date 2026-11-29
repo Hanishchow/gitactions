@@ -7,7 +7,7 @@ import { pct } from './ledgerState.ts';
 import type { Decision } from './eegPipeline.ts';
 import type { GeneticsView } from './genetics.ts';
 import { UNUSED_REASONS } from './genetics.ts';
-import { DISCLAIMER, EEG_CAVEAT, EEG_IN_SAMPLE, EEG_LABEL, GENES_NOTE, NEVER_CLAIM, CONFLICT_TEXT } from './texts.ts';
+import { DISCLAIMER, EEG_CAVEAT, EEG_IN_SAMPLE, EEG_LABEL, ESTIMATE_CAVEAT, GENES_NOTE, NEVER_CLAIM, CONFLICT_TEXT } from './texts.ts';
 import { EMERGENCY_SOURCE } from './clock.ts';
 
 export function esc(s: unknown): string {
@@ -96,6 +96,7 @@ export function buildReport(input: ReportInput): string {
   <section>
     <h2>Probability that the event is epileptic</h2>
     <p class="big">${pct(r.probEpileptic)} <span class="muted">(range ${lo} to ${hi}; the prior was ${pct(view.state.prior)}, set by the doctor)</span></p>
+    <p>${esc(ESTIMATE_CAVEAT)}</p>
     ${r.conflict ? `<p class="warn"><strong>${esc(CONFLICT_TEXT)}</strong> A strong sign for each side is present.</p>` : ''}
     ${r.warnings.map((w) => `<p class="warn">${esc(w)}</p>`).join('')}
   </section>

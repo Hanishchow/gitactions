@@ -13,7 +13,7 @@ import { EXAMPLES, NO_FLAG_NOTE, UNUSED_REASONS, geneticsView, parseVariants } f
 import type { GeneticsView } from './genetics.ts';
 import { EMERGENCY_AFTER_S, formatMmSs, prolactin } from './clock.ts';
 import { buildReport, collectDois } from './report.ts';
-import { CONFLICT_TEXT, DEMO_ABOUT, EEG_CAVEAT, EEG_IN_SAMPLE, EEG_LABEL, GENES_NOTE, PRIOR_HELP, PRIVACY } from './texts.ts';
+import { CONFLICT_TEXT, DEMO_ABOUT, EEG_CAVEAT, EEG_IN_SAMPLE, EEG_LABEL, ESTIMATE_CAVEAT, GENES_NOTE, PRIOR_HELP, PRIVACY } from './texts.ts';
 
 export interface App {
   step: number;
@@ -95,10 +95,26 @@ export function viewCase(app: App): HTMLElement {
     },
   });
   return h('div', { class: 'step' },
-    card('Case',
+    h('section', { class: 'case-intro', 'aria-labelledby': 'case-title' },
+      h('div', { class: 'case-intro-copy' },
+        h('p', { class: 'eyebrow' }, 'A clearer clinical conversation'),
+        h('h2', { id: 'case-title' }, 'See the evidence. ', h('em', {}, 'Keep the uncertainty.')),
+        h('p', { class: 'intro-text' }, 'Bring the signs of a seizure-like event together in one explainable, clinician-facing report.'),
+        h('div', { class: 'intro-actions' },
+          h('button', { type: 'button', class: 'primary-action', onClick: () => document.dispatchEvent(new CustomEvent('seizurelens:navigate', { detail: 2 })) }, 'Explore the evidence', h('span', { 'aria-hidden': 'true' }, ' ↗')),
+          h('span', { class: 'intro-caption' }, app.case.source === 'demo' ? 'An example case is ready to explore.' : 'Review the evidence for this case.'),
+        ),
+      ),
+      h('div', { class: 'case-brief' },
+        h('span', { class: 'brief-label' }, app.case.source === 'demo' ? 'Example case / 01' : 'Current case'),
+        h('p', { class: 'brief-title' }, app.case.source === 'demo' ? 'When signs disagree' : 'Review the evidence'),
+        h('p', {}, app.case.source === 'demo' ? 'Eye closure and a reported side-of-tongue bite point in different directions.' : 'Review each observation and its source before interpreting the estimate.'),
+        h('p', { class: 'brief-result' }, app.case.source === 'demo' ? 'The ledger shows the conflict and a wide range.' : 'Unknown observations do not change the estimate.'),
+      ),
+    ),
+    h('div', { class: 'case-meta' },
       app.case.source === 'demo' ? h('p', { class: 'badge-demo' }, DEMO_LABEL) : h('p', { class: 'badge-real' }, 'Your own clip: handle it as personal health information.'),
-      app.case.source === 'demo' ? note(DEMO_ABOUT) : null,
-      h('p', { class: 'muted' }, 'Replayed EEG and genetic examples on later steps are also examples.'),
+      h('p', { class: 'muted' }, 'EEG and genetic examples are simulated or replayed; they are not patient results.'),
     ),
     card('Prior (the doctor\'s estimate)',
       h('label', { for: 'prior' }, 'Prior probability that the event is epileptic: ', out),
@@ -342,6 +358,7 @@ export function renderLedger(app: App, box: HTMLElement): void {
       h('p', { class: 'big' }, pct(r.probEpileptic), h('span', { class: 'rangeText' }, ` range ${pct(r.interval[0])} to ${pct(r.interval[1])}`)),
       bar,
       h('p', { class: 'muted' }, `Starts from the prior of ${pct(app.case.prior)} set by the doctor. The range is a 95% interval from the uncertainty in each published likelihood ratio.`),
+      h('p', { class: 'estimate-caveat' }, ESTIMATE_CAVEAT),
       r.conflict ? h('div', { class: 'banner conflict', role: 'alert' }, h('strong', {}, CONFLICT_TEXT), ' A strong sign for each side is present, so the combined number is not a verdict.') : null,
       ...r.warnings.map((w) => h('p', { class: 'warn' }, w)),
     ),
