@@ -79,14 +79,23 @@ def file_features(args):
             np.full(n, len(seizures) == 0), np.full(n, idx))
 
 
-def baseline_mask(pat, ctr, clean, fid, minutes):
-    """Each patient's calm baseline: the first minutes of their first seizure-free file."""
+def baseline_mask(pat, ctr, clean, fid, minutes, lab=None):
+    """Each patient's calm baseline: the first minutes of their first seizure-free file. A patient with no
+    seizure-free file falls back to their first interictal windows (lab == 0: far from any seizure). A patient
+    with neither gets no baseline at all and must be dropped by the caller (see patients_without_baseline)."""
     base = np.zeros(len(pat), dtype=bool)
     for p in sorted(set(pat)):
         m = (pat == p) & clean
         if m.any():
             base |= m & (fid == fid[m].min()) & (ctr < minutes * 60)
+        elif lab is not None:
+            rows = np.where((pat == p) & (lab == 0))[0]
+            base[rows[: int(minutes * 30)]] = True  # 30 windows per minute at the 2 s step
     return base
+
+
+def patients_without_baseline(pat, base):
+    return [p for p in sorted(set(pat)) if not base[pat == p].any()]
 
 
 def baseline_normalise(X, pat, base):
@@ -213,7 +222,12 @@ def main():
 
     (X0, lab, seg, pat, ctr, clean, fid), files = build_dataset(args.data, args.workers, args.post_s)
     pat = pat.astype(str)
-    base = baseline_mask(pat, ctr, clean, fid, args.baseline_min)
+    base = baseline_mask(pat, ctr, clean, fid, args.baseline_min, lab)
+    bad = patients_without_baseline(pat, base)
+    if bad:
+        print(f"WARNING: dropping patients with no baseline at all: {bad}", flush=True)
+        keep = ~np.isin(pat, bad)
+        X0, lab, seg, pat, ctr, clean, fid, base = (a[keep] for a in (X0, lab, seg, pat, ctr, clean, fid, base))
     inputs = {"none": X0, "baseline": baseline_normalise(X0, pat, base)}
     counts = {n: int((lab == v).sum()) for n, v in (("interictal", 0), ("ictal", 1), ("postictal", 2), ("excluded", -1))}
     print(f"{len(files)} files, {len(X0)} windows, patients={sorted(set(pat))}, baseline windows={int(base.sum())}\n"

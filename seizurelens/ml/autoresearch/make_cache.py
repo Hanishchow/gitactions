@@ -21,7 +21,12 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     (X, lab, seg, pat, ctr, clean, fid), files = mltrain.build_dataset(eeg4, 6)
     pat = pat.astype(str)
-    base = mltrain.baseline_mask(pat, ctr, clean, fid, 5.0)
+    base = mltrain.baseline_mask(pat, ctr, clean, fid, 5.0, lab)
+    bad = mltrain.patients_without_baseline(pat, base)
+    if bad:
+        print(f"WARNING: dropping patients with no baseline at all: {bad}")
+        ok = ~np.isin(pat, bad)
+        X, lab, seg, pat, ctr, clean, fid, base = (a[ok] for a in (X, lab, seg, pat, ctr, clean, fid, base))
     arrays = {"X": X.astype(np.float32), "lab": lab.astype(np.int8), "seg": seg.astype(np.int32),
               "ctr": ctr.astype(np.float32), "fid": fid.astype(np.int32), "base": base, "pat": pat}
     held = np.isin(pat, sorted(HELD_OUT))

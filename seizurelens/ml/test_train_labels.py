@@ -40,3 +40,18 @@ def test_post_seconds_reaches_the_workers(tmp_path):
             _, lab, *_ = pool.map(train.file_features, [(0, p / "a.npz", post_s)])[0]
             counts[post_s] = int((lab == 2).sum())
     assert counts[300] > counts[120] > 0
+
+
+def test_patient_without_a_clean_file_gets_a_fallback_baseline():
+    from train import baseline_mask, patients_without_baseline
+
+    pat = np.array(["a"] * 400 + ["b"] * 400)
+    ctr = np.tile(np.arange(400) * 2.0 + 2.0, 2)
+    clean = np.array([True] * 400 + [False] * 400)  # patient b has no seizure-free file
+    fid = np.array([0] * 400 + [1] * 400)
+    lab = np.zeros(800, dtype=int)
+    assert not baseline_mask(pat, ctr, clean, fid, 5.0)[400:].any()  # without labels there is nothing to fall back on
+    base = baseline_mask(pat, ctr, clean, fid, 5.0, lab)
+    assert base[400:].sum() == 150 and patients_without_baseline(pat, base) == []
+    lab[400:] = -1  # a patient with no interictal rows either: reported, to be dropped by the caller
+    assert patients_without_baseline(pat, baseline_mask(pat, ctr, clean, fid, 5.0, lab)) == ["b"]
