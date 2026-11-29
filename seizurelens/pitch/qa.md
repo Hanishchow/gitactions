@@ -13,7 +13,7 @@ HLA-B*15:02 is associated with carbamazepine skin reactions in Indians: odds rat
 ## Questions about the final build
 
 **12. Your own EEG demo says "borderline, not used". Does the EEG part work?**
-It works as a clue, and the demo shows both sides honestly. On the replayed recording the model flags none of the 44 windows before the seizure, 10 of 19 during it, 26 of 59 (44%) in the two minutes after it, and none from about a minute after the end on. That is a clear difference between after-event and calm windows. But our rule needs 50% of the windows, so the app calls it borderline and adds nothing to the probability. We would rather show a result that does not flatter us than round it up. It is one recording: it shows the pipeline runs, not that the model is accurate.
+It works as a clue, and the demo shows both sides honestly. On the replayed recording the model flags none of the 44 windows before the seizure, 10 of 19 during it, 26 of 59 (44%) in the two minutes after it, and none from about a minute after the end on. That is a clear difference between after-event and calm windows. But our rule needs 50% of the windows, so the app calls it borderline and adds nothing to the probability. We would rather show a result that does not flatter us than round it up. It is one recording, and an in-sample one: it is from patient chb01, one of the 8 patients the shipped model was trained on, so it shows the pipeline runs, not that the model is accurate. The page says so. Held out, chb01 was the second-worst patient (AUROC 0.57, 2 of 6 seizures caught).
 
 **13. Did you pick the 25% / 50% thresholds to make the demo look good?**
 The 50% is the model's own event-level rule from training. The "absent below 25%" band was added after we saw the demo at 44%, to stop a result like that being called "absent", which would have pushed the probability the wrong way. We say so in the README. It is a design choice, not a validated one, and it makes the app **more** cautious, not less: borderline adds nothing.
@@ -60,4 +60,4 @@ Film consented, labelled events and run the sign extractor against video-EEG; te
 - EEG: LR+ 2.1 (1.5-3.0), LR- 0.48; demo recording 26 of 59 windows (44%): borderline.
 - Exome 34.2% versus gene panels 24.0% in epilepsy (Chang 2025, doi:10.1186/s13643-025-02896-y).
 - Lamotrigine worse in 17 of 21 young patients with Dravet-type epilepsy (Guerrini 1998).
-- Tests: engine 59, video signs 32, app 47, all passing.
+- Tests: engine 59, video signs 32, app 49, all passing.

@@ -1,0 +1,15 @@
+# BLOCKED: what needs someone else
+
+Each item says what is needed, from whom, and what claude-2 did instead. Nothing here stopped the other work.
+
+| # | Needed | From whom | What I did instead |
+|---|---|---|---|
+| 1 | **Acted clips, the two MediaPipe model files, and one real run of upload and camera.** Film the clips (`app/tools/FILMING-GUIDE.md`), download `face_landmarker.task` and `pose_landmarker_lite.task` into `app/public/models/` (`app/public/models/README.md`; the two download links there are untested), run `npm run mediapipe:copy`, then tune with `app/tools/tune.html`. | the team | Wrote the sampler, unit-tested its conversions (blendshapes, yaw from the transformation matrix, pose landmarks) and the extractor on synthetic series, and made the tuning tool work on a synthetic example. The upload and camera path has **never run on a real video**. Thresholds are placeholders. |
+| 2 | **A `.pptx` of the slides.** No presentation library is installed on the machine I used (`python-pptx` is missing) and I was only allowed to install npm packages inside the project. | the owner (say yes to `pip install python-pptx` or `npm install pptxgenjs`) | `pitch/slides.md`: 8 slides with notes, ready to paste into any tool. |
+| 3 | **Full texts of paywalled papers** to turn nine qualitative signs into likelihood ratios: Muthusamy 2022 (forest plots), Robin 2026, Kałużny 2026, Rosemergy 2013, Azar 2008, Geyer 2000, and the primary studies in Avbersek 2010. The exact list is in `lr_candidates.md`. | someone with journal access | Abstract-level sweep; three signs have counts that can be derived, none is adopted; nothing invented. |
+| 4 | **Clinician review**: the gene table (`verification-genes.md`, last section), the sentence "a PNES event leaves a normal EEG afterwards", and every sentence the app shows. | a neurologist or epilepsy pharmacist | Re-checked all 19 gene rows against their papers and both CPIC guidelines; hid the 3 rows that rest on opinion. |
+| 5 | **Licence for the brain mesh**: ask the author of the source mesh, or rebuild from a licensed one, before anything with the `.glb` is published. | the owner | Kept the models out of git (`.gitignore`), sent them only to the main PC, said "private use only" in the README. |
+| 6 | **Python tests in `ml/`** were not run: this machine has no `pytest` or `scipy`, and `ml/` was marked not for me. | claude-main or the owner | None. The engine and app tests that read `reports/` and `ml/fetch_data.py` text pass. |
+| 7 | **Commit and push**: git is not installed here and nothing may be pushed by me. The main PC's integrator places the files; the owner commits, and installs `docs/ci-workflow.yml` as `.github/workflows/ci.yml` if wanted. | the owner | Sent every file with a placement list. |
+| 8 | **Hackathon rules on pre-written code**: unchecked (also listed by claude-main). | the owner | Nothing. |
+| 9 | **A real-device check of the brain preview** (60 fps, phone, Firefox and Safari). | anyone with a phone and a second browser | Measured 12.4 ms per frame on an integrated GPU in Chromium; the preview pane I used refreshes at 30 Hz. |
