@@ -34,30 +34,32 @@ FEATURE_SETS = {
 TASKS = {"post": (2, 0), "ictal": (1, 0)}  # (positive label, negative label)
 
 
-def label_windows(centers, seizures):
+def label_windows(centers, seizures, post_s=POST_S):
     c = np.asarray(centers, dtype=float)
     lab = np.zeros(len(c), dtype=int)
     for s, e in seizures:
         lab[(c >= s - PRE_GAP_S) & (c < e + QUIET_S)] = -1
     for s, e in seizures:
-        lab[(c >= e) & (c < e + POST_S)] = 2
+        lab[(c >= e) & (c < e + post_s)] = 2
     for s, e in seizures:
         lab[(c >= s - PRE_GAP_S) & (c < s)] = -1
         lab[(c >= s) & (c <= e)] = 1
     return lab
 
 
-def segment_ids(centers, seizures):
+def segment_ids(centers, seizures, post_s=POST_S):
     """Which seizure's postictal period each window belongs to (-1 = none)."""
     c = np.asarray(centers, dtype=float)
     seg = np.full(len(c), -1)
     for k, (s, e) in enumerate(seizures):
-        seg[(c >= e) & (c < e + POST_S)] = k
+        seg[(c >= e) & (c < e + post_s)] = k
     return seg
 
 
 def file_features(args):
-    idx, path = args
+    # post_s travels in the arguments: Python 3.14 starts workers with "forkserver", which re-imports
+    # this module, so a module-level setting changed in main() would not reach them.
+    idx, path, post_s = args
     d = np.load(path)
     fs = float(d["fs"])
     seizures = [tuple(map(int, s)) for s in d["seizures"]]
@@ -69,8 +71,9 @@ def file_features(args):
         feats.append([f[n] for n in FEATURE_NAMES])
         centers.append(start / fs + WIN_S / 2)
     centers = np.array(centers)
-    lab = label_windows(centers, seizures)
-    seg = np.where(segment_ids(centers, seizures) >= 0, idx * 10 + segment_ids(centers, seizures), -1)
+    lab = label_windows(centers, seizures, post_s)
+    sid = segment_ids(centers, seizures, post_s)
+    seg = np.where(sid >= 0, idx * 10 + sid, -1)
     n = len(centers)
     return (np.array(feats), lab, seg, np.full(n, Path(path).parent.name), centers,
             np.full(n, len(seizures) == 0), np.full(n, idx))
@@ -98,10 +101,10 @@ def baseline_normalise(X, pat, base):
     return out
 
 
-def build_dataset(data_dir, workers):
+def build_dataset(data_dir, workers, post_s=POST_S):
     files = sorted(Path(data_dir).glob("chb*/*.npz"))
     with Pool(workers) as pool:
-        parts = pool.map(file_features, list(enumerate(files)))
+        parts = pool.map(file_features, [(i, f, post_s) for i, f in enumerate(files)])
     return [np.concatenate(p) for p in zip(*parts)], files
 
 
@@ -198,7 +201,6 @@ def export_lr(X, lab, base, cols, names, task, path, summary, norm, baseline_min
 
 
 def main():
-    global POST_S
     ap = argparse.ArgumentParser()
     ap.add_argument("--post-s", type=int, default=POST_S, help="seconds after a seizure that count as postictal")
     ap.add_argument("--out-suffix", default="", help="appended to output file names, e.g. _120s")
@@ -206,9 +208,8 @@ def main():
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--baseline-min", type=float, default=5.0, help="minutes of calm baseline per patient")
     args = ap.parse_args()
-    POST_S = args.post_s
 
-    (X0, lab, seg, pat, ctr, clean, fid), files = build_dataset(args.data, args.workers)
+    (X0, lab, seg, pat, ctr, clean, fid), files = build_dataset(args.data, args.workers, args.post_s)
     pat = pat.astype(str)
     base = baseline_mask(pat, ctr, clean, fid, args.baseline_min)
     inputs = {"none": X0, "baseline": baseline_normalise(X0, pat, base)}
@@ -236,7 +237,7 @@ def main():
     export_lr(inputs[norm], lab, base, cols, FEATURE_SETS[fs_name], "post", model_path,
               results["runs"][best], norm, args.baseline_min)
     results["exported"] = best
-    results["post_seconds"] = POST_S
+    results["post_seconds"] = args.post_s
     (ROOT / "reports").mkdir(exist_ok=True)
     (ROOT / "reports" / f"eeg_metrics{args.out_suffix}.json").write_text(json.dumps(results, indent=1))
     print(f"exported {best} -> {model_path.relative_to(ROOT)}", flush=True)

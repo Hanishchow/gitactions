@@ -1,0 +1,90 @@
+{
+ "task": "post",
+ "features": [
+  "rel_delta",
+  "rel_theta",
+  "rel_alpha",
+  "rel_beta",
+  "slowing_index",
+  "hjorth_mobility",
+  "hjorth_complexity",
+  "sef90",
+  "delta_asym"
+ ],
+ "mean": [
+  -0.13463183295060036,
+  -0.021317684022390294,
+  0.2718091044319836,
+  0.9265330286598867,
+  0.5515234432703721,
+  0.7081594439013182,
+  -0.09625524416484481,
+  0.6421084198437772,
+  0.09118634848368287
+ ],
+ "scale": [
+  1.1515368691644767,
+  0.9172950360823018,
+  1.3701387052326732,
+  2.7470955230610805,
+  1.9578862682058595,
+  2.601309639165865,
+  1.3431928511871603,
+  2.9352662777427008,
+  1.041496293059862
+ ],
+ "coef": [
+  -0.30945875711069293,
+  -0.22833606008494883,
+  -0.06838490586801863,
+  -0.4018541060723594,
+  0.502121834850025,
+  0.8658793275321065,
+  0.8383989272660459,
+  -0.13512988202227447,
+  0.022000720348553257
+ ],
+ "intercept": -0.34313647402961267,
+ "threshold": 0.4696353116582209,
+ "normalisation": {
+  "mode": "baseline",
+  "how": "first x'[i] = clip((x[i] - median_i) / iqr_i, -10, 10), where median_i and iqr_i (75th minus 25th percentile, at least 1e-6) come from this person's own calm resting EEG of at least 5.0 minutes"
+ },
+ "how": "p = sigmoid(intercept + sum(coef[i] * (x'[i] - mean[i]) / scale[i])); flag if p >= threshold",
+ "window": {
+  "seconds": 4.0,
+  "step_seconds": 2.0,
+  "fs": 256,
+  "bandpass_hz": [
+   0.5,
+   40
+  ],
+  "channels": [
+   "FP1-F7",
+   "F7-T7",
+   "FP2-F8",
+   "F8-T8"
+  ]
+ },
+ "leave_one_patient_out": {
+  "patients": 8,
+  "auroc_mean": 0.7315921443447209,
+  "auroc_sd": 0.10430991265405173,
+  "auroc_min": 0.5555833902509166,
+  "events": 42,
+  "events_detected": 31,
+  "sens": 0.6736926790024135,
+  "spec": 0.6768587855112714,
+  "lr_pos": 2.0848243702627802,
+  "lr_pos_ci": [
+   1.4547181958955884,
+   3.0039821438882615
+  ],
+  "lr_neg": 0.4820906930403619,
+  "lr_neg_ci": [
+   0.3025641419435252,
+   0.6384613184765132
+  ]
+ },
+ "trained_on": "CHB-MIT epileptic EEG only; no PNES recordings exist in it."
+}

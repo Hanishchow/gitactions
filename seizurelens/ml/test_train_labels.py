@@ -21,3 +21,22 @@ def test_segment_ids_only_postictal():
     assert seg[int((3100 - 2) / 2)] == 0
     assert seg[int((4100 - 2) / 2)] == 1
     assert seg[int((100 - 2) / 2)] == -1
+
+
+def test_post_seconds_reaches_the_workers(tmp_path):
+    """Regression: with Python 3.14 'forkserver' workers, a module-level setting never arrived."""
+    from multiprocessing import Pool
+
+    import train
+
+    rng = np.random.default_rng(0)
+    p = tmp_path / "chb99"
+    p.mkdir()
+    np.savez(p / "a.npz", x=rng.normal(0, 10, (4, 256 * 2400)).astype(np.float32), fs=np.float32(256),
+             seizures=np.array([[600, 640]], dtype=np.int32))
+    counts = {}
+    with Pool(2) as pool:
+        for post_s in (120, 300):
+            _, lab, *_ = pool.map(train.file_features, [(0, p / "a.npz", post_s)])[0]
+            counts[post_s] = int((lab == 2).sum())
+    assert counts[300] > counts[120] > 0
