@@ -6,7 +6,6 @@
 import { nextBestTest, posterior } from '../../engine/ledger.js';
 import { toLedgerObservations } from './signs/index.ts';
 import type { SignReport } from './signs/index.ts';
-import { EEG_SIGN } from './eegPipeline.ts';
 import type { Decision } from './eegPipeline.ts';
 
 export type Tri = true | false | undefined; // undefined = unknown, contributes nothing
@@ -43,14 +42,13 @@ export function clampPrior(p: number): number {
   return Math.min(0.99, Math.max(0.01, p));
 }
 
-/** Everything the ledger will be given: video signs, hand-entered signs, and the EEG sign. */
+/** Video and hand-entered signs only; experimental EEG is not diagnostic evidence. */
 export function observationsOf(state: CaseState): Record<string, boolean> {
   const obs: Record<string, boolean> = state.video ? toLedgerObservations(state.video) : {};
   // A yes or no entered by hand overrides what the video said; "unknown" entries change nothing.
   for (const [id, v] of Object.entries(state.manual)) {
-    if (v === true || v === false) obs[id] = v;
+    if (id !== 'eeg_post_slowing' && (v === true || v === false)) obs[id] = v;
   }
-  if (state.eeg && state.eeg.slowingPresent !== null) obs[EEG_SIGN.id] = state.eeg.slowingPresent;
   return obs;
 }
 
@@ -65,7 +63,7 @@ export interface CaseView {
 
 export function computeView(state: CaseState): CaseView {
   const observations = observationsOf(state);
-  const result = posterior({ prior: clampPrior(state.prior), observations, custom: [EEG_SIGN] });
+  const result = posterior({ prior: clampPrior(state.prior), observations });
   const suggestions = nextBestTest(result);
   return { state, observations, result, suggestions };
 }

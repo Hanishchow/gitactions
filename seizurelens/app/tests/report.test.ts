@@ -41,7 +41,7 @@ test('genetics, the EEG caveat, the "will never claim" box and the not-a-device 
   const h = html();
   assert.match(h, /carbamazepine/);
   assert.match(h, /No flag does not mean safe/);
-  assert.match(h, /never &quot;this is PNES&quot;/); // quotes are escaped in the HTML
+  assert.match(h, /not been validated against PNES/);
   for (const line of NEVER_CLAIM) assert.ok(h.includes(esc(line)), line.slice(0, 40));
   assert.match(h, /Not a medical device/);
   assert.match(h, /The EEG step was not run/);

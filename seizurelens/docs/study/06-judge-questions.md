@@ -6,10 +6,10 @@ Practise saying these out loud. Short answers beat long ones. The extended versi
 No. It organises published evidence into a probability with a range, and tells the doctor what to do next. The doctor owns the prior and the decision.
 
 **2. How accurate is it?**
-Split the answer. The EEG model has measured numbers from leave-one-patient-out testing (see `reports/eeg_review.md`). The video signs are rules, tuned on acted clips, so we make no accuracy claim for them. The ledger's weights come from published studies, each linked.
+Split the answer. The EEG model has measured leave-one-patient-out numbers (see `reports/eeg_review.md`), but it is experimental and excluded from the probability; the larger 23-patient relative model scored AUROC 0.663 without normalization and 0.624 with baseline normalization: weak, and the baseline did not improve it; it has no PNES validation. The video signs are rules with placeholder thresholds, not tuned on real clips, so we make no accuracy claim for them. The ledger's weights come from published studies, each linked.
 
 **3. Did you train on PNES patients?**
-No, and nobody can yet: there is no public PNES video or EEG dataset. We say so on the screen. That is why the video step is rules with published weights, and why the EEG model is described as "slowing vs baseline".
+No. We have not trained or validated against PNES recordings. The video step uses rules with published weights, and the experimental EEG result is excluded from the probability.
 
 **4. Why not a deep-learning video classifier?**
 No labelled data to train it on, no way to explain a result to a doctor, and it would not run privately in a phone browser. Explainable evidence beats an unverifiable score for a medical decision.
@@ -30,7 +30,7 @@ Video is analysed in the browser. It never leaves the phone. The genetics check 
 HLA-B*15:02 is associated with carbamazepine skin reactions in people of Indian origin (OR 38.5, Khor 2014), though numbers are small and a small Kerala series found few carriers. We say "associated", and we recommend testing rather than predicting.
 
 **10. What would you do with more time or data?**
-Partner with an epilepsy centre for consented, labelled PNES and epilepsy videos and EEG; replace acted-clip thresholds with trained, validated ones; prospective validation against video-EEG, the gold standard.
+Partner with an epilepsy centre for consented, labelled PNES and epilepsy videos and EEG; replace placeholder thresholds with ones tuned and validated on real clips; prospective validation against video-EEG, the gold standard.
 
 **11. What could go wrong?**
 A wrong prior, a camera angle that hides the eyes (we return "unknown"), a headband that is noisier than hospital EEG, a variant misclassified by the lab. Each has a guard: unknown signs add nothing, ranges widen, conflicts are flagged, the lab owns variant calls.
@@ -38,6 +38,8 @@ A wrong prior, a camera angle that hides the eyes (we return "unknown"), a headb
 ## Facts to have ready
 
 - Delay to the right PNES diagnosis: 7.2 years on average (Reuber 2002, doi:10.1212/wnl.58.3.493).
+- EEG: 8-patient shipped replay model, in-sample chb01; larger 23-patient relative model AUROC 0.663 without normalization, 0.624 with baseline; no PNES validation; excluded from the probability.
+- Video thresholds: placeholders, not tuned on real clips.
 - Eyes closed: 50 of 52 PNES, 4 of 156 epileptic (Chung 2006).
 - Status epilepticus time points for convulsive seizures: t1 = 5 min, t2 = 30 min (ILAE 2015, doi:10.1111/epi.13121). This is why the app raises an emergency banner at 5 minutes.
 - Exome yield in epilepsy 34.2% vs panels 24.0% (Chang 2025).

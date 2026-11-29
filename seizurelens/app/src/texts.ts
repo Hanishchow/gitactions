@@ -11,7 +11,7 @@ export const PRIOR_HELP =
 export const EEG_LABEL = 'Replayed example recording (CHB-MIT, PhysioNet), not live.';
 
 export const EEG_CAVEAT =
-  'Weak evidence (likelihood ratio about 2). The model was trained on epileptic recordings only and compares the person with their own calm baseline; it can say "slowing after the event", never "this is PNES". It needs a 5-minute calm baseline and a headband on within the first minutes after the event.';
+  'Experimental EEG replay: the model was trained on epileptic recordings only and has not been validated against PNES. Its result does not change the probability. The replay uses a five-minute baseline.';
 
 /** The replayed recording is from a patient the shipped model was trained on. Say so wherever the replay appears. */
 export const EEG_IN_SAMPLE =
@@ -19,8 +19,8 @@ export const EEG_IN_SAMPLE =
 
 export const NEVER_CLAIM: string[] = [
   'It never says "this is PNES" or "this is epilepsy". It combines published likelihood ratios into a probability with a range, starting from the doctor\'s own prior.',
-  'The EEG model was trained on epileptic recordings only (CHB-MIT, 8 patients). It can report slowing after an event compared with the person\'s own baseline. What a non-epileptic event looks like in EEG is an assumption from the literature that a clinician must confirm.',
-  'The video signs are rules with published weights, not a trained model: no public video dataset of non-epileptic events exists. Thresholds were set on acted clips, which shows the pipeline works and says nothing about clinical accuracy.',
+  'The replay model was trained on EEG from eight people with epilepsy. It has not been tested against PNES and does not contribute to the probability.',
+  'The video signs are rules, not a trained model. Thresholds are placeholders and the camera and upload paths have not been tested on real video.',
   'It does not classify genetic variants, does not read raw DNA, and "no flag" never means a drug is safe. Variants of uncertain significance never flag anything.',
   'It does not replace video-EEG, a neurologist, or a genetic counsellor.',
   'It has not been validated in patients and is not a medical device.',

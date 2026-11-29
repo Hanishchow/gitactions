@@ -24,9 +24,9 @@ Small print: "Tatum 2020, JAMA Neurology, 44 patients. Experts, not an app."
 
 ## 3. How it works
 
-**On the slide:** a four-box flow: Video signs, EEG headband, Gene result, then one box: Evidence ledger; below it: "Probability + range + next step".
+**On the slide:** video signs and clinician-entered observations feed the evidence ledger: "Probability + range + next step". Show experimental EEG and genetics as separate tracks.
 
-**Notes:** Everything runs in the browser; nothing is uploaded. Video: rules that measure signs doctors already use (eye closure, head movement, limb synchrony, bursts), with MediaPipe in the browser. EEG: one trained model, small enough to ship as a few numbers. Genes: a table of rules, each row sourced. The ledger multiplies published likelihood ratios onto the doctor's own starting estimate (Bayes' rule) and shows the range.
+**Notes:** Everything runs in the browser; nothing is uploaded. Video: rules that measure signs doctors already use (eye closure, head movement, limb synchrony, bursts), with MediaPipe in the browser. EEG: an experimental model, excluded from the probability, small enough to ship as a few numbers. Genes: a table of rules, each row sourced. The ledger multiplies published likelihood ratios onto the doctor's own starting estimate (Bayes' rule) and shows the range.
 
 ---
 
@@ -38,12 +38,12 @@ Small print: "Tatum 2020, JAMA Neurology, 44 patients. Experts, not an app."
 
 ---
 
-## 5. The EEG clue: weak but real, and it needs a baseline
+## 5. The EEG clue: experimental, outside the probability
 
-**On the slide:** "Slowing after the event, compared with this person's own calm EEG. Worth a factor of about **2**."
-Small print: "Trained on epileptic recordings only. Needs 5 calm minutes and a headband in the first minutes."
+**On the slide:** "Slowing after the event, compared with this person's own calm EEG. **Experimental: not used in the probability.**"
+Small print: "Trained on 8 children with epilepsy. Larger 23-patient AUROC 0.663 (0.624 with baseline). No PNES validation."
 
-**Notes:** Trained on public hospital EEG from children with epilepsy (CHB-MIT, 8 patients, four forehead and temple channels). Tested leave-one-patient-out: AUROC 0.73 +/- 0.10; likelihood ratio 2.1 (1.5-3.0) with a personal baseline; **no better than chance without one** (LR about 1.0-1.1). It can say "slowing after the event", never "this is PNES": a PNES recording does not exist in that data, and "a PNES event leaves a normal EEG" is an assumption a clinician must confirm. On our replayed example: 0 of 44 windows flagged before the seizure, 26 of 59 (44%) in the first two minutes after it, 0 of 71 after 256 seconds. The rule needs 50%, so the app says **borderline** and uses nothing. Say it plainly: this recording is from patient chb01, who is one of the 8 the model was trained on, so it demonstrates the pipeline, not the accuracy; held out, chb01 was the second-worst patient (AUROC 0.57, 2 of 6 seizures caught). Show this: it is the honesty slide.
+**Notes:** Trained on public hospital EEG from children with epilepsy (CHB-MIT, 8 patients, four forehead and temple channels). The shipped replay is in-sample: it is from patient chb01, one of the 8 the model was trained on, so it demonstrates the pipeline, not the accuracy; held out, chb01 was the second-worst patient (AUROC 0.57, 2 of 6 seizures caught). A larger 23-patient evaluation gives AUROC 0.663 without a baseline and 0.624 with one: weak, and the baseline does not improve it. There is no PNES validation; "a PNES event leaves a normal EEG" is an assumption a clinician must confirm. Because the evidence is experimental, the EEG is excluded from the probability. On our replayed example: 0 of 44 windows flagged before the seizure, 26 of 59 (44%) in the first two minutes after it, 0 of 71 after 256 seconds. The rule needs 50%, so the app says **borderline** and uses nothing. Show this: it is the honesty slide.
 
 ---
 
@@ -58,14 +58,14 @@ Small print: "The lab classifies variants. Uncertain variants never flag. No fla
 
 ## 7. Limits (say them before anyone asks)
 
-**On the slide:** four lines: "Video: rules tuned on acted clips." "EEG: epileptic patients only, 8 children." "Genes: lab-called variants, 19 rows." "Nothing validated in patients."
+**On the slide:** four lines: "Video: thresholds not tuned on real clips." "EEG: experimental, excluded; 8-patient training, 23-patient AUROC 0.663." "Genes: lab-called variants, 19 rows." "Nothing validated in patients."
 
-**Notes:** No public dataset of PNES video or EEG exists, so nothing can be trained or validated on it. Thresholds for the video rules are set on a few acted clips, which proves the pipeline measures what was acted and says nothing about clinical accuracy. The EEG model was trained on children's hospital recordings, not a consumer headband. The gene table is a small, checked slice, not a drug-safety system. The prior is the doctor's. It supports a doctor; it is not a medical device.
+**Notes:** We have not trained or validated against PNES recordings. Thresholds for the video rules are not tuned on real clips; synthetic tests do not establish clinical accuracy. The EEG is experimental and excluded from the probability: trained on children's hospital recordings, not a consumer headband; a larger 23-patient check reached AUROC 0.663 without a baseline and 0.624 with one. The gene table is a small, checked slice, not a drug-safety system. The prior is the doctor's. It supports a doctor; it is not a medical device.
 
 ---
 
 ## 8. Next steps
 
-**On the slide:** "1. Consented videos and EEG with an epilepsy centre. 2. Replace acted-clip thresholds. 3. Prospective test against video-EEG. 4. Clinician review of every gene row."
+**On the slide:** "1. Consented videos and EEG with an epilepsy centre. 2. Replace placeholder thresholds. 3. Prospective test against video-EEG. 4. Clinician review of every gene row."
 
-**Notes:** The ask: a clinical partner and consented, labelled data. With it: tune and then validate the video signs, test the EEG assumption directly on PNES recordings, and run a prospective study against video-EEG (the gold standard). Meanwhile every number in the app links to its paper, so a clinician can audit it today.
+**Notes:** The ask: a clinical partner and consented, labelled data. With it: tune and then validate the video signs, validate the EEG on PNES recordings, and run a prospective study against video-EEG (the gold standard). Meanwhile every number in the app links to its paper, so a clinician can audit it today.

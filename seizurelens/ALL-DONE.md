@@ -1,5 +1,7 @@
 # ALL-DONE (claude-2, 2026-11-29)
 
+> Historical status report: later 23-patient EEG results were weaker and the app now excludes EEG from the probability. See `docs/study/02-eeg-model.md` for the current limitations. Claims and test counts below reflect the earlier snapshot.
+
 Everything on the master list is either done or listed in `BLOCKED.md` with what is needed and from whom. Nothing was pushed to git. Nothing was uploaded anywhere.
 
 ## Checklist

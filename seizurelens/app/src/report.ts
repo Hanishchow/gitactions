@@ -5,7 +5,6 @@
 import type { CaseView } from './ledgerState.ts';
 import { pct } from './ledgerState.ts';
 import type { Decision } from './eegPipeline.ts';
-import { EEG_SIGN, LR_NEG, LR_POS } from './eegPipeline.ts';
 import type { GeneticsView } from './genetics.ts';
 import { UNUSED_REASONS } from './genetics.ts';
 import { DISCLAIMER, EEG_CAVEAT, EEG_IN_SAMPLE, EEG_LABEL, GENES_NOTE, NEVER_CLAIM, CONFLICT_TEXT } from './texts.ts';
@@ -60,11 +59,11 @@ export function buildReport(input: ReportInput): string {
   const eegHtml = eeg
     ? `<p>${esc(EEG_LABEL)}</p>
        <p>Result: <strong>${esc(eeg.state)}</strong>${eeg.fraction === null ? '' : ` (${eeg.flagged} of ${eeg.windowsUsed} windows flagged, ${(eeg.fraction * 100).toFixed(0)}%)`}.
-       ${eeg.slowingPresent === null ? 'It is not used in the probability.' : `It is used in the probability as a sign (likelihood ratio ${lrText(eeg.slowingPresent ? LR_POS : LR_NEG)}).`}</p>
+       Experimental result; it is not used in the probability.</p>
        <p class="muted">Rule: ${esc(eeg.rule)}</p>
        ${eeg.warnings.map((w) => `<p class="warn">${esc(w)}</p>`).join('')}`
     : '<p class="muted">The EEG step was not run.</p>';
-  const eegCaveat = `<p>${esc(EEG_CAVEAT)}</p>${eeg ? `<p class="warn">${esc(EEG_IN_SAMPLE)}</p>` : ''}<p class="muted">${esc(EEG_SIGN.source)}. ${esc(EEG_SIGN.caveat)}</p>`;
+  const eegCaveat = `<p>${esc(EEG_CAVEAT)}</p>${eeg ? `<p class="warn">${esc(EEG_IN_SAMPLE)}</p>` : ''}`;
 
   const flagged = genetics ? genetics.flagged : [];
   const genesHtml = genetics

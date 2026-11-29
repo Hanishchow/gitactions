@@ -158,7 +158,7 @@ export function decide(a: EegAnalysis, headbandOnAfterS = 0): Decision {
   }
   if (state === 'borderline') {
     warnings.push(
-      `Borderline: ${(fraction! * 100).toFixed(0)}% of the windows were flagged. That is more than a calm recording gives, but less than the ${MIN_FLAGGED_FRACTION * 100}% the rule needs, so the result is not used in the probability.`,
+      `Borderline: ${(fraction! * 100).toFixed(0)}% of the windows were flagged, below the ${MIN_FLAGGED_FRACTION * 100}% threshold. This experimental result is not used in the probability.`,
     );
   }
   return {

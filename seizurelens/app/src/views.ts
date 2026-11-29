@@ -457,7 +457,7 @@ function decisionCard(d: Decision): HTMLElement {
   return h('div', {},
     h('p', { class: `big state-${d.state}` }, label[d.state]),
     d.fraction === null ? null : h('p', {}, `${d.flagged} of ${d.windowsUsed} windows flagged (${(d.fraction * 100).toFixed(0)}%). Rule: present at ${MIN_FLAGGED_FRACTION * 100}% or more, absent below ${ABSENT_BELOW_FRACTION * 100}%.`),
-    d.slowingPresent === null ? h('p', { class: 'muted' }, 'This result adds nothing to the probability.') : h('p', {}, 'This result is added to the ledger as one weak sign, with its caveat.'),
+    h('p', { class: 'muted' }, 'Experimental EEG result: it does not change the probability.'),
     ...d.warnings.map((w) => h('p', { class: 'warn' }, w)),
     h('p', { class: 'muted' }, d.rule),
     h('p', { class: 'muted' }, EEG_CAVEAT),

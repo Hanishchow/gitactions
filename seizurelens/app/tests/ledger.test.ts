@@ -53,18 +53,28 @@ test('vector 3: eyes closed alone = 2.9% (1.2-7.0)', () => {
   assert.equal(percent(v.result.interval[1]), 7.0);
 });
 
-test('vector 4: eyes open + prolactin raised + EEG slowing present = 99.8%', () => {
+test('EEG present does not affect the probability', () => {
   const v = computeView(state({ manual: { eyes_closed: false, prolactin_raised: true }, eeg: eegDecision(true) }));
-  assert.equal(percent(v.result.probEpileptic), 99.8);
+  assert.equal(percent(v.result.probEpileptic), 99.7);
+  assert.equal(v.result.probEpileptic, computeView(state({ manual: { eyes_closed: false, prolactin_raised: true } })).result.probEpileptic);
 });
 
-test('vector 5: prior 30% + no tongue bite + HRV high + EEG slowing absent = 34.6% (13.3-64.6)', () => {
+test('EEG absent does not affect the probability', () => {
   const v = computeView(
     state({ prior: 0.3, manual: { lateral_tongue_bite: false, hrv_csi_high: true }, eeg: eegDecision(false) }),
   );
-  assert.equal(percent(v.result.probEpileptic), 34.6);
-  assert.equal(percent(v.result.interval[0]), 13.3);
-  assert.equal(percent(v.result.interval[1]), 64.6);
+  assert.equal(percent(v.result.probEpileptic), 52.3);
+  assert.equal(percent(v.result.interval[0]), 25.2);
+  assert.equal(percent(v.result.interval[1]), 78.1);
+});
+
+test('manual EEG input cannot bypass the experimental exclusion', () => {
+  const baseline = computeView(state());
+  for (const value of [true, false] as const) {
+    const view = computeView(state({ manual: { eeg_post_slowing: value }, eeg: eegDecision(value) }));
+    assert.equal(view.result.probEpileptic, baseline.result.probEpileptic);
+    assert.deepEqual(view.result.interval, baseline.result.interval);
+  }
 });
 
 test('the demo case with the tongue bite is the conflict example and reproduces vector 1', () => {

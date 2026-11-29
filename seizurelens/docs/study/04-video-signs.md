@@ -1,6 +1,6 @@
 # 4. Video signs: what we measure and how
 
-The video step is **rules, not a trained network**. No public dataset of labelled PNES videos exists, so we measure signs that clinicians already use and give each the weight a paper measured. Our own contribution is the measuring, not the weights.
+The video step is **rules, not a trained network**. We measure signs that clinicians already use and give some of them weights from published studies. Our own contribution is the measuring, not the weights.
 
 ## Why video at all
 
@@ -25,13 +25,15 @@ Rule for every sign: **unknown is a valid answer.** If tracking confidence is lo
 - **Eye closure.** Chung 2006 counts eyes that stay closed during the seizure, as seen by clinicians on video-EEG. The extractor says "closed" when both blink scores are above 0.5 in at least 70% of the frames that have a usable face, and "unknown" when the face is usable in fewer than half the frames. That approximates the same idea, so the likelihood ratio transfers only roughly.
 - **Head movement.** A turn-back counts once the head has swung back 5 degrees; 6 or more per 10 seconds is "yes", 2 or fewer "no", in between "unknown".
 - **Limbs.** Left-right speed correlation at zero lag, on frames where at least one side moves; below 0.3 asynchronous, 0.6 or above in step, in between unknown.
-- The camera and upload path (MediaPipe) is type-checked and its conversions are unit-tested, but it has never run on a real video. Every threshold except the three the brief fixed is a placeholder until it is tuned.
+- The camera and upload path (MediaPipe) is type-checked and its conversions are unit-tested, but it has never run on a real video. Every threshold is a placeholder; none has been tuned on real clips.
 
-## Thresholds: how we tune them honestly
+## Thresholds: placeholders, and how we would tune them honestly
 
-1. Film 2-3 acted clips (see `app/tools/FILMING-GUIDE.md`; one epileptic-like, one PNES-like, with a teammate acting from the published descriptions).
-2. Set thresholds so the signs match what we acted, with `app/tools/tune.html` (plots, sliders, JSON export). This proves the pipeline measures what we think it measures.
-3. Say plainly that these are acted clips, not patients, so they show the machinery works and nothing about clinical accuracy.
+None of this has been done yet: the shipped thresholds are placeholders, and no real clips have been used.
+
+1. The plan is to film 2-3 acted clips (see `app/tools/FILMING-GUIDE.md`; one epileptic-like, one PNES-like, with a teammate acting from the published descriptions).
+2. Set thresholds on those clips so the signs match what was acted, with `app/tools/tune.html` (plots, sliders, JSON export). This would prove the pipeline measures what we think it measures.
+3. Say plainly that these are acted clips, not patients, so they would show the machinery works and nothing about clinical accuracy.
 
 ## Check yourself
 

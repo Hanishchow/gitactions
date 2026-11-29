@@ -21,12 +21,16 @@ Everything you may put on screen, with where it comes from. **If a claim is not 
 | PNES-vs-epilepsy signs (qualitative list) | long duration, fluctuating course, asynchronous movements, pelvic thrusting, side-to-side head movement, closed eyes, ictal crying, memory of event, no postictal confusion | Avbersek & Sisodiya 2010: `10.1136/jnnp.2009.197996` |
 | Snoring-like breathing afterwards | favours a generalized epileptic seizure | Rosemergy 2013: `10.1016/j.yebeh.2012.12.024` |
 
-## 2. Our own results (from `reports/eeg_commentary.md`)
-EEG model, 8 children from the public CHB-MIT set, 4 forehead/temple channels, tested on patients it never saw ("leave-one-patient-out"):
+## 2. Our own results (experimental; not in the probability)
+The shipped replay model used EEG from 8 children in the public CHB-MIT set, 4 forehead/temple channels, tested on patients it never saw ("leave-one-patient-out"):
 - **AUROC 0.73 ± 0.10** (best patient 0.86, worst 0.56). Likelihood ratios **LR+ 2.1 (1.5-3.0)** and **LR- 0.48 (0.30-0.64)**.
 - It flagged 31 of 42 post-seizure periods. Stronger in the first 2 minutes (AUROC 0.78, LR+ 2.5, 36 of 42).
-- A 5-minute personal baseline roughly doubles the evidence; without one it is close to a coin flip.
-- Honest summary line: **"Real but weak evidence: about a 2x nudge."**
+- In the 8-patient run a 5-minute personal baseline roughly doubled the evidence; the larger 23-patient run did not reproduce that gain.
+- A larger 23-patient relative model reached **AUROC 0.663 without normalization and 0.624 with baseline normalization**: weak, and the baseline did not improve it.
+- The demo replay is from patient chb01, one of the 8 training patients: **in-sample, not a test**; held out, chb01 scored AUROC 0.57 and caught 2 of 6 seizures.
+- No PNES validation: CHB-MIT contains only epileptic patients.
+- The app shows the EEG as an experimental screen and **excludes it from the probability**; the ledger weights below are video and hand-entered signs only.
+- Honest summary line: **"Experimental and weak; not used in the probability."**
 
 ## 3. Ledger signs and weights (the interactive demo uses these)
 | Sign | If present (LR) | If absent (LR) | Uncertainty |
@@ -35,8 +39,8 @@ EEG model, 8 children from the public CHB-MIT set, 4 forehead/temple channels, t
 | Side-of-tongue bite | 21.4 | 0.785 | sd 1.42 / 0.055 |
 | Prolactin raised (10-20 min) | 15 | 0.42 | assumed sd 0.5 |
 | Heart-rate variability high | 3.3 | 0.16 | assumed sd 0.6, small study |
-| Post-event EEG slowing (our model) | 2.1 | 0.48 | sd 0.19 / 0.19 |
-Method: odds multiply; log LRs add; range = log-odds ± 1.96 × sqrt(sum of variances); only the strongest sign in each group counts; conflict banner when one sign is at least 5x toward epileptic and another at least 5x toward PNES. All of it is done by `engine/ledger.js`.
+| Post-event EEG slowing (our model) | — (not used) | — (not used) | Experimental; excluded from the probability |
+Method: odds multiply; log LRs add; range = log-odds ± 1.96 × sqrt(sum of variances); only the strongest sign in each group counts; conflict banner when one sign is at least 5x toward epileptic and another at least 5x toward PNES. All of it is done by `engine/ledger.js`; the app passes video and hand-entered signs only.
 
 ## 4. Genetics claims: status
 - **Verified by us:** SCN1A + lamotrigine (Guerrini 1998), HLA-B*15:02 + carbamazepine (Khor 2014, Amstutz 2014).
@@ -49,16 +53,18 @@ Method: odds multiply; log LRs add; range = log-odds ± 1.96 × sqrt(sum of vari
 - Footer: "A hackathon prototype built with AI agents. Not a medical device. Supports a doctor; never diagnoses."
 - Privacy: "Your video is analysed in this browser and never leaves your device."
 - Protein-fold caption (required): "Illustrative fold. SeizureLens does not predict protein structure; it looks up lab-reported variants in a sourced table."
-- EEG caption (required): "Trained on epileptic EEG only. Compares post-event slowing with this person's own baseline, not with PNES."
+- EEG caption (required): "Experimental. Trained on epileptic EEG only; compares post-event slowing with this person's own baseline, not with PNES, and is not used in the probability."
 
 ## 6. Never say
 - That it diagnoses, detects epilepsy or PNES, or is clinically validated, FDA/CE cleared, or "AI-powered diagnosis".
 - Any accuracy beyond section 2. No invented patients, testimonials, hospital logos or partner names.
+- That the EEG changes the probability, or that any EEG result has been validated against PNES.
+- That the video thresholds have been tuned on real clips.
 - That the protein animation predicts anything.
 - "Safe" for a drug without a flag.
 
 ## 7. Plain-language glossary (for tooltips)
-- **Epileptic seizure:** abnormal electrical activity in the brain. **PNES:** seizure-like attacks without that activity; treated with therapy, not seizure drugs.
+- **Epileptic seizure:** abnormal electrical activity in the brain. **PNES:** seizure-like events not caused by epileptic discharges; diagnosis and treatment require clinician assessment, including for coexisting epilepsy.
 - **Likelihood ratio (LR):** how many times more likely a sign is in epileptic than in PNES events. 1 = no information; 20 = strong; 0.05 = strong the other way.
 - **Prior:** the doctor's starting estimate before seeing any sign.
 - **Range:** how uncertain the answer is. A wide range means thin evidence.

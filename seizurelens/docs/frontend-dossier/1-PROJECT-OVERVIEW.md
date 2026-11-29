@@ -4,7 +4,7 @@ Dossier for the front-end developer. Files: **1 overview (this)**, **2 front-end
 Status date: 2026-11-29. Repo: https://github.com/Hanishchow/gitactions, branch `claude/clinical-neuro-hackathon-3543ad`, folder `seizurelens/`.
 
 ## What it is, in one paragraph
-SeizureLens helps a general doctor with one decision: **was this seizure-like event epileptic, or was it a psychogenic non-epileptic event (PNES), and which anti-seizure drug is safe for this patient?** It combines (1) signs measured from a family's phone video, (2) an optional 4-sensor headband EEG, and (3) the patient's lab-reported genetics into a probability with an honest range, a "what to test next" suggestion and a printable report. It supports the doctor. It never diagnoses.
+SeizureLens helps a general doctor with one decision: **was this seizure-like event epileptic, or was it a psychogenic non-epileptic event (PNES), and which anti-seizure drug is safe for this patient?** It combines (1) signs measured from a family's phone video and (2) the patient's lab-reported genetics into a probability with an honest range, a "what to test next" suggestion and a printable report. An optional 4-sensor headband EEG is shown as an experimental screen and is deliberately excluded from that probability. It supports the doctor. It never diagnoses.
 
 ## Why it matters (the pitch in 4 lines)
 - People with PNES wait 7.2 years on average for the right diagnosis, often taking drugs they do not need.
@@ -15,20 +15,21 @@ SeizureLens helps a general doctor with one decision: **was this seizure-like ev
 ## How it works (the pipeline)
 ```
 phone video ──► video signs (rules, in the browser) ──┐
-headband EEG ─► EEG model (trained, runs in the browser) ─┼─► EVIDENCE LEDGER ─► probability + range
-lab variants ─► gene table (rules) ───────────────────────┘        │                + conflict banner
-                                                                   ├─► next best test (prolactin timer, video-EEG)
-                                                                   └─► printable report with sources
+lab variants ─► gene table (rules) ──────────────────┼─► EVIDENCE LEDGER ─► probability + range
+                                                     │        │                + conflict banner
+                                                     │        ├─► next best test (prolactin timer, video-EEG)
+                                                     │        └─► printable report with sources
+headband EEG ─► EEG model (trained, runs in the browser) ─► experimental EEG screen (shown, never in the probability)
 ```
 - **Evidence ledger:** starts from a prior (the doctor's) and multiplies the odds by each sign's published likelihood ratio. Shows the range, not just a number. If strong signs disagree it says "video-EEG needed" instead of averaging them.
 - **Video signs:** eyes closed/open, side-to-side head movement, left-right limb asynchrony, duration, fluctuating course. Each can be `unknown`, and unknown never changes the result.
-- **EEG model:** logistic regression on 9 features from 4 channels (4 s windows). Detects *post-event slowing compared with the person's own 5-minute calm baseline*. Real but **weak** evidence (likelihood ratio about 2).
+- **EEG model:** logistic regression on 9 features from 4 channels (4 s windows). Detects *post-event slowing compared with the person's own 5-minute calm baseline*. **Experimental and excluded from the probability.** The shipped replay model was trained on 8 patients; a larger 23-patient relative model reached AUROC 0.663 without normalization and 0.624 with baseline normalization: weak, and the baseline did not improve it. No PNES validation.
 - **Genes:** a sourced table of gene/drug rows gives green/amber/red per drug. "No flag" never means "safe".
 - **Privacy:** everything runs in the browser. No upload, no tracking.
 
 ## The honest limits (they are part of the product; show them)
-1. The EEG model was trained on epileptic patients only (public CHB-MIT data, 8 children). It has never seen a PNES event.
-2. The video step is rules with published weights, not a trained network (no public PNES video dataset exists).
+1. The EEG model was trained on epileptic patients only (public CHB-MIT data, 8 children) and has no PNES validation; it is experimental and excluded from the probability. The larger 23-patient relative model is also weak (AUROC 0.663 without normalization, 0.624 with baseline).
+2. The video step is rules with published weights, not a trained network. Its thresholds are placeholders and have not been tuned on real clips.
 3. It is a prototype for a hackathon, not a medical device and not clinically validated.
 4. Gene-table rows are being re-verified; only `verified: true` rows may be shown.
 
@@ -38,9 +39,9 @@ lab variants ─► gene table (rules) ─────────────�
 | Evidence ledger (JavaScript) | done, 13 tests | `engine/ledger.js` |
 | EEG features, band-pass filter, model inference (JavaScript, matches the Python numbers) | done, 12 tests | `engine/eeg_*.js`, `models/eeg_post_lr.json` |
 | Gene/drug table + `drugLights` | done, 31 tests; **sources under re-verification** | `engine/genes.js`, `genes.json` |
-| Video-sign extractor (plain data in/out, no camera needed to test) | done, 32 tests; thresholds are placeholders until tuned on real clips | `app/src/signs/` |
+| Video-sign extractor (plain data in/out, no camera needed to test) | done, 32 tests; thresholds are placeholders, not tuned on real clips | `app/src/signs/` |
 | EEG model training and honest review | done | `ml/`, `reports/eeg_commentary.md` |
-| Real EEG replay recording for the demo | done | `app/public/demo_eeg.json` |
+| Real EEG replay recording for the demo | done; from chb01, one of the 8 training patients, so **in-sample** | `app/public/demo_eeg.json` |
 | Brain model (transparent cortex, GLB) | done, **private** (unlicensed source) | `assets/` (not in git) |
 | Brain-preview page (neurons firing) | first version received, not yet reviewed | `brain-preview/` |
 | Study notes for the team | done | `docs/study/01..06` |

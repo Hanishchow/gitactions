@@ -15,14 +15,14 @@ Suggested split: you own the website and the visual layer (brain, motion, report
 ```
 S1 HERO        sticky stage, scroll scrubs an animation: transparent brain, neurons firing in a cascade,
                2 sensor pads dock on the temples, EEG traces stream, result chip "Post-event slowing:
-               detected. Weak evidence, about 2x." (labelled "replayed example")
+               experimental result. Not used in the probability." (labelled "replayed example")
 S2 GENETICS    brain dissolves into A/C/G/T, codon scan, amino-acid chain folds, badge
                "Variant matched: SCN1A -> avoid lamotrigine (example)". Caption: "Illustrative fold;
                SeizureLens does not predict protein structure."
 S3 PROBLEM     4 numbers with sources (file 3)
 S4 HOW IT WORKS  the pipeline diagram (file 1)
 S5 LEDGER DEMO interactive: toggle signs, watch probability + range + conflict banner (uses engine/ledger.js)
-S6 EEG HONESTY AUROC 0.73, LR+ 2.1, needs a baseline, never saw PNES
+S6 EEG HONESTY experimental, excluded from probability; 8-patient replay in-sample; 23-patient AUROC 0.663 (0.624 with baseline; weak, baseline did not help); never saw PNES
 S7 GENETICS    gene/drug examples, "no flag is not safe"
 S8 LIMITS      "what SeizureLens will never claim"
 S9 SOURCES     DOI list, repo link, credits and licences, footer "not a medical device"
@@ -36,7 +36,7 @@ Hero starting point: `brain-preview/` (Three.js: neurons, shaders, timeline, `se
               5-minute emergency banner while an event timer runs
 2 LEDGER      probability + range bar; contributions (sorted by weight, DOI links, uncertainty);
               conflict banner; qualitative chips; next-best-test box; prolactin countdown 10-20 min
-3 EEG         "calm baseline" replay (300 s) -> "event" replay -> slowing decision -> added to ledger
+3 EEG         "calm baseline" replay (300 s) -> "event" replay -> slowing decision -> shown as experimental (not added to the probability)
 4 GENETICS    paste/select lab-called variants -> drug table with green/amber/red + reasons + DOIs
 5 REPORT      print-ready page: everything above + sources + "not a medical device"
 ```
@@ -55,34 +55,37 @@ All plain ES modules, no dependencies, Node 22.18+ or any bundler.
 | `engine/eeg_filter.js` | `bandpass(x4)` | 0.5-40 Hz zero-phase filter of 4 channels |
 | `engine/eeg_features.js` | `windows(x, fs, winS=4, stepS=2)` -> `windowFeatures(w, fs)` | `{start, window}` / 11 features |
 | `engine/eeg_model.js` | `baselineStats(featureObjects)`, `predictPost(model, features, stats)` | `{median, iqr}` / `{probability, flag}` |
-| | `toLedgerSign(model)` | a `custom` sign for `posterior()` (id `eeg_post_slowing`) |
-| `models/eeg_post_lr.json` | the trained model | threshold 0.47, LR+ 2.1 (CI 1.5-3.0), LR- 0.48 (0.30-0.64) |
+| | `toLedgerSign(model)` | a `custom` sign for `posterior()` (id `eeg_post_slowing`); exported, but the app filters it out of the probability |
+| `models/eeg_post_lr.json` | the trained 8-patient replay model | threshold 0.47, LR+ 2.1 (CI 1.5-3.0), LR- 0.48 (0.30-0.64); experimental, not used in the probability |
 | `engine/genes.js` | `drugLights([{gene, classification, zygosity?}])` | `{[drug]: {light:'green'\|'amber'\|'red', favoured, conflict, matched, reasons}}` |
 | | `engine/genes.json` rows | show only `verified: true`; see `engine/genes.test.js` for example inputs |
 | `app/src/signs/` | `extractSigns(FrameSample[], config?)` -> `toLedgerObservations(report)` | `{observations, durationSeconds, rhythmScore, notes}` |
 
-**Observations** passed to `posterior`: `true` / `false` / `undefined` or `null` = not observed. Ledger sign ids: `eyes_closed`, `lateral_tongue_bite`, `prolactin_raised`, `hrv_csi_high`, plus the EEG custom sign. Qualitative ids (chips only, never scored): `long_duration`, `fluctuating_course`, `asynchronous_movements`, `pelvic_thrusting`, `side_to_side_head_movement`, `ictal_crying`, `memory_of_event`, `no_postictal_confusion`, `postictal_stertorous_breathing`. The video extractor produces five of them: `eyes_closed`, `side_to_side_head_movement`, `asynchronous_movements`, `long_duration`, `fluctuating_course`.
+**Observations** passed to `posterior`: `true` / `false` / `undefined` or `null` = not observed. Ledger sign ids: `eyes_closed`, `lateral_tongue_bite`, `prolactin_raised`, `hrv_csi_high`, plus the EEG custom sign (exported for the engine, but the app deliberately excludes `eeg_post_slowing`). Qualitative ids (chips only, never scored): `long_duration`, `fluctuating_course`, `asynchronous_movements`, `pelvic_thrusting`, `side_to_side_head_movement`, `ictal_crying`, `memory_of_event`, `no_postictal_confusion`, `postictal_stertorous_breathing`. The video extractor produces five of them: `eyes_closed`, `side_to_side_head_movement`, `asynchronous_movements`, `long_duration`, `fluctuating_course`.
 
 ## 5. Data flow and state
 ```
 store = { prior, observations{...}, eeg:{ baselineStats, windows[], slowing:true|false|null },
           variants[], example:true }
-signs/EEG/genes producers  ──►  store  ──►  posterior(store) ──►  UI   (pure function: recompute on every change)
+signs/genes producers  ──►  store  ──►  posterior(store)  ──►  UI   (pure function: recompute on every change)
+EEG producer ──► store.eeg ──► EEG screen only (excluded from posterior)
 ```
 Keep `posterior` and `drugLights` calls pure and cheap (microseconds); recompute on each change. Highlight changed outputs briefly; no bouncing or celebratory motion.
 
 ## 6. Test fixtures you must reproduce (prior 50% unless stated)
+EEG is excluded from the probability, so the app's fixtures below ignore it; `app/tests/ledger.test.ts` also asserts that EEG present or absent does not change these numbers.
+
 | Input | Result |
 |---|---|
 | eyes closed + side-of-tongue bite | **39.1%** (range 3.3-92.3), conflict banner on |
 | eyes open alone | 95.4% (86.0-98.6) |
 | eyes closed alone | 2.9% (1.2-7.0) |
-| eyes open + prolactin raised + EEG slowing present | 99.8% (99.2-100) |
-| prior 30%, tongue bite absent, HRV high, EEG slowing absent | 34.6% (13.3-64.6) |
+| eyes open + prolactin raised (EEG ignored) | 99.7% (98.5-99.9) |
+| prior 30%, tongue bite absent, HRV high (EEG ignored) | 52.3% (25.2-78.1) |
 Sample code: `import { posterior } from './engine/ledger.js'; posterior({observations:{eyes_closed:true, lateral_tongue_bite:true}})`.
 
 ## 7. The demo EEG file (`app/public/demo_eeg.json`)
-JSON with `fs` 256, `channels` [FP1-F7, F7-T7, FP2-F8, F8-T8], `baseline` (300 s, seizure-free) and `event` (400 s; seizure at 96-136 s). Each `data` entry is a base64 string per channel of **int16 little-endian**, multiply by `scale_uv_per_unit` (0.1) for microvolts. Replay at real time or faster. Label it everywhere: "Replayed example recording (CHB-MIT, PhysioNet), not live". Pipeline: decode -> `bandpass` -> `windows` -> `windowFeatures` -> `baselineStats` (from the baseline windows) -> `predictPost` on event windows. Model rule: evidence applies to windows up to 5 minutes after the event; show a warning outside that.
+JSON with `fs` 256, `channels` [FP1-F7, F7-T7, FP2-F8, F8-T8], `baseline` (300 s, seizure-free) and `event` (400 s; seizure at 96-136 s). Each `data` entry is a base64 string per channel of **int16 little-endian**, multiply by `scale_uv_per_unit` (0.1) for microvolts. Replay at real time or faster. Label it everywhere: "Replayed example recording (CHB-MIT, PhysioNet), not live". Pipeline: decode -> `bandpass` -> `windows` -> `windowFeatures` -> `baselineStats` (from the baseline windows) -> `predictPost` on event windows. This result is displayed only; it is never passed to `posterior`. Model rule: evidence applies to windows up to 5 minutes after the event; show a warning outside that.
 
 ## 8. Assets
 | Asset | Where | Rule |

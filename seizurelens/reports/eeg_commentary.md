@@ -1,5 +1,7 @@
 # EEG model: what the numbers say (written by claude-main)
 
+> Historical 8-patient analysis. A later 23-patient evaluation found AUROC 0.663 for relative features without baseline normalization and 0.624 with baseline normalization. Neither validates epilepsy-versus-PNES discrimination. The app no longer uses EEG in its probability; the older estimates below do not describe current app behavior.
+
 Tables are in `eeg_review.md` (generated). Everything below is leave-one-patient-out on 8 CHB-MIT children, 4 forehead and temple channels, 56 one-hour files. Trained on the celure server.
 
 ## The headline, honestly

@@ -187,7 +187,7 @@ export function exportConfig(overrides: Partial<SignConfig>, meta: { clip?: stri
   }
   return {
     _note:
-      'Thresholds tuned on acted or sample clips with tools/tune.html. This shows the pipeline measures what was acted; it says nothing about clinical accuracy. longDurationSeconds needs a cited source before it is set.',
+      'Thresholds are placeholders and have not been validated on real video. The tuning tool says nothing about clinical accuracy. longDurationSeconds needs a cited source before it is set.',
     changed,
     config,
     meta,
