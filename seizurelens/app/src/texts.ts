@@ -8,6 +8,9 @@ export const PRIVACY =
 export const PRIOR_HELP =
   'Your estimate, before any sign, that an event like this is epileptic (for example, how common each kind of event is in your clinic). It is the doctor\'s number, not the app\'s, and every result moves from it.';
 
+export const ESTIMATE_CAVEAT =
+  'Illustrative estimate, not a validated patient-specific probability. It depends on the chosen prior and assumptions about how signs combine; the range does not capture every source of uncertainty.';
+
 export const EEG_LABEL = 'Replayed example recording (CHB-MIT, PhysioNet), not live.';
 
 export const EEG_CAVEAT =

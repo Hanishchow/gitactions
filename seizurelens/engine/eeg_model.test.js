@@ -48,6 +48,17 @@ test('predictPost reproduces the golden model check', () => {
   assert.equal(result.flag, golden.model_check.expected_flag);
 });
 
+test('invalid baseline and model inputs fail rather than produce a false flag', () => {
+  assert.throws(() => baselineStats([]), TypeError);
+  assert.throws(() => baselineStats([{a: 1}, {a: NaN}]), TypeError);
+  const stats = { median: golden.baseline.median, iqr: golden.baseline.iqr };
+  const features = golden.model_check.features_in;
+  assert.throws(() => predictPost(model, { ...features, rel_delta: NaN }, stats), TypeError);
+  assert.throws(() => predictPost({ ...model, normalisation: { mode: 'unknown' } }, features, stats), TypeError);
+  assert.throws(() => predictPost({ ...model, scale: model.scale.map(() => 0) }, features, stats), TypeError);
+  assert.throws(() => predictPost(model, features, null), TypeError);
+});
+
 test('toLedgerSign carries the leave-one-patient-out likelihood ratios', () => {
   const lopo = model.leave_one_patient_out;
   const sign = toLedgerSign(model);
