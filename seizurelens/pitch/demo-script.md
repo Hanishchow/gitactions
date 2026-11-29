@@ -1,5 +1,7 @@
 # Demo script: 3 minutes, one case, start to finish
 
+> Historical draft: not a validated clinical workflow. Numerical outputs are illustrative, genetics rules have not received independent clinical sign-off, and the real video and hardware paths are unvalidated. Check `docs/VALIDATION-AND-HOSTILE-QA.md` for current limitations before presenting.
+
 One case, the **conflict example**, run through the app's built-in **demo case**. No camera, no internet, no model files needed. Practise it twice with a timer.
 
 **Before you start** (30 seconds, off stage): open the built app (`npm run dev`, or `dist/` on any static server) at the first step, prior at 50%. Check the header says "Example case, not patient data". Screen at normal zoom, dark theme. Have the Report step's print preview ready only if asked.

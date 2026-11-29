@@ -1,5 +1,7 @@
 # Slides: SeizureLens (8 slides, with speaker notes)
 
+> Historical draft. Review every claim against `docs/HOSTILE-CLINICAL-QUESTIONS.md` before use. The prototype is not clinically validated, and its probability and genetics outputs must not be used for patient decisions.
+
 Style: ink background (#0b0f14), bone-white text, copper (#c0764a) for the one thing to look at on each slide, dusty red only for conflict and "avoid". One idea per slide, at most 25 words on the slide itself. Numbers on slides must match the table in `docs/study/` and the DOIs in `engine/`.
 
 ---

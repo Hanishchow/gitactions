@@ -1,5 +1,7 @@
 # Questions judges will ask, and honest answers (extended with the final results)
 
+> Historical draft. Some answers below overstate the evidence, treat genetics rules as clinically verified, or describe the old interface. Use `docs/HOSTILE-CLINICAL-QUESTIONS.md` and `docs/VALIDATION-AND-HOSTILE-QA.md` as the current judge briefing.
+
 This extends `docs/study/06-judge-questions.md`. Answers 1-11 there still stand; where this file corrects or sharpens one, it says so. Short answers beat long ones: say the first sentence, stop, and let them ask.
 
 ## Corrections and sharpening of questions 1-11
