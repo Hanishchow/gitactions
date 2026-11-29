@@ -1,0 +1,7 @@
+# The brain meshes come from a source with no licence: private use only. Never commit or deploy them.
+assets/models/*.glb
+
+# Reproducible: `npm run setup` recreates these (the engine copy is committed, three.js and the replay file are not)
+node_modules/
+vendor/three/
+data/demo_eeg.json

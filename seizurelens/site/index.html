@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en" data-motion="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SeizureLens: evidence, not a verdict</title>
+  <meta name="description" content="SeizureLens helps a doctor weigh whether a seizure-like event was epileptic or psychogenic non-epileptic, and checks a lab's genetic result against drug-safety rules. A hackathon prototype. Not a medical device.">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f14'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23c0764a' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23f3f0e8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/site.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+
+  <header class="bar" id="bar">
+    <a class="brand" href="#hero" aria-label="SeizureLens, back to the top">
+      <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="32" cy="32" r="7" fill="currentColor"/></svg>
+      <span>SeizureLens</span>
+    </a>
+    <nav aria-label="Sections" class="nav" id="nav">
+      <a href="#problem">Problem</a>
+      <a href="#how">How it works</a>
+      <a href="#try">Try it</a>
+      <a href="#eeg">EEG</a>
+      <a href="#genetics">Genetics</a>
+      <a href="#progress">Progress</a>
+      <a href="#limits">Limits</a>
+      <a href="#sources">Sources</a>
+    </nav>
+    <span class="pill" title="This is a hackathon prototype">Prototype · not a medical device</span>
+  </header>
+
+  <main id="main">
+    <!-- 01 HERO: one number (scroll progress) drives the whole sequence -->
+    <section id="hero" class="hero" aria-label="Introduction">
+      <div class="hero-track" id="heroTrack">
+        <div class="hero-stage" id="heroStage">
+          <canvas id="heroGl" class="hero-gl" role="img" aria-label="A transparent brain with neurons firing, two sensor pads docking on the temples and a replayed example EEG. Illustration with made-up data."></canvas>
+          <div class="hero-copy">
+            <p class="eyebrow">Clinical decision support · hackathon prototype</p>
+            <h1>Evidence, <em>not a verdict.</em></h1>
+            <p class="lede">Was this seizure-like event epileptic, or a psychogenic non-epileptic event (PNES)? And which anti-seizure drug is safe for this patient&rsquo;s genes? SeizureLens turns published signs and lab-reported genetics into a probability with an honest range. It supports a doctor. It never diagnoses.</p>
+            <p class="cta">
+              <a class="btn btn--primary" href="#try">Try it with a clip</a>
+              <a class="btn" href="#how">How it works</a>
+            </p>
+          </div>
+          <aside class="hero-panel" aria-label="Replayed example EEG">
+            <canvas id="heroEeg" class="hero-eeg" role="img" aria-label="Two replayed example EEG traces. Illustration with made-up data."></canvas>
+            <div class="chip" id="heroChip" role="status" aria-live="polite">
+              <strong>Post-event slowing: experimental result.</strong>
+              <span>Not used in the probability.</span>
+              <small>Replayed example. Illustration only, not a diagnosis.</small>
+            </div>
+          </aside>
+          <div class="hero-foot">
+            <span class="badge">Illustration</span>
+            <span id="heroCaption" class="hero-caption" aria-live="off"></span>
+            <span class="hero-progress" aria-hidden="true"><i id="heroBar"></i></span>
+            <span class="scroll-cue" aria-hidden="true">Scroll</span>
+          </div>
+          <p id="heroLoading" class="hero-loading" role="status">Loading the brain&hellip;</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 GENETICS SCENE -->
+    <section id="gene" class="gene" aria-label="From the brain to the gene">
+      <div class="gene-track" id="geneTrack">
+        <div class="gene-stage">
+          <canvas id="geneCv" class="gene-cv" role="img" aria-label="Letters of DNA read three at a time, becoming a chain of amino acids that folds. Illustration."></canvas>
+          <div class="gene-copy">
+            <p class="eyebrow">Genetics</p>
+            <h2>Some drugs are dangerous for some genes.</h2>
+          </div>
+          <p id="geneCaption" class="gene-caption" aria-live="off"></p>
+          <div id="geneBadge" class="gene-badge" role="status"></div>
+          <p class="gene-note"><span class="badge">Illustration</span> <span id="geneNote"></span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 PROBLEM -->
+    <section id="problem" class="sec sec--light reveal" aria-labelledby="problem-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow"><span class="num">01</span> The problem</p>
+          <h2 id="problem-h">Seizure-like events are easy to confuse. The wrong answer takes years to fix.</h2>
+          <p class="lede">The gold standard, video-EEG in a specialist unit, takes days and is not available to many people. A phone video already helps, and some drugs are dangerous for some genes.</p>
+        </header>
+        <div id="stats" class="stats"></div>
+      </div>
+    </section>
+
+    <!-- 04 HOW -->
+    <section id="how" class="sec sec--dark reveal" aria-labelledby="how-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow"><span class="num">02</span> How it works</p>
+          <h2 id="how-h">One ledger. Every number shows its source.</h2>
+          <p class="lede">The ledger starts from the doctor&rsquo;s own estimate and multiplies in the published likelihood ratio of each sign that was observed. Odds multiply; the range comes from the uncertainty in each ratio.</p>
+        </header>
+        <div id="pipeline" class="pipe"></div>
+        <ul class="rules">
+          <li><strong>Unknown adds nothing.</strong> A sign that was not observed never moves the number.</li>
+          <li><strong>One vote per group.</strong> Correlated signs in the same group are never counted twice.</li>
+          <li><strong>Disagreement is shown.</strong> If strong signs point opposite ways, it says &ldquo;video-EEG needed&rdquo; instead of averaging them.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 05 TRY IT: upload placeholders + outcomes -->
+    <section id="try" class="sec sec--light reveal" aria-labelledby="try-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow"><span class="num">03</span> Try it</p>
+          <h2 id="try-h">Watch the clip. Mark what you see. See what it does to the odds.</h2>
+          <p class="lede" id="privacyLine"></p>
+        </header>
+
+        <div class="wb">
+          <div class="wb-left">
+            <div class="seg seg--tabs" role="tablist" aria-label="Where the case comes from" id="wbTabs">
+              <button type="button" role="tab" id="tabExample" aria-controls="panelExample" aria-selected="true" data-source="example">Example case</button>
+              <button type="button" role="tab" id="tabClip" aria-controls="panelClip" aria-selected="false" tabindex="-1" data-source="clip">Your clip</button>
+              <button type="button" role="tab" id="tabCamera" aria-controls="panelCamera" aria-selected="false" tabindex="-1" data-source="camera">Live camera</button>
+            </div>
+
+            <div class="card stage-card" id="wbStage">
+              <div id="panelExample" role="tabpanel" aria-labelledby="tabExample">
+                <canvas id="exCanvas" class="ex-canvas" role="img" aria-label="A made-up 90-second event drawn as movement over time, with the measured signs marked."></canvas>
+                <p class="badge badge--example">Example case, not patient data.</p>
+                <p class="muted small">A made-up 90-second event, written as numbers and run through the same sign extractor as a real video. It is the conflict example: eyes closed, head shaking, limbs out of step, but a bite on the side of the tongue.</p>
+              </div>
+
+              <div id="panelClip" role="tabpanel" aria-labelledby="tabClip" hidden>
+                <label class="drop" id="drop" for="fileInput" tabindex="0">
+                  <input id="fileInput" type="file" accept="video/mp4,video/quicktime,video/webm,video/ogg,.mp4,.mov,.m4v,.webm,.ogv">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>
+                  <span class="drop-title">Drop a clip here, or choose a file</span>
+                  <span class="muted small">MP4, MOV, M4V, WebM or OGV, up to 600 MB. Film the face and keep the whole body in frame.</span>
+                </label>
+                <div id="clipView" hidden>
+                  <video id="clipVideo" class="clip-video" controls playsinline preload="metadata"></video>
+                  <dl class="meta" id="clipMeta"></dl>
+                  <button type="button" class="btn btn--small" id="clipRemove">Remove clip</button>
+                </div>
+                <p id="clipError" class="error" role="alert" hidden></p>
+              </div>
+
+              <div id="panelCamera" role="tabpanel" aria-labelledby="tabCamera" hidden>
+                <div class="placeholder-box">
+                  <p><strong>Live camera is in the demo app, not in this preview.</strong></p>
+                  <p class="muted small">It needs the MediaPipe model files, which are downloaded separately and kept out of the repository. Until then, use the example case or review a clip yourself.</p>
+                </div>
+              </div>
+
+              <ol class="pipeline" id="pipeline-steps" aria-label="Analysis steps"></ol>
+              <div class="analyse-row">
+                <button type="button" class="btn btn--primary" id="analyseBtn" disabled>Analyse in this browser</button>
+                <p class="muted small" id="analyseNote"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="wb-right">
+            <div class="card">
+              <h3 class="card-h">Signs</h3>
+              <p class="muted small" id="signsHelp">A yes or no entered here overrides what a video measured. Unknown adds nothing.</p>
+              <div id="signsList" class="signs"></div>
+              <div class="prior">
+                <label for="prior">Doctor&rsquo;s starting estimate that the event is epileptic: <output id="priorOut" for="prior">50%</output></label>
+                <input id="prior" type="range" min="1" max="99" step="1" value="50" aria-describedby="priorHelp">
+                <p class="muted small" id="priorHelp">Your estimate before any sign. It is the doctor&rsquo;s number, not the app&rsquo;s, and every result moves from it.</p>
+              </div>
+              <h3 class="card-h card-h--sub">Listed for the clinician</h3>
+              <p class="muted small">In the literature, but with no likelihood ratio yet, so they never change the number.</p>
+              <div id="chipsList" class="chips-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="outcome" id="outcome" aria-live="polite" aria-label="Outcome"></div>
+
+        <div class="card clock" id="clock">
+          <h3 class="card-h">Event clock</h3>
+          <div class="clock-row">
+            <output id="clockOut" class="clock-out" aria-live="off">No event running.</output>
+            <div class="clock-btns">
+              <button type="button" class="btn btn--small" id="clkStart">Event started</button>
+              <button type="button" class="btn btn--small" id="clkEnd" disabled>Event ended</button>
+              <button type="button" class="btn btn--small" id="clkSkip" disabled>Skip ahead 1 min (demo)</button>
+              <button type="button" class="btn btn--small btn--ghost" id="clkReset" disabled>Reset</button>
+            </div>
+          </div>
+          <p id="clkEmergency" class="emergency" role="alert" hidden>Event longer than 5 minutes: emergency. Call emergency services.</p>
+          <p id="clkProlactin" class="muted small"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 EEG HONESTY -->
+    <section id="eeg" class="sec sec--dark reveal" aria-labelledby="eeg-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow"><span class="num">04</span> The EEG clue</p>
+          <h2 id="eeg-h">Experimental, and we keep it out of the probability.</h2>
+          <p class="lede" id="eegLede"></p>
+        </header>
+        <div id="eegFacts" class="facts"></div>
+
+        <div class="card card--dark eeg-card">
+          <div class="eeg-top">
+            <div>
+              <h3 class="card-h">Replay the recording</h3>
+              <p class="muted small" id="eegLabel"></p>
+            </div>
+            <button type="button" class="btn btn--primary" id="eegRun">Run the replay</button>
+          </div>
+          <p class="muted small" id="eegStatus" role="status">Loads about 1.9 MB when you press the button. Everything is analysed on this device.</p>
+          <canvas id="eegCv" class="eeg-cv" role="img" aria-label="Four replayed EEG channels with the seizure shaded and the windows the model flagged marked underneath."></canvas>
+          <p class="muted small" id="eegCaption"></p>
+          <div class="eeg-delay">
+            <label for="eegDelay">When did the headband go on? Seconds after the event ended: <output id="eegDelayOut" for="eegDelay">0 s</output></label>
+            <input id="eegDelay" type="range" min="0" max="240" step="10" value="0">
+          </div>
+          <div id="eegResult" class="eeg-result" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 GENETICS -->
+    <section id="genetics" class="sec sec--light reveal" aria-labelledby="gen-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow"><span class="num">05</span> Genetics</p>
+          <h2 id="gen-h">Drug safety, from the laboratory&rsquo;s report.</h2>
+          <p class="lede">The lab classifies variants; SeizureLens only looks them up in a table where every row has its paper. Pick an example.</p>
+        </header>
+        <div class="seg" role="radiogroup" aria-label="Example lab report" id="genePresets"></div>
+        <div id="geneOut" class="drugs" aria-live="polite"></div>
+        <p class="note-strong" id="geneNoteStrong"></p>
+      </div>
+    </section>
+
+    <!-- 08 PROGRESS -->
+    <section id="progress" class="sec sec--dark reveal" aria-labelledby="prog-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow"><span class="num">06</span> How far we have come</p>
+          <h2 id="prog-h">Built, tested, and honest about what is not done.</h2>
+          <p class="lede">The first rows are built and in the repository. The last rows are what still needs a person: films, a clinician, a clinical partner.</p>
+        </header>
+        <ol id="progressList" class="timeline"></ol>
+      </div>
+    </section>
+
+    <!-- 09 LIMITS -->
+    <section id="limits" class="sec sec--light reveal" aria-labelledby="lim-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow"><span class="num">07</span> Limits</p>
+          <h2 id="lim-h">What SeizureLens will never claim.</h2>
+        </header>
+        <div class="two">
+          <div>
+            <h3 class="card-h">Never</h3>
+            <ul class="plain" id="neverList"></ul>
+          </div>
+          <div>
+            <h3 class="card-h">Honest limits</h3>
+            <ul class="plain" id="limitList"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 SOURCES -->
+    <section id="sources" class="sec sec--dark" aria-labelledby="src-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow"><span class="num">08</span> Sources</p>
+          <h2 id="src-h">Every statistic links to its paper.</h2>
+        </header>
+        <ul id="sourceList" class="sources"></ul>
+        <h3 class="card-h">Credits and licences</h3>
+        <ul class="plain small" id="creditList"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <p id="footerLine"></p>
+      <p class="muted small"><a href="https://github.com/Hanishchow/gitactions" rel="noopener">Source code and notes on GitHub</a></p>
+    </div>
+  </footer>
+
+  <div id="printRoot" hidden></div>
+  <noscript><p class="noscript">The 3D scene, the workbench and the lists on this page are drawn by JavaScript. The headings and summaries are readable without it.</p></noscript>
+  <link rel="modulepreload" href="./js/hero.js">
+  <link rel="modulepreload" href="./vendor/three/build/three.module.js">
+  <link rel="modulepreload" href="./vendor/three/build/three.core.js">
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

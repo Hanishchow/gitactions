@@ -1,0 +1,148 @@
+﻿{
+    "status":  "experimental; not used in the probability; 6 development patients, 30 seizures; the 23-patient leave-one-patient-out AUROC (0.663 / 0.624 with baseline) is the better estimate",
+    "produced_by":  "claude-2 (messi10), 2026-11-29",
+    "event_level":  {
+                        "what":  "Experimental event-level evaluation of the post-event EEG decision (one decision per recording). NOT used in the probability: the comparison is post-seizure versus calm interictal EEG in people with epilepsy, not epileptic versus PNES.",
+                        "rule":  {
+                                     "span_seconds":  120,
+                                     "windows_in_span":  59,
+                                     "min_windows":  10,
+                                     "present_when_flagged_share_at_least":  0.5,
+                                     "absent_when_flagged_share_below":  0.25,
+                                     "borderline":  "in between: reported, but contributes nothing to the probability"
+                                 },
+                        "evaluated_on":  "The 6 development patients of the autoresearch kit (chb01, chb02, chb05, chb08, chb11, chb20), leave-one-patient-out: for each patient the model and its threshold were fitted on the other five. Positives: the 2 minutes of windows that start `delay` seconds after the end of each of 30 seizures. Controls: 743 non-overlapping 2-minute stretches of calm interictal EEG. The flag threshold is the usual window-level Youden threshold from the training patients. Confidence intervals: bootstrap over patients (4000 resamples), 95%.",
+                        "by_delay_s":  {
+                                           "0":  {
+                                                     "events":  30,
+                                                     "calm_stretches":  743,
+                                                     "postictal":  {
+                                                                       "present":  23,
+                                                                       "absent":  1,
+                                                                       "borderline":  6
+                                                                   },
+                                                     "calm":  {
+                                                                  "present":  201,
+                                                                  "absent":  375,
+                                                                  "borderline":  167
+                                                              },
+                                                     "lr_present":  2.799,
+                                                     "lr_present_ci95":  [
+                                                                             1.57,
+                                                                             6.783
+                                                                         ],
+                                                     "lr_absent":  0.096,
+                                                     "lr_absent_ci95":  [
+                                                                            0.022,
+                                                                            0.276
+                                                                        ]
+                                                 },
+                                           "30":  {
+                                                      "events":  30,
+                                                      "calm_stretches":  743,
+                                                      "postictal":  {
+                                                                        "present":  24,
+                                                                        "absent":  1,
+                                                                        "borderline":  5
+                                                                    },
+                                                      "calm":  {
+                                                                   "present":  201,
+                                                                   "absent":  375,
+                                                                   "borderline":  167
+                                                               },
+                                                      "lr_present":  2.918,
+                                                      "lr_present_ci95":  [
+                                                                              1.547,
+                                                                              8.906
+                                                                          ],
+                                                      "lr_absent":  0.096,
+                                                      "lr_absent_ci95":  [
+                                                                             0.022,
+                                                                             0.276
+                                                                         ]
+                                                  },
+                                           "60":  {
+                                                      "events":  30,
+                                                      "calm_stretches":  743,
+                                                      "postictal":  {
+                                                                        "present":  22,
+                                                                        "absent":  4,
+                                                                        "borderline":  4
+                                                                    },
+                                                      "calm":  {
+                                                                   "present":  201,
+                                                                   "absent":  375,
+                                                                   "borderline":  167
+                                                               },
+                                                      "lr_present":  2.68,
+                                                      "lr_present_ci95":  [
+                                                                              1.417,
+                                                                              8.258
+                                                                          ],
+                                                      "lr_absent":  0.288,
+                                                      "lr_absent_ci95":  [
+                                                                             0.101,
+                                                                             0.45
+                                                                         ]
+                                                  },
+                                           "120":  {
+                                                       "events":  29,
+                                                       "calm_stretches":  743,
+                                                       "postictal":  {
+                                                                         "present":  22,
+                                                                         "absent":  5,
+                                                                         "borderline":  2
+                                                                     },
+                                                       "calm":  {
+                                                                    "present":  201,
+                                                                    "absent":  375,
+                                                                    "borderline":  167
+                                                                },
+                                                       "lr_present":  2.769,
+                                                       "lr_present_ci95":  [
+                                                                               1.418,
+                                                                               8.687
+                                                                           ],
+                                                       "lr_absent":  0.363,
+                                                       "lr_absent_ci95":  [
+                                                                              0.039,
+                                                                              0.814
+                                                                          ]
+                                                   },
+                                           "180":  {
+                                                       "events":  29,
+                                                       "calm_stretches":  743,
+                                                       "postictal":  {
+                                                                         "present":  18,
+                                                                         "absent":  6,
+                                                                         "borderline":  5
+                                                                     },
+                                                       "calm":  {
+                                                                    "present":  201,
+                                                                    "absent":  375,
+                                                                    "borderline":  167
+                                                                },
+                                                       "lr_present":  2.277,
+                                                       "lr_present_ci95":  [
+                                                                               1.047,
+                                                                               7.912
+                                                                           ],
+                                                       "lr_absent":  0.429,
+                                                       "lr_absent_ci95":  [
+                                                                              0.119,
+                                                                              0.845
+                                                                          ]
+                                                   }
+                                       },
+                        "max_delay_s":  180,
+                        "beyond_max_delay":  "Not evaluated beyond 180 s.",
+                        "caveats":  [
+                                        "Only 30 seizures from 6 children. The \"absent\" ratio at 0 and 30 s rests on a single missed seizure out of 31 (after the 0.5 correction).",
+                                        "The model was fitted on 5 patients in each fold, not the 7 of the shipped LOPO run, so it is slightly pessimistic; the two patients the shipped model also saw (chb03, chb10) are not in this evaluation.",
+                                        "Calm controls come from the same patients and hospital recordings, hours from any seizure; a consumer headband and a real PNES event are not represented.",
+                                        "The flag threshold and the 50% / 25% shares were not tuned on these event-level results (the 25% band was added after one demo recording, see docs/study/02-eeg-model.md).",
+                                        "The recordings are children with epilepsy; adults are not represented."
+                                    ],
+                        "likelihood_ratio_definition":  "lr_present = P(rule says present | recording starts after a seizure) / P(rule says present | calm recording); lr_absent likewise for \u0027absent\u0027. Counts corrected by adding 0.5 to every cell."
+                    }
+}

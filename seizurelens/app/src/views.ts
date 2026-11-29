@@ -142,7 +142,7 @@ function signRows(video: SignReport): HTMLElement {
   return h('div', {},
     h('table', { class: 'table' }, h('thead', {}, h('tr', {}, h('th', {}, 'Sign'), h('th', {}, 'Measured'))), h('tbody', {}, ...rows)),
     h('p', { class: 'muted' }, `Movement lasted about ${video.durationSeconds.toFixed(0)} s. Rhythm score ${video.rhythmScore === null ? 'not available' : video.rhythmScore.toFixed(2)} (report only).`),
-    video.notes.length ? h('details', {}, h('summary', {}, `Why ${video.notes.length} note(s)`), h('ul', {}, ...video.notes.map((n) => h('li', {}, n)))) : null,
+    video.notes.length ? h('details', {}, h('summary', {}, `Why ${video.notes.length} note${video.notes.length === 1 ? '' : 's'}`), h('ul', {}, ...video.notes.map((n) => h('li', {}, n)))) : null,
     h('p', { class: 'muted' }, 'Unknown is a valid answer: an unknown sign adds nothing to the probability. Thresholds are placeholders until they are tuned on acted clips.'),
   );
 }
@@ -458,7 +458,7 @@ export function viewEeg(app: App): HTMLElement {
     card('When did the headband go on?',
       h('label', { for: 'delay' }, 'Seconds after the event ended: ', delayOut),
       delay,
-      note(`The model was trained on the first 5 minutes after a seizure and is strongest in the first 2. The rule only looks at the ${DECISION_SPAN_S} seconds after the headband goes on.`),
+      note(`The model was trained on the first 5 minutes after a seizure. The rule only looks at the ${DECISION_SPAN_S} seconds after the headband goes on. This screen is experimental and does not change the probability.`),
     ),
     card('Result', decisionBox),
   );
@@ -523,7 +523,7 @@ function renderGenetics(box: HTMLElement, v: GeneticsView, errors: string[]): vo
             ...d.reasons.map((x) =>
               h('p', { class: 'reason' },
                 `${x.gene}: ${x.advice}${x.zygosityUnconfirmed ? ' (zygosity not confirmed, so softened)' : ''}. ${x.note} `,
-                h('span', { class: 'muted' }, `${x.citation ?? ''} ${x.doi ? 'doi:' + x.doi : ''}${x.otherDois.length ? ' (also ' + x.otherDois.map((o) => 'doi:' + o).join(', ') + ')' : ''}; evidence: ${x.evidence}`),
+                h('span', { class: 'muted' }, `${x.citation ?? ''}${x.citation && (x.doi || x.otherDois.length) ? '. DOIs in the same order: ' : ''}${[x.doi, ...x.otherDois].filter(Boolean).map((d) => 'doi:' + d).join(', ')}; evidence: ${x.evidence}`),
               )),
           ),
         ),

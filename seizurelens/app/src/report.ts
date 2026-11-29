@@ -72,7 +72,7 @@ export function buildReport(input: ReportInput): string {
          .map(
            (d) =>
              `<tr><td>${esc(d.drug)}</td><td class="light-${d.light}">${esc(d.light)}${d.favoured ? ' (favoured)' : d.considered ? ' (worth considering)' : ''}</td><td>${d.reasons
-               .map((x) => `${esc(x.gene)}: ${esc(x.advice)}. ${esc(x.note)} <span class="muted">${esc(x.citation ?? '')} ${x.doi ? 'doi:' + esc(x.doi) : ''}</span>`)
+               .map((x) => `${esc(x.gene)}: ${esc(x.advice)}. ${esc(x.note)} <span class="muted">${esc(x.citation ?? '')}${x.citation && (x.doi || x.otherDois.length) ? '. DOIs in the same order: ' : ' '}${[x.doi, ...x.otherDois].filter(Boolean).map((d) => 'doi:' + esc(d)).join(', ')}</span>`)
                .join('<br>')}</td></tr>`,
          )
          .join('')}</tbody></table>`}

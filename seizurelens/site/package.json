@@ -1,0 +1,16 @@
+{
+  "name": "seizurelens-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SeizureLens marketing site: scroll-driven brain hero, ledger workbench with video-upload placeholders, honest EEG and genetics sections. Static, offline, no build step.",
+  "scripts": {
+    "setup": "node tools/sync-engine.mjs && node tools/vendor-three.mjs",
+    "sync": "node tools/sync-engine.mjs",
+    "start": "node tools/serve.mjs",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "devDependencies": {
+    "three": "0.187.0"
+  }
+}
