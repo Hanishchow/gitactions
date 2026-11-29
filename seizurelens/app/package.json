@@ -1,0 +1,23 @@
+{
+  "name": "seizurelens-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SeizureLens demo app: evidence ledger, video signs, replayed EEG example, drug-safety check. Offline, static build. Supports a doctor; never diagnoses.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/*.test.ts\" \"src/signs/*.test.ts\"",
+    "mediapipe:copy": "node tools/copy-mediapipe.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.0"
+  }
+}

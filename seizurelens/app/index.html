@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SeizureLens</title>
+  <meta name="description" content="Evidence ledger, video signs, replayed EEG example and drug-safety check for seizure-like events. Supports a doctor; does not diagnose.">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+  <header class="app-header">
+    <div>
+      <h1>SeizureLens</h1>
+      <p class="sub" id="disclaimer"></p>
+    </div>
+    <p id="probChip" class="probchip" role="status" aria-live="polite"></p>
+  </header>
+  <div id="emergency" class="banner emergency" role="alert" hidden></div>
+  <nav id="stepper" aria-label="Steps" class="noprint"></nav>
+  <main id="main" tabindex="-1"></main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
