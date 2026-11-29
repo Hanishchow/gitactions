@@ -17,6 +17,7 @@ import {
   LR_POS,
 } from '../src/eegPipeline.ts';
 import type { DemoEeg } from '../src/eegPipeline.ts';
+import { EEG_IN_SAMPLE } from '../src/texts.ts';
 
 const demo: DemoEeg = JSON.parse(readFileSync(fileURLToPath(new URL('../public/demo_eeg.json', import.meta.url)), 'utf8'));
 const baseline = decodeRecording(demo.baseline.data, demo.scale_uv_per_unit);
@@ -106,6 +107,23 @@ test('beyond 5 minutes the model is outside what it was trained on: warning and 
   assert.equal(d.slowingPresent, null);
   assert.ok(d.warnings.some((w) => /more than 5 minutes/i.test(w)));
   assert.ok(d.warnings.some((w) => /windows fall/i.test(w)));
+});
+
+// ---- the replay is in-sample, and the page must say so ----------------------------------------
+
+test('the replayed recording is from chb01, a patient the shipped model was trained on, and the page says so with the held-out numbers', () => {
+  assert.match(demo.event.source, /chb01/);
+  assert.match(demo.baseline.source, /chb01/);
+  assert.match(EEG_IN_SAMPLE, /chb01/);
+  assert.match(EEG_IN_SAMPLE, /not a test of the model/);
+  // the numbers quoted on the page are the ones in the generated review
+  const review = readFileSync(fileURLToPath(new URL('../../reports/eeg_review.md', import.meta.url)), 'utf8');
+  assert.match(review, /\| chb01 \| 0\.570 \|[^\n]*\| 2\/6 \|/);
+  assert.match(EEG_IN_SAMPLE, /0\.57/);
+  assert.match(EEG_IN_SAMPLE, /2 of 6/);
+  // chb01 is one of the eight patients used for training (ml/fetch_data.py DEFAULT_PATIENTS)
+  const fetch = readFileSync(fileURLToPath(new URL('../../ml/fetch_data.py', import.meta.url)), 'utf8');
+  assert.match(fetch, /DEFAULT_PATIENTS = "chb01,/);
 });
 
 // ---- the model's ledger entry -------------------------------------------------------------

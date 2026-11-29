@@ -47,6 +47,14 @@ test('genetics, the EEG caveat, the "will never claim" box and the not-a-device 
   assert.match(h, /The EEG step was not run/);
 });
 
+test('when the EEG step was run, the report says the replay is in-sample', () => {
+  const eeg = { rule: 'r', headbandOnAfterS: 0, windowsUsed: 59, flagged: 26, fraction: 26 / 59, state: 'borderline' as const, slowingPresent: null, warnings: [] };
+  const h = buildReport({ view: computeView(demoState()), genetics: null, variantsText: '', eeg, demoLabel: DEMO_LABEL });
+  assert.match(h, /chb01, one of the 8 patients the shipped model was trained on/);
+  assert.match(h, /not a test of the model/);
+  assert.match(h, /borderline/);
+});
+
 test('everything inserted is escaped', () => {
   assert.equal(esc('<img src=x onerror=alert(1)> & "quote"'), '&lt;img src=x onerror=alert(1)&gt; &amp; &quot;quote&quot;');
   const h = buildReport({ view: computeView(demoState()), genetics: null, variantsText: '<script>alert(1)</script>', eeg: null, demoLabel: null });

@@ -14,8 +14,8 @@ export type Tri = true | false | undefined; // undefined = unknown, contributes 
 /** Signs the person at the bedside or the clinician enters; ids are the ledger's. */
 export const MANUAL_SIGNS: { id: string; label: string; hint: string }[] = [
   { id: 'lateral_tongue_bite', label: 'Bite on the side of the tongue', hint: 'Strong evidence for an epileptic event when present (Brigo 2012).' },
-  { id: 'prolactin_raised', label: 'Serum prolactin raised 10-20 minutes after the event', hint: 'Needs a blood sample in that window.' },
-  { id: 'hrv_csi_high', label: 'Cardiosympathetic index high (heart-rate variability)', hint: 'Small in-sample study: treat as weak.' },
+  { id: 'prolactin_raised', label: 'Serum prolactin raised 10-20 minutes after the event', hint: 'Needs a blood sample in that window. Helps for tonic-clonic and complex partial seizures, not for fainting.' },
+  { id: 'hrv_csi_high', label: 'Cardiosympathetic index high (heart-rate variability)', hint: 'One small study of temporal lobe epilepsy (26 patients), tested on its own data: treat as weak.' },
   { id: 'pelvic_thrusting', label: 'Pelvic thrusting', hint: 'Listed for the clinician; no likelihood ratio yet.' },
   { id: 'ictal_crying', label: 'Ictal crying', hint: 'Listed for the clinician; no likelihood ratio yet.' },
   { id: 'memory_of_event', label: 'Memory of the event', hint: 'Listed for the clinician; no likelihood ratio yet.' },

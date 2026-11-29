@@ -13,7 +13,7 @@ import { EXAMPLES, NO_FLAG_NOTE, UNUSED_REASONS, geneticsView, parseVariants } f
 import type { GeneticsView } from './genetics.ts';
 import { EMERGENCY_AFTER_S, formatMmSs, prolactin } from './clock.ts';
 import { buildReport, collectDois } from './report.ts';
-import { CONFLICT_TEXT, DEMO_ABOUT, EEG_CAVEAT, EEG_LABEL, GENES_NOTE, PRIOR_HELP, PRIVACY } from './texts.ts';
+import { CONFLICT_TEXT, DEMO_ABOUT, EEG_CAVEAT, EEG_IN_SAMPLE, EEG_LABEL, GENES_NOTE, PRIOR_HELP, PRIVACY } from './texts.ts';
 
 export interface App {
   step: number;
@@ -431,6 +431,7 @@ export function viewEeg(app: App): HTMLElement {
   return h('div', { class: 'step' },
     card('Replayed example recording',
       h('p', { class: 'badge-demo' }, EEG_LABEL),
+      h('p', { class: 'warn' }, EEG_IN_SAMPLE),
       note('Pipeline: band-pass 0.5-40 Hz, 4-second windows every 2 seconds, 11 features per window, scaled against the calm baseline (median and spread), then the model. The first 300 seconds are the person\'s calm baseline; then the event recording.'),
       h('div', { class: 'row' }, h('button', { type: 'button', onClick: analyseNow }, e.analysis ? 'Run the replay again' : 'Run the baseline and the event replay'), status),
       which,
@@ -460,6 +461,7 @@ function decisionCard(d: Decision): HTMLElement {
     ...d.warnings.map((w) => h('p', { class: 'warn' }, w)),
     h('p', { class: 'muted' }, d.rule),
     h('p', { class: 'muted' }, EEG_CAVEAT),
+    h('p', { class: 'warn' }, EEG_IN_SAMPLE),
   );
 }
 

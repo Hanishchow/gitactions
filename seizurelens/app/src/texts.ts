@@ -13,6 +13,10 @@ export const EEG_LABEL = 'Replayed example recording (CHB-MIT, PhysioNet), not l
 export const EEG_CAVEAT =
   'Weak evidence (likelihood ratio about 2). The model was trained on epileptic recordings only and compares the person with their own calm baseline; it can say "slowing after the event", never "this is PNES". It needs a 5-minute calm baseline and a headband on within the first minutes after the event.';
 
+/** The replayed recording is from a patient the shipped model was trained on. Say so wherever the replay appears. */
+export const EEG_IN_SAMPLE =
+  'This replayed recording is from patient chb01, one of the 8 patients the shipped model was trained on, so what it shows is not a test of the model. When chb01 was held out in testing, the model scored an AUROC of 0.57 (second-worst of the 8) and caught 2 of 6 seizures.';
+
 export const NEVER_CLAIM: string[] = [
   'It never says "this is PNES" or "this is epilepsy". It combines published likelihood ratios into a probability with a range, starting from the doctor\'s own prior.',
   'The EEG model was trained on epileptic recordings only (CHB-MIT, 8 patients). It can report slowing after an event compared with the person\'s own baseline. What a non-epileptic event looks like in EEG is an assumption from the literature that a clinician must confirm.',
