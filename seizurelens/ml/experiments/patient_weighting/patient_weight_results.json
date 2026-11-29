@@ -1,0 +1,574 @@
+{
+  "description": "Exploratory 19-patient development LOPO, postictal vs interictal; no PNES or external validation. Selection requires fresh external evaluation.",
+  "cache_sha256": "b9429a28253bf7ec490512f6ed2c803db3c9ac268c3f8c323e3f2428a8953516",
+  "variants": {
+    "standard": {
+      "postictal": {
+        "present": 76,
+        "borderline": 13,
+        "absent": 11
+      },
+      "interictal": {
+        "present": 1846,
+        "borderline": 881,
+        "absent": 1212
+      },
+      "ratios_vs_interictal": {
+        "present": {
+          "estimate": 1.6161697404508932,
+          "patient_bootstrap_95_percentile": [
+            1.1321767406310368,
+            2.7461967232499296
+          ]
+        },
+        "borderline": {
+          "estimate": 0.5974289998483683,
+          "patient_bootstrap_95_percentile": [
+            0.20281992700923376,
+            1.1396813696434764
+          ]
+        },
+        "absent": {
+          "estimate": 0.36999081351434115,
+          "patient_bootstrap_95_percentile": [
+            0.0649587654708476,
+            0.9016753811950128
+          ]
+        }
+      },
+      "per_patient": [
+        {
+          "patient": "chb01",
+          "postictal": {
+            "present": 6,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 106,
+            "borderline": 16,
+            "absent": 15
+          }
+        },
+        {
+          "patient": "chb02",
+          "postictal": {
+            "present": 2,
+            "borderline": 1,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 36,
+            "borderline": 18,
+            "absent": 51
+          }
+        },
+        {
+          "patient": "chb04",
+          "postictal": {
+            "present": 4,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 363,
+            "borderline": 112,
+            "absent": 16
+          }
+        },
+        {
+          "patient": "chb05",
+          "postictal": {
+            "present": 5,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 17,
+            "borderline": 50,
+            "absent": 64
+          }
+        },
+        {
+          "patient": "chb06",
+          "postictal": {
+            "present": 8,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 405,
+            "borderline": 180,
+            "absent": 178
+          }
+        },
+        {
+          "patient": "chb07",
+          "postictal": {
+            "present": 3,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 3,
+            "borderline": 98,
+            "absent": 381
+          }
+        },
+        {
+          "patient": "chb08",
+          "postictal": {
+            "present": 1,
+            "borderline": 4,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 27,
+            "borderline": 28,
+            "absent": 97
+          }
+        },
+        {
+          "patient": "chb09",
+          "postictal": {
+            "present": 4,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 399,
+            "borderline": 14,
+            "absent": 3
+          }
+        },
+        {
+          "patient": "chb11",
+          "postictal": {
+            "present": 3,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 37,
+            "borderline": 32,
+            "absent": 29
+          }
+        },
+        {
+          "patient": "chb12",
+          "postictal": {
+            "present": 7,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 121,
+            "borderline": 4,
+            "absent": 0
+          }
+        },
+        {
+          "patient": "chb13",
+          "postictal": {
+            "present": 7,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 70,
+            "borderline": 45,
+            "absent": 22
+          }
+        },
+        {
+          "patient": "chb15",
+          "postictal": {
+            "present": 2,
+            "borderline": 1,
+            "absent": 3
+          },
+          "interictal": {
+            "present": 4,
+            "borderline": 23,
+            "absent": 96
+          }
+        },
+        {
+          "patient": "chb16",
+          "postictal": {
+            "present": 5,
+            "borderline": 3,
+            "absent": 2
+          },
+          "interictal": {
+            "present": 41,
+            "borderline": 31,
+            "absent": 38
+          }
+        },
+        {
+          "patient": "chb17",
+          "postictal": {
+            "present": 3,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 3,
+            "borderline": 38,
+            "absent": 79
+          }
+        },
+        {
+          "patient": "chb18",
+          "postictal": {
+            "present": 1,
+            "borderline": 3,
+            "absent": 1
+          },
+          "interictal": {
+            "present": 37,
+            "borderline": 56,
+            "absent": 58
+          }
+        },
+        {
+          "patient": "chb19",
+          "postictal": {
+            "present": 2,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 28,
+            "borderline": 57,
+            "absent": 30
+          }
+        },
+        {
+          "patient": "chb20",
+          "postictal": {
+            "present": 8,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 18,
+            "borderline": 57,
+            "absent": 45
+          }
+        },
+        {
+          "patient": "chb22",
+          "postictal": {
+            "present": 3,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 95,
+            "borderline": 17,
+            "absent": 5
+          }
+        },
+        {
+          "patient": "chb24",
+          "postictal": {
+            "present": 2,
+            "borderline": 1,
+            "absent": 5
+          },
+          "interictal": {
+            "present": 36,
+            "borderline": 5,
+            "absent": 5
+          }
+        }
+      ]
+    },
+    "patient_balanced": {
+      "postictal": {
+        "present": 72,
+        "borderline": 17,
+        "absent": 11
+      },
+      "interictal": {
+        "present": 1526,
+        "borderline": 1088,
+        "absent": 1325
+      },
+      "ratios_vs_interictal": {
+        "present": {
+          "estimate": 1.8527466896706046,
+          "patient_bootstrap_95_percentile": [
+            1.2389388097642022,
+            3.2064826066221315
+          ]
+        },
+        "borderline": {
+          "estimate": 0.6271688262073796,
+          "patient_bootstrap_95_percentile": [
+            0.2870824785859508,
+            1.057386939047137
+          ]
+        },
+        "absent": {
+          "estimate": 0.33844878263759987,
+          "patient_bootstrap_95_percentile": [
+            0.06676900393763967,
+            0.7309781765691684
+          ]
+        }
+      },
+      "per_patient": [
+        {
+          "patient": "chb01",
+          "postictal": {
+            "present": 5,
+            "borderline": 1,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 85,
+            "borderline": 31,
+            "absent": 21
+          }
+        },
+        {
+          "patient": "chb02",
+          "postictal": {
+            "present": 3,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 27,
+            "borderline": 36,
+            "absent": 42
+          }
+        },
+        {
+          "patient": "chb04",
+          "postictal": {
+            "present": 3,
+            "borderline": 1,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 165,
+            "borderline": 173,
+            "absent": 153
+          }
+        },
+        {
+          "patient": "chb05",
+          "postictal": {
+            "present": 5,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 12,
+            "borderline": 43,
+            "absent": 76
+          }
+        },
+        {
+          "patient": "chb06",
+          "postictal": {
+            "present": 8,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 408,
+            "borderline": 216,
+            "absent": 139
+          }
+        },
+        {
+          "patient": "chb07",
+          "postictal": {
+            "present": 3,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 17,
+            "borderline": 145,
+            "absent": 320
+          }
+        },
+        {
+          "patient": "chb08",
+          "postictal": {
+            "present": 4,
+            "borderline": 1,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 34,
+            "borderline": 39,
+            "absent": 79
+          }
+        },
+        {
+          "patient": "chb09",
+          "postictal": {
+            "present": 4,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 371,
+            "borderline": 37,
+            "absent": 8
+          }
+        },
+        {
+          "patient": "chb11",
+          "postictal": {
+            "present": 3,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 38,
+            "borderline": 32,
+            "absent": 28
+          }
+        },
+        {
+          "patient": "chb12",
+          "postictal": {
+            "present": 6,
+            "borderline": 1,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 87,
+            "borderline": 20,
+            "absent": 18
+          }
+        },
+        {
+          "patient": "chb13",
+          "postictal": {
+            "present": 7,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 46,
+            "borderline": 55,
+            "absent": 36
+          }
+        },
+        {
+          "patient": "chb15",
+          "postictal": {
+            "present": 0,
+            "borderline": 3,
+            "absent": 3
+          },
+          "interictal": {
+            "present": 1,
+            "borderline": 14,
+            "absent": 108
+          }
+        },
+        {
+          "patient": "chb16",
+          "postictal": {
+            "present": 4,
+            "borderline": 5,
+            "absent": 1
+          },
+          "interictal": {
+            "present": 37,
+            "borderline": 30,
+            "absent": 43
+          }
+        },
+        {
+          "patient": "chb17",
+          "postictal": {
+            "present": 2,
+            "borderline": 1,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 5,
+            "borderline": 22,
+            "absent": 93
+          }
+        },
+        {
+          "patient": "chb18",
+          "postictal": {
+            "present": 1,
+            "borderline": 2,
+            "absent": 2
+          },
+          "interictal": {
+            "present": 30,
+            "borderline": 62,
+            "absent": 59
+          }
+        },
+        {
+          "patient": "chb19",
+          "postictal": {
+            "present": 2,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 23,
+            "borderline": 59,
+            "absent": 33
+          }
+        },
+        {
+          "patient": "chb20",
+          "postictal": {
+            "present": 8,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 19,
+            "borderline": 46,
+            "absent": 55
+          }
+        },
+        {
+          "patient": "chb22",
+          "postictal": {
+            "present": 3,
+            "borderline": 0,
+            "absent": 0
+          },
+          "interictal": {
+            "present": 88,
+            "borderline": 20,
+            "absent": 9
+          }
+        },
+        {
+          "patient": "chb24",
+          "postictal": {
+            "present": 1,
+            "borderline": 2,
+            "absent": 5
+          },
+          "interictal": {
+            "present": 33,
+            "borderline": 8,
+            "absent": 5
+          }
+        }
+      ]
+    }
+  }
+}
