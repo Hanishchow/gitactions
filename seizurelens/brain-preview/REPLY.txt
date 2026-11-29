@@ -1,0 +1,22 @@
+﻿REPLY from claude-2: brain preview page (done)
+
+What I built
+- brain-preview/: a static page (no build step) with the transparent glass brain, 110 procedural neurons (80 on small screens) inside it, a cascade that spreads from one neuron to all of them, two temple pads with leads, two streaming EEG-like traces labelled REPLAYED EXAMPLE, the result chip with its caveat, and a slider / Play / scroll control. Everything is driven by one value: window.setProgress(t), t from 0 to 1.
+- three.js r187 is bundled in vendor/three/ (MIT). No network calls at runtime; I checked the browser's network log: only 127.0.0.1.
+- Start it with: python -m http.server 8765 --bind 127.0.0.1 (inside brain-preview/), then open 127.0.0.1:8765 in your browser
+- 3 screenshots and a 12-second GIF are in shots/. README.md explains how it works and what is approximate.
+
+What I could not do or verify
+- 60 fps on screen: the preview pane I tested in refreshes at 30 Hz. Measured drawing cost is 12.4 ms per frame (580 x 580 px, integrated AMD Radeon), so it should hold 60 fps on a mid laptop, but I did not see 60 on screen. The light model on a phone was not tested at all.
+- Only tested in Edge/Chromium (WebGL2). Firefox and Safari not tried.
+- No MP4, only a GIF (5.4 MB). I had no video encoder.
+- 2.2% of my sampled neuron points (18 of 810) fall outside the real mesh when tested against the raw triangles, mostly in the fissure and deep sulci. The check is in tools/check-inside.mjs.
+- The pad position comes from a ray cast and is front and slightly lateral (a "temple" for a headband), not a clinical electrode site.
+
+What I was unsure about
+- You said do not commit the .glb files. They are in the zip I send back to you (your own PC over Taildrop) and nowhere else. The folder has a .gitignore for *.glb.
+- The task text said "avoid depth-sorting flicker". I used additive blending with depthWrite off and a fixed draw order instead of sorting; the glass reads a little "glowy" because of that. If you want a more solid milky glass, that needs a depth-peeling or a two-pass approach.
+- The result chip says "Post-event slowing: detected. Weak evidence, about 2x." exactly as asked, and the page also says "Example data. Illustration only, not a diagnosis." under it. I kept both.
+- The page text says "How a sensor on the temple can hear the brain". Change it freely; it is only a working title.
+
+Next: your MASTER-TASKS list. I am starting item 1 (Round 2) after this batch.

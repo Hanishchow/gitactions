@@ -1,0 +1,11 @@
+{
+  "name": "brain-preview",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Illustration: a transparent brain with neurons firing and two replayed EEG traces. Private-use model, do not publish.",
+  "scripts": {
+    "start": "python -m http.server 8765 --bind 127.0.0.1",
+    "check": "node tools/check-inside.mjs"
+  }
+}

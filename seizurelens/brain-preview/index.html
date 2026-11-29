@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brain preview (illustration)</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- The tall wrapper gives the page its scroll length; the stage sticks to the top while you scroll. -->
+  <div class="scroller" id="scroller">
+    <main class="stage">
+      <header class="top">
+        <p class="eyebrow">Illustration</p>
+        <h1>How a sensor on the temple can hear the brain</h1>
+        <p class="note">An illustration, not a clinical visualisation. The neurons are procedurally generated and the traces are a replayed example with made-up data.</p>
+      </header>
+
+      <section class="view">
+        <div class="viewport" id="viewport">
+          <canvas id="gl" aria-label="Transparent brain with firing neurons. Illustration."></canvas>
+          <p class="badge">Illustration</p>
+          <p class="loading" id="loading">Loading the brain model…</p>
+        </div>
+        <aside class="panel">
+          <canvas id="eeg" aria-label="Two replayed example EEG traces. Illustration with made-up data."></canvas>
+          <div class="chip" id="chip" role="status" aria-live="polite">
+            <strong>Post-event slowing: detected.</strong>
+            <span>Weak evidence, about 2x.</span>
+            <small>Example data. Illustration only, not a diagnosis.</small>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="controls">
+        <button id="play" type="button">Play</button>
+        <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Progress through the sequence">
+        <output id="caption" for="scrub"></output>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

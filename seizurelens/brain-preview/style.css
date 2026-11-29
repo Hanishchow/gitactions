@@ -1,0 +1,148 @@
+:root {
+  --ink: #0b0f14;
+  --ink-2: #121821;
+  --bone: #e8e3d6;
+  --bone-dim: rgba(232, 227, 214, 0.62);
+  --line: rgba(232, 227, 214, 0.14);
+  --copper: #c0764a;
+  --pulse: #ffe9cf;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--bone);
+  font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+/* The scroll length of the page: 5 screens map to progress 0..1. */
+.scroller { height: 500vh; }
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 24px 16px;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.top { max-width: 70ch; }
+.eyebrow {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--copper);
+}
+h1 {
+  margin: 2px 0 2px;
+  font-size: clamp(18px, 2.4vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.note { margin: 0; font-size: 13px; color: var(--bone-dim); }
+
+.view {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  gap: 20px;
+}
+
+.viewport {
+  position: relative;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--ink);
+  overflow: hidden;
+}
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.badge {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+}
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--bone-dim);
+}
+.loading[hidden] { display: none; }
+
+.panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#eeg {
+  flex: 1;
+  min-height: 160px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--ink);
+}
+
+.chip {
+  border: 1px solid var(--copper);
+  border-radius: 6px;
+  padding: 10px 14px;
+  background: rgba(192, 118, 74, 0.1);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+.chip.on { opacity: 1; transform: none; }
+.chip strong { display: block; font-weight: 600; }
+.chip span { display: block; color: var(--bone); }
+.chip small { display: block; margin-top: 4px; color: var(--bone-dim); font-size: 12px; }
+
+.controls {
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr) minmax(0, 1.4fr);
+  gap: 14px;
+  align-items: center;
+}
+button {
+  font: inherit;
+  color: var(--bone);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 14px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--copper); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+button[disabled] { opacity: 0.45; cursor: default; }
+input[type="range"] { width: 100%; accent-color: var(--copper); }
+output { font-size: 13px; color: var(--bone-dim); }
+
+@media (max-width: 800px) {
+  .view { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .controls { grid-template-columns: auto 1fr; }
+  output { grid-column: 1 / -1; }
+  .stage { padding: 12px 12px 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip, .loading { transition: none; }
+}
