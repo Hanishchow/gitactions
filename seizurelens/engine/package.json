@@ -1,0 +1,10 @@
+{
+  "name": "probability-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dependency-free probability ledger for epileptic vs psychogenic seizure-like events",
+  "scripts": {
+    "test": "node --test"
+  }
+}
