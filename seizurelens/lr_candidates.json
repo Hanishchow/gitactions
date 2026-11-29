@@ -1,0 +1,371 @@
+[
+  {
+    "sign": "Long duration of the event",
+    "ledgerId": "long_duration",
+    "verdict": "partly usable: event-level counts derived from sensitivity and specificity in one abstract",
+    "best": {
+      "doi": "10.1016/j.yebeh.2016.10.024",
+      "firstAuthor": "Seneviratne",
+      "year": 2017,
+      "journal": "Epilepsy & Behavior",
+      "design": "retrospective video-EEG review, one epilepsy monitoring unit (centre not named in the abstract)",
+      "sample": {
+        "pnes": 341,
+        "es": 441,
+        "unit": "events, from 138 patients"
+      }
+    },
+    "definition": "ictal duration of 123.5 s or longer: the cut-off that maximised Youden index on the same data, so it is optimistic. The same abstract gives an odds ratio of 23.8 (95% CI 7.9-71.3) for 5 minutes or longer, without counts.",
+    "counts": {
+      "pnesYes": 222,
+      "pnesNo": 119,
+      "esYes": 31,
+      "esNo": 410
+    },
+    "countsDerived": "pnesYes = 65% of 341 PNES events (sensitivity); esYes = 7% of 441 ES events (1 minus the 93% specificity). Rounded; the abstract rounds too, so each cell can be off by about 2.",
+    "population": "adults and children not specified in the abstract; events, not patients, were counted (138 patients), so events from one person are not independent and the standard deviation of the log LR is too small.",
+    "transferNote": "The 123.5 s cut-off was found on these data. A cut-off fixed in advance would give weaker numbers. Duration depends on how onset and end are defined (see Xue 2026, doi:10.1016/j.seizure.2026.05.016: 45 studies, no single cut-off reliably separates the groups).",
+    "otherStudiesRead": [
+      {
+        "doi": "10.7759/cureus.108782",
+        "firstAuthor": "Pejanovic-Skobic",
+        "year": 2026,
+        "journal": "Cureus",
+        "why": "More than 2 minutes in 71.4% of PNES versus 10.3% of ES, 43 patients in total; group sizes are not stated in the abstract (10/14 and 3/29 would fit both percentages, unconfirmed). Too small and group sizes unknown."
+      },
+      {
+        "doi": "10.5603/pjnns.109229",
+        "firstAuthor": "Kałużny",
+        "year": 2026,
+        "journal": "Neurologia i Neurochirurgia Polska",
+        "why": "Median 180 s versus 66 s only: no counts above a threshold."
+      },
+      {
+        "doi": "10.1212/wnl.42.1.95",
+        "firstAuthor": "Leis",
+        "year": 1992,
+        "journal": "Neurology",
+        "why": "Psychogenic seizures only (47 patients); no epileptic comparison in the abstract."
+      }
+    ],
+    "needsFullText": [
+      "Gates 1985 (Arch Neurol) and the other primary duration studies cited in Avbersek 2010 (doi:10.1136/jnnp.2009.197996)"
+    ],
+    "lr": {
+      "method": "engine/ledger.js lrFromCounts (0.5 added to every cell)",
+      "lrPresent": 0.1095,
+      "lrAbsent": 2.658,
+      "sdLogLrPresent": 0.1762,
+      "sdLogLrAbsent": 0.075,
+      "note": "lrPresent = LR toward \"epileptic\" when the sign is present (below 1 for a PNES sign); lrAbsent when it is absent"
+    }
+  },
+  {
+    "sign": "Fluctuating course",
+    "ledgerId": "fluctuating_course",
+    "verdict": "partly usable: counts derived from percentages in one 2026 retrospective study",
+    "best": {
+      "doi": "10.5603/pjnns.109229",
+      "firstAuthor": "Kałużny",
+      "year": 2026,
+      "journal": "Neurologia i Neurochirurgia Polska",
+      "design": "retrospective, 51 functional/dissociative seizure patients versus 51 age- and sex-matched epilepsy patients, diagnoses confirmed by video-EEG",
+      "sample": {
+        "pnes": 51,
+        "es": 51,
+        "unit": "patients"
+      }
+    },
+    "definition": "not given in the abstract (the abstract lists \"fluctuating course\" without a definition)",
+    "counts": {
+      "pnesYes": 34,
+      "pnesNo": 17,
+      "esYes": 11,
+      "esNo": 40
+    },
+    "countsDerived": "66.7% of 51 = 34 and 21.6% of 51 = 11 (both percentages are exact multiples of 1/51).",
+    "population": "a matched retrospective sample; centre and country not stated in the abstract. Matching on age and sex is fine, but a retrospective video review by one rater is not blinded to the diagnosis.",
+    "transferNote": "The sign definition is unknown, so it cannot be compared with what a video algorithm would measure (bursts of movement energy).",
+    "otherStudiesRead": [
+      {
+        "doi": "10.7759/cureus.108782",
+        "firstAuthor": "Pejanovic-Skobic",
+        "year": 2026,
+        "journal": "Cureus",
+        "why": "Fluctuating course is named as significantly associated with PNES, but the abstract gives no numbers for it."
+      }
+    ],
+    "needsFullText": [
+      "Kałużny 2026 full text: the definition and per-group counts, to confirm the derived 34/51 and 11/51"
+    ],
+    "lr": {
+      "method": "engine/ledger.js lrFromCounts (0.5 added to every cell)",
+      "lrPresent": 0.3333,
+      "lrAbsent": 2.3143,
+      "sdLogLrPresent": 0.2784,
+      "sdLogLrAbsent": 0.2083,
+      "note": "lrPresent = LR toward \"epileptic\" when the sign is present (below 1 for a PNES sign); lrAbsent when it is absent"
+    }
+  },
+  {
+    "sign": "Asynchronous movements",
+    "ledgerId": "asynchronous_movements",
+    "verdict": "no counts found; only a pooled likelihood ratio from a meta-analysis abstract",
+    "best": {
+      "doi": "10.1212/CPJ.0000000000001170",
+      "firstAuthor": "Muthusamy",
+      "year": 2022,
+      "journal": "Neurology: Clinical Practice",
+      "design": "meta-analysis of video-EEG semiology studies (14 studies, 800 ES and 452 PNES patients in total; 3 studies for this sign)",
+      "sample": {
+        "pnes": null,
+        "es": null,
+        "unit": "not given for this sign in the abstract"
+      }
+    },
+    "definition": "asynchronous limb movements; the abstract gives no definition",
+    "counts": null,
+    "pooled": {
+      "positiveLikelihoodRatioForPNES": 10.2,
+      "ci95": [
+        2.8,
+        37.7
+      ],
+      "heterogeneityI2": 0,
+      "studies": 3
+    },
+    "population": "epilepsy monitoring units, studies of any age; per-study populations not in the abstract.",
+    "transferNote": "A pooled PLR for PNES is not the same quantity as the ledger's lrPresent (probability of the sign in ES divided by probability in PNES). Do not convert it without the pooled sensitivity and specificity.",
+    "otherStudiesRead": [
+      {
+        "doi": "10.1179/1743132811Y.0000000003",
+        "firstAuthor": "Nežádal",
+        "year": 2011,
+        "journal": "Neurological Research",
+        "why": "Asynchronous limb movement in 37.8% of 111 PNES patients (about 42), but no epileptic group: not controlled."
+      }
+    ],
+    "needsFullText": [
+      "Muthusamy 2022: per-study 2x2 counts in its forest plot or supplement (not in the open PMC record, which holds only the abstract)",
+      "the three primary studies it pooled"
+    ],
+    "lr": null
+  },
+  {
+    "sign": "Pelvic thrusting",
+    "ledgerId": "pelvic_thrusting",
+    "verdict": "partly usable: counts derived from percentages in one 2026 retrospective study; the classic study has no group sizes in its abstract",
+    "best": {
+      "doi": "10.5603/pjnns.109229",
+      "firstAuthor": "Kałużny",
+      "year": 2026,
+      "journal": "Neurologia i Neurochirurgia Polska",
+      "design": "retrospective, 51 versus 51 matched patients, video-EEG confirmed",
+      "sample": {
+        "pnes": 51,
+        "es": 51,
+        "unit": "patients"
+      }
+    },
+    "definition": "pelvic thrusting as seen on video; no definition in the abstract",
+    "counts": {
+      "pnesYes": 22,
+      "pnesNo": 29,
+      "esYes": 3,
+      "esNo": 48
+    },
+    "countsDerived": "43.1% of 51 = 22 and 5.9% of 51 = 3.",
+    "population": "see fluctuating course.",
+    "transferNote": "Pelvic thrusting is also common in frontal lobe epilepsy (24% in Geyer 2000), so the epileptic group's mix of syndromes changes the LR a lot. This sample's mix is not stated.",
+    "otherStudiesRead": [
+      {
+        "doi": "10.1212/wnl.54.1.227",
+        "firstAuthor": "Geyer",
+        "year": 2000,
+        "journal": "Neurology",
+        "why": "Thrusting in 4% right and 2% left temporal lobe epilepsy, 24% frontal lobe epilepsy and 17% pseudoseizures, but the abstract gives no group sizes."
+      },
+      {
+        "doi": "10.1016/j.yebeh.2026.111273",
+        "firstAuthor": "Robin",
+        "year": 2026,
+        "journal": "Epilepsy & Behavior",
+        "why": "101 FDS versus 101 matched epilepsy patients; pelvic thrusting \"significantly more frequent\" in FDS but the abstract has no counts."
+      }
+    ],
+    "needsFullText": [
+      "Geyer 2000 and Robin 2026: counts per group"
+    ],
+    "lr": {
+      "method": "engine/ledger.js lrFromCounts (0.5 added to every cell)",
+      "lrPresent": 0.1556,
+      "lrAbsent": 1.6441,
+      "sdLogLrPresent": 0.5401,
+      "sdLogLrAbsent": 0.1267,
+      "note": "lrPresent = LR toward \"epileptic\" when the sign is present (below 1 for a PNES sign); lrAbsent when it is absent"
+    }
+  },
+  {
+    "sign": "Side-to-side head movement",
+    "ledgerId": "side_to_side_head_movement",
+    "verdict": "none found with usable counts",
+    "best": null,
+    "definition": null,
+    "counts": null,
+    "population": null,
+    "transferNote": "Kałużny 2026 (51 versus 51) evaluated it, but its abstract gives no figures for it and does not list it among the significant signs. Nežádal 2011 reports it in 32.4% of 111 PNES patients with no epileptic group.",
+    "otherStudiesRead": [
+      {
+        "doi": "10.5603/pjnns.109229",
+        "firstAuthor": "Kałużny",
+        "year": 2026,
+        "journal": "Neurologia i Neurochirurgia Polska",
+        "why": "no figures for this sign in the abstract"
+      },
+      {
+        "doi": "10.1179/1743132811Y.0000000003",
+        "firstAuthor": "Nežádal",
+        "year": 2011,
+        "journal": "Neurological Research",
+        "why": "PNES only, not controlled"
+      },
+      {
+        "doi": "10.1016/j.clinph.2026.2111896",
+        "firstAuthor": "n/a",
+        "year": 2026,
+        "journal": "Clinical Neurophysiology",
+        "why": "a six-patient case series showing \"No-No\" head movement can occur in epileptic seizures: a reminder that the sign is not exclusive to PNES, no counts"
+      }
+    ],
+    "needsFullText": [
+      "Avbersek 2010 lists the primary studies for this sign: their full texts are needed"
+    ],
+    "lr": null
+  },
+  {
+    "sign": "Ictal crying",
+    "ledgerId": "ictal_crying",
+    "verdict": "no usable counts: the studies report only the patients who cried, not both group totals",
+    "best": null,
+    "definition": "crying with facial expression and vocalisation, with or without weeping (Azman Iste 2023)",
+    "counts": null,
+    "population": null,
+    "transferNote": "Azman Iste 2023 found 6 ES and 37 PNES patients with ictal crying among 1,983 patients over 20 years; Asadi-Pooya 2016 found 27 PNES and 5 epilepsy patients among 5,133. Neither abstract gives how many of the patients had PNES or epilepsy overall, which a 2x2 table needs. Both are retrospective report searches for the term, so people who cried were selected first.",
+    "otherStudiesRead": [
+      {
+        "doi": "10.1016/j.yebeh.2023.109385",
+        "firstAuthor": "Azman Iste",
+        "year": 2023,
+        "journal": "Epilepsy & Behavior",
+        "why": "numerators only"
+      },
+      {
+        "doi": "10.1016/j.yebeh.2016.03.012",
+        "firstAuthor": "Asadi-Pooya",
+        "year": 2016,
+        "journal": "Epilepsy & Behavior",
+        "why": "numerators only"
+      },
+      {
+        "doi": "10.1016/j.yebeh.2026.111273",
+        "firstAuthor": "Robin",
+        "year": 2026,
+        "journal": "Epilepsy & Behavior",
+        "why": "crying \"significantly more frequent\" in 101 FDS than 101 controls; no counts in the abstract"
+      }
+    ],
+    "needsFullText": [
+      "Azman Iste 2023 and Asadi-Pooya 2016: the PNES and ES totals of their video-EEG units would give a rough 2x2 table",
+      "Robin 2026: counts"
+    ],
+    "lr": null
+  },
+  {
+    "sign": "Memory of the event",
+    "ledgerId": "memory_of_event",
+    "verdict": "none found with usable counts",
+    "best": null,
+    "definition": null,
+    "counts": null,
+    "population": null,
+    "transferNote": "Syed 2011 (prospective, 120 seizures, 36 PNES and 84 ES from 35 patients; validated in a second cohort of 36) found \"preserved awareness\" a significant, reliable video sign of PNES. That is awareness during the event, not later recall, and the abstract gives no counts (generalised estimating equations).",
+    "otherStudiesRead": [
+      {
+        "doi": "10.1002/ana.22345",
+        "firstAuthor": "Syed",
+        "year": 2011,
+        "journal": "Annals of Neurology",
+        "why": "awareness, not recall; no counts in the abstract"
+      }
+    ],
+    "needsFullText": [
+      "Syed 2011 full text tables",
+      "primary studies on recall cited in Avbersek 2010"
+    ],
+    "lr": null
+  },
+  {
+    "sign": "No postictal confusion",
+    "ledgerId": "no_postictal_confusion",
+    "verdict": "none found with usable counts",
+    "best": null,
+    "definition": null,
+    "counts": null,
+    "population": null,
+    "transferNote": "Syed 2011 found postictal confusion or sleep a significant, reliable sign of epileptic seizures (the other side of this sign); the abstract gives no counts.",
+    "otherStudiesRead": [
+      {
+        "doi": "10.1002/ana.22345",
+        "firstAuthor": "Syed",
+        "year": 2011,
+        "journal": "Annals of Neurology",
+        "why": "no counts in the abstract"
+      }
+    ],
+    "needsFullText": [
+      "Syed 2011 full text tables"
+    ],
+    "lr": null
+  },
+  {
+    "sign": "Postictal stertorous breathing",
+    "ledgerId": "postictal_stertorous_breathing",
+    "verdict": "no counts in the abstracts; two controlled studies exist and need their full text",
+    "best": {
+      "doi": "10.1016/j.yebeh.2012.12.024",
+      "firstAuthor": "Rosemergy",
+      "year": 2013,
+      "journal": "Epilepsy & Behavior",
+      "design": "blinded video review of 72 convulsive events from 56 patients",
+      "sample": {
+        "pnes": 13,
+        "es": 59,
+        "unit": "convulsive events (13 PNES, 59 GTCS)"
+      }
+    },
+    "definition": "stertorous respirations in the postictal phase, rated by three blinded readers",
+    "counts": null,
+    "population": "convulsive events only (generalised tonic-clonic versus convulsive PNES). The LR cannot be used for non-convulsive events.",
+    "transferNote": "The abstract says stertor was more likely after GTCS and \"very unlikely\" after PNES, with no counts. Azar 2008 (doi:10.1111/j.1528-1167.2007.01215.x: 23 GTCS in 15 patients versus 24 convulsive PNES in 16 patients) reports postictal snoring only with GTCS (p<0.00001), also without counts in the abstract. A Johns Hopkins study (doi:10.1016/j.yebeh.2020.107103: stertor in 89% of 35 bilateral symmetric tonic-clonic seizures, none in 25 focal unaware seizures) is not a PNES comparison.",
+    "otherStudiesRead": [
+      {
+        "doi": "10.1111/j.1528-1167.2007.01215.x",
+        "firstAuthor": "Azar",
+        "year": 2008,
+        "journal": "Epilepsia",
+        "why": "no counts in the abstract"
+      },
+      {
+        "doi": "10.1016/j.yebeh.2020.107103",
+        "firstAuthor": "n/a",
+        "year": 2020,
+        "journal": "Epilepsy & Behavior",
+        "why": "epileptic seizure types only"
+      }
+    ],
+    "needsFullText": [
+      "Rosemergy 2013 and Azar 2008: counts of stertorous breathing in each group"
+    ],
+    "lr": null
+  }
+]

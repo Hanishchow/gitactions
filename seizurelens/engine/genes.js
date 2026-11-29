@@ -10,7 +10,7 @@
  * Input:  [{ gene: 'SCN1A', classification: 'pathogenic', zygosity?: 'heterozygous' }, ...]
  *         HLA results use { gene: 'HLA-B*15:02', classification: 'carrier' }.
  *         CYP2C9 uses the lab's phenotype: 'poor_metabolizer' / 'intermediate_metabolizer'.
- * Output: { [drug]: { light, favoured, conflict, matched, reasons: [...] } }
+ * Output: { [drug]: { light, favoured, considered, conflict, matched, reasons: [...] } }
  *         for every drug that appears in a verified row (sorted by name).
  *         `matched: false` means "no genetic flag in our table", which is not a
  *         safety guarantee.
@@ -18,7 +18,8 @@
 
 import GENES from './genes.json' with { type: 'json' };
 
-export const ADVICE = ['avoid', 'caution', 'prefer'];
+// avoid = red, caution = amber, prefer = green and favoured, consider = green and "worth considering" (weak evidence).
+export const ADVICE = ['avoid', 'caution', 'prefer', 'consider'];
 
 /** Classifications that must never trigger anything. */
 export const NEVER_USABLE = new Set([
@@ -184,7 +185,7 @@ function evaluate(variants, { table = GENES, includeUnverified = false } = {}) {
   const lights = {};
   for (const row of rows) {
     for (const drug of membersOf(row.drug)) {
-      lights[drug] ??= { light: 'green', favoured: false, conflict: false, matched: false, reasons: [] };
+      lights[drug] ??= { light: 'green', favoured: false, considered: false, conflict: false, matched: false, reasons: [] };
     }
   }
 
@@ -211,7 +212,7 @@ function evaluate(variants, { table = GENES, includeUnverified = false } = {}) {
         // We cannot show two alleles: never go red on a maybe, and never call
         // a drug favoured on a maybe.
         unconfirmed = true;
-        if (advice === 'prefer') {
+        if (advice === 'prefer' || advice === 'consider') {
           for (const r of matching) {
             if (!status.has(r.index)) status.set(r.index, 'single_allele_recessive');
           }
@@ -247,8 +248,11 @@ function evaluate(variants, { table = GENES, includeUnverified = false } = {}) {
   for (const drug of Object.keys(lights).sort()) {
     const entry = lights[drug];
     const hasPrefer = entry.reasons.some((r) => r.advice === 'prefer');
+    const hasConsider = entry.reasons.some((r) => r.advice === 'consider');
     entry.favoured = hasPrefer && entry.light === 'green';
-    entry.conflict = hasPrefer && entry.light !== 'green';
+    entry.considered = hasConsider && !hasPrefer && entry.light === 'green';
+    // a positive reason that a warning overrides: the person should see both
+    entry.conflict = (hasPrefer || hasConsider) && entry.light !== 'green';
     sorted[drug] = entry;
   }
   return { lights: sorted, records, status };

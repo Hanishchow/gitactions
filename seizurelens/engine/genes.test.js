@@ -44,9 +44,23 @@ test('every verified row has a DOI and a citation', () => {
   }
 });
 
-test('advice values are limited to avoid / caution / prefer', () => {
-  assert.deepEqual(ADVICE, ['avoid', 'caution', 'prefer']);
+test('advice values are limited to avoid / caution / prefer / consider', () => {
+  assert.deepEqual(ADVICE, ['avoid', 'caution', 'prefer', 'consider']);
   for (const r of GENES.rows) assert.ok(ADVICE.includes(r.advice));
+});
+
+test('"consider" is used only for the tiny series, and tiny series never use "prefer"', () => {
+  const consider = GENES.rows.filter((r) => r.advice === 'consider').map((r) => `${r.gene}/${r.drug}`);
+  assert.deepEqual(consider.sort(), ['KCNQ2/phenytoin', 'SCN8A/phenytoin']);
+  for (const r of GENES.rows) {
+    if (/case series \((4|15) /.test(r.evidence)) assert.notEqual(r.advice, 'prefer', `${r.gene}/${r.drug}`);
+  }
+});
+
+test('rows that rest on opinion only stay hidden: they are unverified', () => {
+  const opinion = GENES.rows.filter((r) => /opinion/.test(r.evidence));
+  assert.ok(opinion.length >= 1);
+  for (const r of opinion) assert.equal(r.verified, false, `${r.gene}/${r.drug}`);
 });
 
 test('no row can ever match an uncertain or benign classification', () => {
@@ -64,7 +78,9 @@ test('the two rows verified before this task are still there with their papers',
   const hla = GENES.rows.find((r) => r.gene === 'HLA-B*15:02' && r.drug === 'carbamazepine');
   assert.equal(hla.advice, 'avoid');
   assert.equal(hla.verified, true);
-  assert.equal(hla.doi, '10.1111/epi.12802');
+  // Round 2: the guideline (CPIC) is now the primary paper; the two earlier papers still back the row.
+  assert.equal(hla.doi, '10.1002/cpt.1004');
+  assert.ok(hla.otherDois.includes('10.1111/epi.12802'));
   assert.ok(hla.otherDois.includes('10.1111/epi.12564'));
 });
 
@@ -153,9 +169,10 @@ test('property: a red light always comes from a verified avoid row with a DOI', 
   }
 });
 
-test('HLA-B*15:02 carrier: carbamazepine red, phenytoin amber', () => {
+test('HLA-B*15:02 carrier: carbamazepine and oxcarbazepine red, phenytoin amber', () => {
   const lights = drugLights([v('HLA-B*15:02', 'carrier')]);
   assert.equal(lightOf(lights, 'carbamazepine'), 'red');
+  assert.equal(lightOf(lights, 'oxcarbazepine'), 'red');
   assert.equal(lightOf(lights, 'phenytoin'), 'amber');
   assert.equal(lightOf(lights, 'lamotrigine'), 'green');
 });
@@ -165,9 +182,23 @@ test('a positive HLA call is accepted as carrier', () => {
   assert.equal(lightOf(lights, 'carbamazepine'), 'red');
 });
 
-test('HLA-A*31:01 carrier: carbamazepine amber, not red', () => {
+test('HLA-A*31:01 carrier: carbamazepine red (CPIC strong), oxcarbazepine untouched', () => {
   const lights = drugLights([v('HLA-A*31:01', 'carrier')]);
-  assert.equal(lightOf(lights, 'carbamazepine'), 'amber');
+  assert.equal(lightOf(lights, 'carbamazepine'), 'red');
+  assert.equal(lightOf(lights, 'oxcarbazepine'), 'green');
+  assert.equal(lights.oxcarbazepine.matched, false);
+});
+
+test('SCN1A: only lamotrigine is flagged; the opinion-only sodium channel rows stay hidden', () => {
+  const lights = drugLights([v('SCN1A', 'pathogenic')]);
+  assert.equal(lightOf(lights, 'lamotrigine'), 'red');
+  for (const drug of ['carbamazepine', 'oxcarbazepine', 'phenytoin']) {
+    assert.equal(lights[drug].light, 'green', drug);
+    assert.equal(lights[drug].matched, false, drug);
+  }
+  // they can be switched on for a developer who wants to see them
+  const all = drugLights([v('SCN1A', 'pathogenic')], { includeUnverified: true });
+  assert.equal(lightOf(all, 'carbamazepine'), 'amber');
 });
 
 test('CYP2C9 poor metabolizer: phenytoin amber; normal metabolizer: no flag', () => {
@@ -185,21 +216,30 @@ test('the worst light wins when several genes speak about one drug', () => {
   assert.equal(lightOf(lights, 'lamotrigine'), 'red');
 });
 
-test('a "prefer" row keeps the drug green and marks it favoured', () => {
+test('a "prefer" row keeps the drug green and favoured; a "consider" row keeps it green and only "considered"', () => {
   const lights = drugLights([v('KCNQ2', 'pathogenic')]);
-  for (const drug of ['carbamazepine', 'oxcarbazepine', 'phenytoin']) {
+  for (const drug of ['carbamazepine', 'oxcarbazepine']) {
     assert.equal(lights[drug].light, 'green', drug);
     assert.equal(lights[drug].favoured, true, drug);
+    assert.equal(lights[drug].considered, false, drug);
     assert.equal(lights[drug].conflict, false, drug);
   }
+  assert.equal(lights.phenytoin.light, 'green');
+  assert.equal(lights.phenytoin.favoured, false);
+  assert.equal(lights.phenytoin.considered, true);
 });
 
-test('a "prefer" row never hides a warning: the warning wins and the conflict is flagged', () => {
+test('a positive row never hides a warning: the warning wins and the conflict is flagged', () => {
   const lights = drugLights([v('KCNQ2', 'pathogenic'), v('HLA-B*15:02', 'carrier')]);
-  assert.equal(lights.carbamazepine.light, 'red');
-  assert.equal(lights.carbamazepine.favoured, false);
-  assert.equal(lights.carbamazepine.conflict, true);
-  assert.equal(lights.oxcarbazepine.favoured, true);
+  for (const drug of ['carbamazepine', 'oxcarbazepine']) {
+    assert.equal(lights[drug].light, 'red', drug);
+    assert.equal(lights[drug].favoured, false, drug);
+    assert.equal(lights[drug].conflict, true, drug);
+  }
+  // phenytoin: "consider" (KCNQ2) against "caution" (HLA-B*15:02)
+  assert.equal(lights.phenytoin.light, 'amber');
+  assert.equal(lights.phenytoin.considered, false);
+  assert.equal(lights.phenytoin.conflict, true);
 });
 
 test('SCN2A cautions the whole sodium channel blocker class, not other drugs', () => {
@@ -218,8 +258,11 @@ test('SCN2A caution outranks a KCNQ2 preference on the same drug', () => {
   assert.equal(lights.carbamazepine.conflict, true);
 });
 
-test('SCN8A favours phenytoin; TSC1, TSC2 favour vigabatrin; SLC2A1 favours the ketogenic diet', () => {
-  assert.equal(drugLights([v('SCN8A', 'likely_pathogenic')]).phenytoin.favoured, true);
+test('SCN8A only "considers" phenytoin; TSC1, TSC2 favour vigabatrin; SLC2A1 favours the ketogenic diet', () => {
+  const scn8a = drugLights([v('SCN8A', 'likely_pathogenic')]).phenytoin;
+  assert.equal(scn8a.light, 'green');
+  assert.equal(scn8a.favoured, false);
+  assert.equal(scn8a.considered, true);
   assert.equal(drugLights([v('TSC1', 'pathogenic')]).vigabatrin.favoured, true);
   assert.equal(drugLights([v('TSC2', 'pathogenic')]).vigabatrin.favoured, true);
   assert.equal(drugLights([v('SLC2A1', 'pathogenic')])['ketogenic diet'].favoured, true);
