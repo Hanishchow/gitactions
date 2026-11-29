@@ -1,0 +1,15 @@
+{
+  "name": "seizurelens-signs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser video-sign extractor (T6): plain arrays in, plain object out. No camera needed for the tests.",
+  "scripts": {
+    "test": "node --test signs.test.ts",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  }
+}

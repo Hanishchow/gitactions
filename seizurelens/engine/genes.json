@@ -1,0 +1,201 @@
+{
+  "_readme": "Gene and drug table for SeizureLens (task T7). One row per gene or allele and drug. Rows are used by engine/genes.js (drugLights). verified=true means claude-2 read the PubMed abstract (or paper) and it supports the row; the app must hide rows with verified=false. The tool never classifies variants: the lab does, and variants of uncertain significance never match a row. advice: avoid = red, caution = amber, prefer = the drug stays green and is marked as favoured. recessive=true rows need two qualifying alleles (or a homozygous call) to fire fully. otherDois = further papers that support the same row. reviewNote is for the team, not for display.",
+  "schemaVersion": 1,
+  "updated": "2026-11-29",
+  "drugClasses": {
+    "sodium channel blockers": [
+      "carbamazepine",
+      "oxcarbazepine",
+      "eslicarbazepine",
+      "phenytoin",
+      "lamotrigine",
+      "lacosamide"
+    ]
+  },
+  "drugClassesNote": "Class membership is standard pharmacology, not taken from the cited abstracts (they say 'sodium channel blockers' without a list in the abstract). A clinician should confirm the list before it is shown.",
+  "rows": [
+    {
+      "gene": "SCN1A",
+      "variantClasses": ["pathogenic", "likely_pathogenic"],
+      "drug": "lamotrigine",
+      "advice": "avoid",
+      "evidence": "case series",
+      "doi": "10.1111/j.1528-1157.1998.tb01413.x",
+      "citation": "Guerrini 1998, Epilepsia",
+      "verified": true,
+      "note": "Severe myoclonic epilepsy of infancy (Dravet syndrome): lamotrigine worsened seizures in 17 of 21 children (80%), no change in 3, improvement in 1. The series studied this syndrome only; the tool cannot see the phenotype."
+    },
+    {
+      "gene": "HLA-B*15:02",
+      "variantClasses": ["carrier"],
+      "drug": "carbamazepine",
+      "advice": "avoid",
+      "evidence": "meta-analysis and guideline",
+      "doi": "10.1111/epi.12802",
+      "otherDois": ["10.1111/epi.12564"],
+      "citation": "Khor 2014, Epilepsia; Amstutz 2014, Epilepsia",
+      "verified": true,
+      "note": "Associated with carbamazepine-induced Stevens-Johnson syndrome / toxic epidermal necrolysis. In Indians, meta-analysis OR 38.54 (95% CI 6.83-217.34) despite a low allele frequency. The guideline reports a strongly increased risk where the allele is common. Not every carrier reacts (low positive predictive value): say 'associated', never 'predicts'.",
+      "reviewNote": "The abstracts state the risk, not the word 'avoid'. The advice level follows the brief; confirm it against the guideline's recommendation text."
+    },
+    {
+      "gene": "HLA-A*31:01",
+      "variantClasses": ["carrier"],
+      "drug": "carbamazepine",
+      "advice": "caution",
+      "evidence": "guideline",
+      "doi": "10.1111/epi.12564",
+      "citation": "Amstutz 2014, Epilepsia",
+      "verified": true,
+      "note": "Associated with carbamazepine hypersensitivity syndrome and maculopapular exanthema, and possibly SJS/TEN and AGEP. Shown in Caucasian, Japanese, Korean, Chinese and mixed-origin patients. The allele is common in most ethnic groups and most carriers do not react (low positive predictive value).",
+      "reviewNote": "Extra row, not in the brief; it comes from the same verified guideline. Delete it if the team does not want it."
+    },
+    {
+      "gene": "POLG",
+      "variantClasses": ["pathogenic", "likely_pathogenic"],
+      "drug": "valproate",
+      "advice": "avoid",
+      "evidence": "systematic review of patient-level data",
+      "doi": "10.1136/bmjno-2024-000650",
+      "citation": "Ratnaike 2024, BMJ Neurol Open",
+      "verified": true,
+      "recessive": true,
+      "note": "Fatal outcomes in 53 of 102 valproate-exposed patients with recessive POLG variants (52%). Applies to recessive (two-allele) POLG disease. In one epilepsy cohort the common heterozygous variants p.Q1236H and p.E1143G were not associated with valproate liver or pancreas toxicity (Hynynen 2018, doi:10.1111/epi.14568).",
+      "reviewNote": "With only one pathogenic allele, or an unknown zygosity, drugLights does not turn this red (see genes.js)."
+    },
+    {
+      "gene": "CYP2C9",
+      "variantClasses": ["intermediate_metabolizer", "poor_metabolizer"],
+      "drug": "phenytoin",
+      "advice": "caution",
+      "evidence": "guideline",
+      "doi": "10.1002/cpt.2008",
+      "otherDois": ["10.1038/clpt.2014.159"],
+      "citation": "Karnes 2021 (CPIC 2020 update), Clin Pharmacol Ther; Caudle 2014, Clin Pharmacol Ther",
+      "verified": true,
+      "note": "Phenytoin has a narrow therapeutic index and large differences between patients, partly because of CYP2C9 variation. CPIC gives genotype-based dosing recommendations; dose numbers are deliberately not copied here.",
+      "reviewNote": "Input is the lab's CYP2C9 phenotype (intermediate or poor metabolizer), not raw star alleles. Dose numbers need the CPIC table, which was not read."
+    },
+    {
+      "gene": "HLA-B*15:02",
+      "variantClasses": ["carrier"],
+      "drug": "phenytoin",
+      "advice": "caution",
+      "evidence": "guideline",
+      "doi": "10.1002/cpt.2008",
+      "otherDois": ["10.1038/clpt.2014.159"],
+      "citation": "Karnes 2021 (CPIC 2020 update), Clin Pharmacol Ther; Caudle 2014, Clin Pharmacol Ther",
+      "verified": true,
+      "note": "Associated with an increased risk of Stevens-Johnson syndrome / toxic epidermal necrolysis with phenytoin (CPIC).",
+      "reviewNote": "Extra row. The abstract states the risk only; the CPIC recommendation text is stronger and was not read. Consider raising to avoid after reading it."
+    },
+    {
+      "gene": "SCN2A",
+      "variantClasses": ["pathogenic", "likely_pathogenic"],
+      "drug": "sodium channel blockers",
+      "advice": "caution",
+      "evidence": "retrospective cohort",
+      "doi": "10.1093/brain/awx054",
+      "citation": "Wolff 2017, Brain",
+      "verified": true,
+      "note": "Response depends on age at onset, which the tool does not see. Sodium channel blockers were often associated with seizure reduction or freedom in early infantile epilepsy (under 3 months, gain-of-function) but were rarely effective in later onset (3 months or older) and sometimes made seizures worse (loss-of-function, including truncating variants). The prescriber decides by onset age."
+    },
+    {
+      "gene": "SCN8A",
+      "variantClasses": ["pathogenic", "likely_pathogenic"],
+      "drug": "phenytoin",
+      "advice": "prefer",
+      "evidence": "case series (4 children)",
+      "doi": "10.1007/s13311-015-0372-8",
+      "citation": "Boerma 2016, Neurotherapeutics",
+      "verified": true,
+      "note": "Four children with a missense SCN8A variant responded well to high-dose phenytoin and relapsed when it was reduced. The authors call high-dose phenytoin a possible option, not a first-line recommendation. Very small series.",
+      "reviewNote": "n=4. Consider showing this as 'consider' rather than 'preferred' in the UI."
+    },
+    {
+      "gene": "KCNQ2",
+      "variantClasses": ["pathogenic", "likely_pathogenic"],
+      "drug": "carbamazepine",
+      "advice": "prefer",
+      "evidence": "retrospective cohort (282 individuals)",
+      "doi": "10.1093/brain/awag277",
+      "otherDois": ["10.1111/epi.12984"],
+      "citation": "Millevert 2026, Brain; Pisano 2015, Epilepsia",
+      "verified": true,
+      "note": "Sodium channel blockers, especially carbamazepine and oxcarbazepine, were the most effective drugs in loss-of-function KCNQ2 disease; starting within 1 month was associated with earlier seizure offset. The recommendation covers loss-of-function variants; the tool does not see the functional effect."
+    },
+    {
+      "gene": "KCNQ2",
+      "variantClasses": ["pathogenic", "likely_pathogenic"],
+      "drug": "oxcarbazepine",
+      "advice": "prefer",
+      "evidence": "retrospective cohort (282 individuals)",
+      "doi": "10.1093/brain/awag277",
+      "citation": "Millevert 2026, Brain",
+      "verified": true,
+      "note": "See the carbamazepine row: oxcarbazepine was named alongside carbamazepine as most effective in loss-of-function KCNQ2 disease."
+    },
+    {
+      "gene": "KCNQ2",
+      "variantClasses": ["pathogenic", "likely_pathogenic"],
+      "drug": "phenytoin",
+      "advice": "prefer",
+      "evidence": "case series (15 patients)",
+      "doi": "10.1111/epi.12984",
+      "citation": "Pisano 2015, Epilepsia",
+      "verified": true,
+      "note": "KCNQ2 encephalopathy: 5 of 15 patients (33%) became seizure-free with phenytoin and 6 (40%) with carbamazepine; the authors suggest sodium channel drugs as first-line."
+    },
+    {
+      "gene": "TSC1",
+      "variantClasses": ["pathogenic", "likely_pathogenic"],
+      "drug": "vigabatrin",
+      "advice": "prefer",
+      "evidence": "systematic review and guideline comparison",
+      "doi": "10.1002/epi.70329",
+      "otherDois": ["10.1080/14737175.2023.2216385"],
+      "citation": "Erdemir 2026, Epilepsia; Prezioso 2023, Expert Rev Neurother",
+      "verified": true,
+      "note": "For infantile epileptic spasms in tuberous sclerosis complex. Vigabatrin was universally recommended as first-line in 28 guidelines. Systematic review: 67% responders (231/343) and 88% spasm-free in the three randomised trials (29/33), but the evidence is low-level and varied.",
+      "reviewNote": "Vigabatrin's retinal toxicity is not covered in the abstracts read. A clinician should add the monitoring caveat before this is shown."
+    },
+    {
+      "gene": "TSC2",
+      "variantClasses": ["pathogenic", "likely_pathogenic"],
+      "drug": "vigabatrin",
+      "advice": "prefer",
+      "evidence": "systematic review and guideline comparison",
+      "doi": "10.1002/epi.70329",
+      "otherDois": ["10.1080/14737175.2023.2216385"],
+      "citation": "Erdemir 2026, Epilepsia; Prezioso 2023, Expert Rev Neurother",
+      "verified": true,
+      "note": "For infantile epileptic spasms in tuberous sclerosis complex. See the TSC1 row.",
+      "reviewNote": "Same caveat as TSC1 (vigabatrin retinal toxicity not covered by the abstracts read)."
+    },
+    {
+      "gene": "ALDH7A1",
+      "variantClasses": ["pathogenic", "likely_pathogenic"],
+      "drug": "pyridoxine",
+      "advice": "prefer",
+      "evidence": "consensus recommendations and guideline",
+      "doi": "10.1016/j.ymgme.2011.05.014",
+      "otherDois": ["10.1002/jimd.12332"],
+      "citation": "Stockler 2011, Mol Genet Metab; Coughlin 2021, J Inherit Metab Dis",
+      "verified": true,
+      "recessive": true,
+      "note": "Pyridoxine-dependent epilepsy (antiquitin deficiency) is treated with large doses of pyridoxine. The 2021 consensus adds a lysine-restricted diet and arginine as adjuncts. The first dose can cause respiratory arrest in responders, so it is given with respiratory support. Needs two alleles (recessive)."
+    },
+    {
+      "gene": "SLC2A1",
+      "variantClasses": ["pathogenic", "likely_pathogenic"],
+      "drug": "ketogenic diet",
+      "advice": "prefer",
+      "evidence": "international consensus statement (23 experts)",
+      "doi": "10.1002/epi4.12414",
+      "citation": "Klepper 2020, Epilepsia Open",
+      "verified": true,
+      "note": "Glut1 deficiency syndrome: ketogenic diet therapies are the standard treatment. The consensus notes that starting with antiseizure drugs does not treat the underlying brain energy failure. This row is a diet, not a drug.",
+      "reviewNote": "Drug avoidance claims for Glut1 deficiency (for example phenobarbital) were NOT sourced and are not in the table."
+    }
+  ]
+}

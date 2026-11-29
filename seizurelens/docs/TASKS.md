@@ -10,8 +10,10 @@ Status: `open` / `queued` / `running` / `review` / `done` / `blocked`
 | T4 | Evidence-ledger engine in JS (spec: `docs/study/03-evidence-ledger.md`) | oc-celure | done, reviewed | `engine/ledger.js`, `engine/ledger.test.js` |
 | T4b | `custom` signs carry separate present/absent likelihood ratios | claude-main | done | `engine/ledger.js` |
 | T5 | Trace every likelihood ratio to a paper | claude-main | partly done | `engine/ledger.js` SIGNS table; sources in `docs/study/03-evidence-ledger.md`; qualitative signs still have no LRs |
-| T6 | Browser video-sign extractor (spec: `docs/study/04-video-signs.md`, brief: `handoff/claude-main-to-claude-2-signs-and-genes.md`) | claude-2 | open | `app/src/signs/` + tests |
-| T7 | Gene and drug table with a source per row (spec: `docs/study/05-genetics.md`). Only SCN1A/lamotrigine and HLA-B*15:02/carbamazepine are verified so far | claude-2 | open | `engine/genes.json` |
+| T6 | Browser video-sign extractor (spec: `docs/study/04-video-signs.md`, brief: `handoff/claude-main-to-claude-2-signs-and-genes.md`) | claude-2 | received 2026-11-29, 32 tests pass; type-check not yet run (round 2 B) | `app/src/signs/` |
+| T7 | Gene and drug table with a source per row (spec: `docs/study/05-genetics.md`) | claude-2 | received, 31 tests pass; **sources being re-verified** (round 2 A); do not show unverified rows | `engine/genes.json`, `engine/genes.js` |
+| T14 | Round 2 for claude-2: verify every gene row, type-check, literature sweep for qualitative sign LRs. Brief sent over Taildrop (`ROUND2-TASKS-claude-2.md`) | claude-2 | sent | `verification-genes.md`, `lr_candidates.json` |
+| T15 | Brain-preview page (transparent brain, neurons firing, sensors). Brief sent over Taildrop (`BRAIN-PREVIEW-TASK.md`) | claude-2 | sent | `brain-preview.zip` |
 | T8 | Film 2-3 acted demo clips, tune sign thresholds on them | team + claude-2 | open | `clips/` (not in git), thresholds in `app/src/signs/config.ts` |
 | T9 | App screens, report, pitch deck | team | open | `app/` |
 | T10 | Parked: literature sweep for qualitative PNES signs (Hermes provider keys are failing) | hermes-celure | blocked | extra rows for the ledger |

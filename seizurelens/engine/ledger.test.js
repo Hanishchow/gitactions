@@ -213,3 +213,19 @@ test('custom sign can carry separate present and absent likelihood ratios', () =
   });
   close(mirror.contributions[0].lr, 0.25, 1e-9);
 });
+
+test('null means "not observed", exactly like undefined (found by claude-2)', () => {
+  const none = posterior({ observations: {} });
+  const nulls = posterior({
+    observations: { eyes_closed: null, lateral_tongue_bite: null, prolactin_raised: null, hrv_csi_high: null },
+  });
+  assert.equal(nulls.probEpileptic, none.probEpileptic);
+  assert.equal(nulls.contributions.length, 0);
+  // and a custom sign
+  const custom = [{ id: 'x', label: 'x', group: 'g', logLR: Math.log(4), sd: 0.1 }];
+  assert.equal(posterior({ custom, observations: { x: null } }).contributions.length, 0);
+  // false is still a real observation and must still count
+  assert.ok(posterior({ observations: { eyes_closed: false } }).probEpileptic > 0.9);
+  // a null prolactin must not stop nextBestTest from suggesting it
+  assert.ok(nextBestTest(nulls).some((s) => s.test === 'prolactin'));
+});

@@ -173,7 +173,9 @@ export function posterior({ prior = 0.5, observations = {}, custom = [] } = {}) 
     if (!sign) throw new Error(`Unknown sign id: ${id}`);
 
     const value = observations[id];
-    if (value === undefined) continue;
+    // undefined and null both mean "not observed" (the sign extractor reports unknown as null).
+    // Without this, Boolean(null) was false and an unknown sign was scored as "absent".
+    if (value === undefined || value === null) continue;
 
     if (sign.qualitative) {
       if (Boolean(value)) {
@@ -325,7 +327,8 @@ export function nextBestTest(result, done = []) {
   const observations = result.observations || {};
   const wasObserved = (id) =>
     (Object.prototype.hasOwnProperty.call(observations, id) &&
-      observations[id] !== undefined) ||
+      observations[id] !== undefined &&
+      observations[id] !== null) ||
     (result.contributions || []).some((c) => c.id === id);
 
   const suggestions = [];
