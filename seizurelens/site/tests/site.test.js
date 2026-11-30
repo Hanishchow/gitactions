@@ -11,7 +11,8 @@ import { codonToAmino, translate, illustrativeSequence, letterPosition, chainPos
 import { computeView, exampleState, emptyState, observationsOf, applyAnalysis, valueOf, originOf, clampPrior, CHIP_IDS, SCORED_IDS } from '../js/lib/workbench-model.js';
 import { decide, RULE } from '../js/lib/eeg-decision.js';
 import { analyse } from '../js/lib/eeg-pipeline.js';
-import { buildReportHtml } from '../js/lib/report.js';
+import { buildReportHtml, buildStandaloneReportDocument } from '../js/lib/report.js';
+import { PREDEFINED_CASES, getPredefinedCase, buildUploadInference, runSimulatedBackend } from '../js/lib/multimodal-sim.js';
 import * as content from '../js/content.js';
 import { drugLights } from '../vendor/engine/genes.js';
 import { build as buildVendor } from '../tools/sync-engine.mjs';
@@ -369,4 +370,54 @@ test('genes-ui renders neutral VUS cards (never green), open reasons without <de
     assert.ok(articles.length >= 2);
     for (const art of articles) assert.equal(art.dataset.light, 'neutral');
   } finally { globalThis.document = old; }
+});
+
+test('multimodal-sim predefined cases and fast backend simulation produce valid clinical outputs', async () => {
+  assert.equal(PREDEFINED_CASES.length, 3);
+  const gtc = getPredefinedCase('epileptic_gtc');
+  const stages = [];
+  const res = await runSimulatedBackend({
+    presetCase: gtc,
+    fast: true,
+    onStage: (s) => stages.push(s.stepId),
+  });
+  assert.deepEqual(stages, ['dispatch', 'vision', 'eeg', 'synthesis']);
+  assert.match(res.jobId, /^SL-INF-/);
+  assert.equal(res.eegAnalysis.windowsFlagged, 44);
+  assert.match(res.synthesis.doctorUtilityVerdict, /^YES/);
+
+  const up = buildUploadInference({
+    file: { name: 'ward_pnes_episode.mp4', size: 12_000_000 },
+    durationS: 80,
+    width: 1920,
+    height: 1080,
+    eegPresetId: 'preserved_alpha',
+  });
+  assert.equal(up.measured.eyes_closed, true);
+  assert.equal(up.synthesis.concordance, 'high_pnes');
+});
+
+test('multimodal consultation report renders utility, video kinematics, EEG DSP, and escapes hostile filenames', async () => {
+  const gtc = getPredefinedCase('epileptic_gtc');
+  const inf = await runSimulatedBackend({ presetCase: gtc, fast: true });
+  inf.videoMeta.filename = '<script>alert(9)</script>.mp4';
+  inf.eegAnalysis.recordingName = '<img src=x onerror=alert(1)>.edf';
+  const v = computeView({ prior: 0.5, measured: inf.measured, entries: inf.entries });
+  const html = buildReportHtml({
+    view: v,
+    generated: '2026-11-30 16:00 UTC',
+    genetics: { presetLabel: 'SCN1A pathogenic', lights: drugLights(content.GENES.presets[1].variants), unused: [] },
+    inference: inf,
+  });
+  assert.match(html, /SeizureLens Multimodal Clinical Consultation Report/);
+  assert.match(html, /Clinical Utility Assessment for Attending Physician/);
+  assert.match(html, /YES — High Clinical Utility/);
+  assert.match(html, /Quantitative Video-Semiology Extraction/);
+  assert.match(html, /4-Channel Post-Ictal EEG Telemetry/);
+  assert.ok(!html.includes('<script>alert(9)</script>'));
+  assert.ok(!html.includes('<img src=x'));
+
+  const doc = buildStandaloneReportDocument(html, 'Test <script>x</script>');
+  assert.match(doc, /^<!doctype html>/i);
+  assert.ok(!doc.includes('<script>x</script>'));
 });

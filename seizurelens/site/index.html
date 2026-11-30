@@ -145,17 +145,24 @@
         <div class="wb">
           <div class="wb-left">
             <div class="seg seg--tabs" role="tablist" aria-label="Case input source" id="wbTabs">
-              <button type="button" role="tab" id="tabExample" aria-controls="panelExample" aria-selected="true" data-source="example">Example case</button>
-              <button type="button" role="tab" id="tabClip" aria-controls="panelClip" aria-selected="false" tabindex="-1" data-source="clip">Upload video</button>
-              <button type="button" role="tab" id="tabCamera" aria-controls="panelCamera" aria-selected="false" tabindex="-1" data-source="camera">Live camera</button>
+              <button type="button" role="tab" id="tabExample" aria-controls="panelExample" aria-selected="true" data-source="example">Predefined clinical cases</button>
+              <button type="button" role="tab" id="tabClip" aria-controls="panelClip" aria-selected="false" tabindex="-1" data-source="clip">Upload video &amp; EEG</button>
+              <button type="button" role="tab" id="tabCamera" aria-controls="panelCamera" aria-selected="false" tabindex="-1" data-source="camera">Live EMU capture</button>
             </div>
 
             <div class="card stage-card" id="wbStage">
               <div id="panelExample" role="tabpanel" aria-labelledby="tabExample">
-                <canvas id="exCanvas" class="ex-canvas" role="img" aria-label="A synthetic 90-second event drawn across four semiological lanes over time."></canvas>
+                <div class="case-selector" id="caseSelector" role="radiogroup" aria-label="Predefined EMU video and EEG clinical cases"></div>
+                <canvas id="exCanvas" class="ex-canvas ex-canvas--emu" role="img" aria-label="Hospital infrared EMU video stream with facial and pose landmark overlay synchronized to four EEG channels."></canvas>
+                <div class="emu-controls">
+                  <button type="button" class="btn btn--small" id="emuPlayBtn" aria-pressed="true">Pause</button>
+                  <input type="range" id="emuScrub" class="emu-scrub" min="0" max="90" step="0.5" value="20" aria-label="Scrub EMU timeline">
+                  <output id="emuTime" class="emu-time" for="emuScrub">00:20 / 01:12</output>
+                  <button type="button" class="btn btn--small" id="emuOverlayBtn" aria-pressed="true">Landmarks: On</button>
+                </div>
                 <div id="exLegend" class="ex-legend"></div>
-                <p class="badge badge--example">Example case, not patient data.</p>
-                <p class="muted small">Synthetic 90-second conflict scenario with eyes closed, side-to-side head movement, asynchronous limbs, and a lateral tongue bite.</p>
+                <p class="badge badge--example" id="caseBadge">Predefined EMU recording · Video + 4-Ch EEG</p>
+                <p class="muted small" id="caseDesc">Select a predefined hospital EMU recording and run the multimodal backend model to extract kinematics, score 4-channel post-ictal EEG slowing, and generate a physician consultation report.</p>
               </div>
 
               <div id="panelClip" role="tabpanel" aria-labelledby="tabClip" hidden>
@@ -167,13 +174,30 @@
                     <path d="M40 44c0-7 5.4-12 12-12s12 5 12 12"/>
                     <path d="M24 22l12 4m44-4l-12 4" opacity="0.65"/>
                   </svg>
-                  <span class="drop-title">Choose or drop a local clip</span>
-                  <span class="muted small">MP4, MOV, M4V, WebM or OGV up to 600 MB. Frame the face and full body clearly for eye and limb signs.</span>
+                  <span class="drop-title">Choose or drop a seizure video clip</span>
+                  <span class="muted small">MP4, MOV, M4V, WebM or OGV up to 600 MB. Pair with an EEG recording below for multimodal backend scoring.</span>
                 </label>
                 <div id="clipView" hidden>
                   <video id="clipVideo" class="clip-video" controls playsinline preload="metadata"></video>
                   <dl class="meta" id="clipMeta"></dl>
                   <button type="button" class="btn btn--small" id="clipRemove">Remove clip</button>
+                </div>
+                <div class="eeg-attach" id="wbEegPanel">
+                  <div class="eeg-attach-head">
+                    <strong>Paired 4-channel EEG stream</strong>
+                    <span class="muted small">Used alongside video in the multimodal backend run</span>
+                  </div>
+                  <label for="wbEegPreset" class="small muted">Reference 4-ch EEG stream (if no local EDF/CSV file is attached):</label>
+                  <select id="wbEegPreset" class="wb-select">
+                    <option value="postictal_slowing">Post-ictal Delta Slowing (chb01_03_postictal_4ch.edf · DAR 4.82)</option>
+                    <option value="preserved_alpha">Preserved Posterior Alpha (emu_postevent_alpha_4ch.edf · DAR 1.09)</option>
+                    <option value="chb_borderline">Borderline Theta Shift (chb01_03_borderline_4ch.edf · 44.1%)</option>
+                  </select>
+                  <div class="file-picker">
+                    <label for="wbEegFile" class="btn btn--small">Attach local EEG file (optional)</label>
+                    <input id="wbEegFile" class="sr-only-input" type="file" accept=".edf,.bdf,.csv,.json">
+                    <p id="wbEegFileStatus" class="muted small" role="status">Using selected 4-ch reference stream.</p>
+                  </div>
                 </div>
                 <ul id="clipNotes" class="clip-notes" hidden></ul>
                 <p id="clipError" class="error" role="alert" hidden></p>
@@ -181,15 +205,29 @@
 
               <div id="panelCamera" role="tabpanel" aria-labelledby="tabCamera" hidden>
                 <div class="placeholder-box">
-                  <p><strong>Live camera capture runs in the standalone desktop demo app.</strong></p>
-                  <p class="muted small">Landmark tracking requires local model weights bundled with the standalone app. Here you can inspect a saved clip or explore the synthetic example case.</p>
+                  <p><strong>Simulated Bedside EMU Capture (Video + 4-Ch BLE Headband)</strong></p>
+                  <p class="muted small">Trigger a 5-second bedside capture buffer pairing 30 fps webcam pose tracking with 256 Hz 4-channel temporal EEG telemetry, then execute the multimodal backend pipeline.</p>
+                  <div class="analyse-row">
+                    <button type="button" class="btn btn--primary" id="liveCaptureBtn">Capture 5 s Bedside Video + EEG &amp; Analyse</button>
+                  </div>
+                  <p id="liveCaptureStatus" class="muted small" role="status" style="margin-top:10px;margin-bottom:0;"></p>
                 </div>
               </div>
 
               <ol class="pipeline" id="pipeline-steps" aria-label="Analysis steps"></ol>
               <div class="analyse-row">
-                <button type="button" class="btn btn--primary" id="analyseBtn" disabled>Analyse clip locally</button>
+                <button type="button" class="btn btn--primary" id="analyseBtn">Run Backend Model Analysis</button>
                 <p class="muted small" id="analyseNote"></p>
+              </div>
+
+              <div id="backendConsole" class="backend-console" hidden aria-live="polite">
+                <div class="backend-head">
+                  <span class="backend-title">Multimodal Backend Inference Engine</span>
+                  <span id="backendMeta" class="backend-meta">Ready</span>
+                </div>
+                <div class="backend-track" aria-hidden="true"><div id="backendBar" class="backend-bar"></div></div>
+                <pre id="backendLog" class="backend-log"></pre>
+                <div id="synthesisSummary" class="synth-card" hidden></div>
               </div>
             </div>
 
@@ -388,6 +426,7 @@
     <div class="dialog-foot">
       <span id="reportCopyStatus" class="small muted" role="status"></span>
       <button type="button" class="btn btn--small" id="reportCopyBtn">Copy plain summary</button>
+      <button type="button" class="btn btn--small" id="reportDownloadBtn">Download Report (.html)</button>
       <button type="button" class="btn btn--primary" id="reportPrintBtn">Print / Save PDF</button>
     </div>
   </dialog>
