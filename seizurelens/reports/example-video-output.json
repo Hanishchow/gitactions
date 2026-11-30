@@ -1,0 +1,16 @@
+{
+  "status": "prewritten_example",
+  "automatic_analysis_performed": false,
+  "source": "Epilepsy Toronto educational example: https://www.youtube.com/watch?v=pC0oSLr_Cx8",
+  "source_label": "Focal seizure with impaired awareness (publisher's label; not a SeizureLens diagnosis)",
+  "method": "Manual review of a small number of sampled still frames, not continuous video analysis",
+  "visible": "A person in a green shirt is standing in a mall with a hand near their face; other people approach.",
+  "observations": {
+    "eyes_closed": "unknown",
+    "responsiveness": "unknown",
+    "repeated_head_movement": "unknown",
+    "asynchronous_movements": "unknown",
+    "fluctuating_course": "unknown"
+  },
+  "limitations": ["No VLM or model ran to generate this file.", "Sampled still frames do not establish temporal signs or awareness.", "Research demonstration only; not a clinical result."]
+}
