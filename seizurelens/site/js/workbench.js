@@ -70,7 +70,10 @@ export function initWorkbench() {
     const tick = () => {
       const left = Math.max(0, Math.ceil((finish - Date.now()) / 1000));
       $('demoTimer').textContent = left ? `Simulated run: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} remaining` : 'Simulated run complete. No video analysis was performed.';
-      if (!left) { clearInterval(demoInterval); demoInterval = null; $('demoResult').hidden = false; $('demoRun').disabled = false; }
+      if (!left) {
+        clearInterval(demoInterval); demoInterval = null; $('demoResult').hidden = false; $('demoRun').disabled = false;
+        downloadVideoReport('SEIZURELENS — PREWRITTEN EXAMPLE REPORT\n\nThis is a prepared demonstration, not an automated analysis or a diagnosis.\nSource: Epilepsy Toronto educational clip, https://www.youtube.com/watch?v=pC0oSLr_Cx8\nThe publisher labels the clip as a focal seizure with impaired awareness; this is not a SeizureLens finding.\n\nSampled still frames show a person standing in a mall with a hand near their face; other people approach.\n\nEyes closed: unknown\nResponsiveness: unknown\nRepeated head movement: unknown\nLimb timing: unknown\nFluctuating movement: unknown\n\nNo video model was run. Not for clinical decisions.\n');
+      }
     };
     tick();
     demoInterval = setInterval(tick, 1000);

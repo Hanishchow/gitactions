@@ -1,0 +1,15 @@
+SEIZURELENS — PREWRITTEN EXAMPLE REPORT
+
+This report is a prepared demonstration, not an automated analysis or a diagnosis.
+Example source: Epilepsy Toronto educational clip, https://www.youtube.com/watch?v=pC0oSLr_Cx8
+The source labels the clip as a focal seizure with impaired awareness; this is the publisher's label, not a SeizureLens finding.
+
+Observation from a small number of sampled still frames: a person in a green shirt is standing in a mall with a hand near their face; other people approach.
+
+Eyes closed: unknown
+Responsiveness: unknown
+Repeated head movement: unknown
+Limb timing: unknown
+Fluctuating movement: unknown
+
+Limitations: these sampled still frames do not establish awareness or movement timing. No video model was run. Not for clinical decisions.
