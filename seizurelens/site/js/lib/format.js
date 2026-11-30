@@ -37,10 +37,17 @@ export function fmtBytes(n) {
   return `${(n / 1024 ** 3).toFixed(1)} GB`;
 }
 
-/** mm:ss from milliseconds (negative clamps to 0). */
+export const TEST_LABEL = { video_eeg: 'Video-EEG', prolactin: 'Prolactin' };
+
+/** 95% illustrative likelihood-ratio interval for a ledger contribution. */
+export function lrInterval(c) {
+  const spread = Math.exp(1.96 * c.sd);
+  return { lo: c.lr / spread, hi: c.lr * spread };
+}
+
+/** mm:ss from milliseconds (negative clamps to 0; non-finite returns '—'). */
 export function fmtClock(ms) {
+  if (!Number.isFinite(ms)) return '—';
   const s = Math.max(0, Math.floor(ms / 1000));
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
-
-export const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));

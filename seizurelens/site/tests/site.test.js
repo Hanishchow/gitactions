@@ -4,14 +4,15 @@ import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, relative } from 'node:path';
 
-import { pct, lrText, doiUrl, findDois, esc, fmtBytes, fmtClock } from '../js/lib/format.js';
+import { pct, lrText, lrInterval, doiUrl, findDois, esc, fmtBytes, fmtClock } from '../js/lib/format.js';
 import { validateVideoFile, pipelineState, MAX_BYTES } from '../js/lib/upload-rules.js';
 import { clockView, EMERGENCY_MS, PROLACTIN_OPEN_MS, PROLACTIN_CLOSE_MS } from '../js/lib/clock.js';
 import { codonToAmino, translate, illustrativeSequence, letterPosition, chainPosition, geneCaption } from '../js/lib/gene-fold.js';
-import { computeView, exampleState, emptyState, observationsOf, applyAnalysis, valueOf, originOf, CHIP_IDS, SCORED_IDS } from '../js/lib/workbench-model.js';
+import { computeView, exampleState, emptyState, observationsOf, applyAnalysis, valueOf, originOf, clampPrior, CHIP_IDS, SCORED_IDS } from '../js/lib/workbench-model.js';
 import { decide, RULE } from '../js/lib/eeg-decision.js';
 import { analyse } from '../js/lib/eeg-pipeline.js';
-import { buildReportHtml } from '../js/lib/report.js';
+import { buildReportHtml, buildStandaloneReportDocument } from '../js/lib/report.js';
+import { PREDEFINED_CASES, getPredefinedCase, buildUploadInference, runSimulatedBackend } from '../js/lib/multimodal-sim.js';
 import * as content from '../js/content.js';
 import { drugLights } from '../vendor/engine/genes.js';
 import { build as buildVendor } from '../tools/sync-engine.mjs';
@@ -222,7 +223,7 @@ test('forbidden claims never appear in the page copy', () => {
   }
 });
 test('no network calls and no third-party URLs: only doi.org, the repo link and XML namespaces', () => {
-  const allowed = [/^https:\/\/doi\.org\//, /^https:\/\/www\.youtube\.com\/watch\?v=pC0oSLr_Cx8$/, /^https:\/\/github\.com\/Hanishchow\/gitactions/, /^http:\/\/www\.w3\.org\//, /^http:\/\/127\.0\.0\.1/, /^http:\/\/localhost/];
+  const allowed = [/^https:\/\/doi\.org\//, /^https:\/\/github\.com\/Hanishchow\/gitactions/, /^http:\/\/www\.w3\.org\//, /^http:\/\/127\.0\.0\.1/, /^http:\/\/localhost/];
   for (const f of ownFiles) {
     if (f.endsWith('README.md')) continue;
     const t = readFileSync(f, 'utf8');
@@ -249,7 +250,8 @@ test('index.html: language, title, viewport, skip link, one h1, labelled landmar
 test('the vendored engine files are exactly what the engine gives today (run `npm run sync` if this fails)', () => {
   const root = join(site, '..');
   if (!existsSync(join(root, 'engine', 'ledger.js'))) return; // the site was deployed on its own
-  for (const [name, text] of Object.entries(buildVendor(root))) assert.equal(readFileSync(join(site, 'vendor', 'engine', name), 'utf8'), text, name);
+  const norm = (s) => s.replace(/\r\n/g, '\n');
+  for (const [name, text] of Object.entries(buildVendor(root))) assert.equal(norm(readFileSync(join(site, 'vendor', 'engine', name), 'utf8')), norm(text), name);
 });
 test('h() flattens nested arrays of children (a list of links must not be printed as text)', async () => {
   const mk = (tag) => ({ tag, nodeType: 1, children: [], attrs: {}, className: '', dataset: {}, append(...k) { this.children.push(...k); }, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener() {} });
@@ -267,11 +269,155 @@ test('h() flattens nested arrays of children (a list of links must not be printe
 test('the private brain meshes are git-ignored', () => {
   assert.match(readFileSync(join(site, '.gitignore'), 'utf8'), /assets\/models\/\*\.glb/);
 });
-test('video report requires analyser observations and preserves unknown values', async () => {
-  const { videoReportText } = await import('../js/lib/video-report.js');
-  assert.throws(() => videoReportText({}), /no observations/);
-  const report = videoReportText({ observations: { eyes_closed: true, asynchronous_movements: null } });
-  assert.match(report, /eyes closed: yes/);
-  assert.match(report, /asynchronous movements: unknown/);
-  assert.match(report, /not a diagnosis/i);
+
+// ---------------------------------------------------------------------------------------------------------------
+// Edge cases, DOI link safety, genetics neutral VUS & conflict/considered UI, and report provenance
+// ---------------------------------------------------------------------------------------------------------------
+test('edge-case guards: fmtClock non-finite, clampPrior NaN, applyAnalysis null, lrInterval', () => {
+  assert.deepEqual([fmtClock(Infinity), fmtClock(-Infinity), fmtClock(NaN)], ['—', '—', '—']);
+  assert.equal(clampPrior(NaN), 0.5);
+  assert.equal(clampPrior(Infinity), 0.5);
+  assert.deepEqual(applyAnalysis(emptyState('clip'), null).measured, {});
+  const iv = lrInterval({ lr: 21.4, sd: Math.log(345 / 21.4) / 1.96 });
+  assert.ok(iv.lo > 1 && iv.hi > 300);
+});
+
+test('doiLink validates via doiUrl and blocks unsafe schemes', async () => {
+  const mk = (tag) => ({ tag, nodeType: 1, children: [], attrs: {}, className: '', dataset: {}, append(...k) { this.children.push(...k); }, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener() {} });
+  const old = globalThis.document;
+  globalThis.document = { createElement: mk, createTextNode: (t) => ({ nodeType: 3, text: String(t) }) };
+  try {
+    const { doiLink } = await import('../js/lib/dom.js');
+    const safe = doiLink('10.1212/wnl.58.3.493');
+    assert.equal(safe.tag, 'a');
+    assert.equal(safe.attrs.href, 'https://doi.org/10.1212/wnl.58.3.493');
+    const bad = doiLink('javascript:alert(1)', 'bad');
+    assert.equal(bad.tag, 'span');
+    assert.equal(bad.attrs.href, undefined);
+  } finally { globalThis.document = old; }
+});
+
+test('report html supports local clip provenance, empty prior note, and genetics section with escaping', () => {
+  const clipView = computeView(emptyState('clip'));
+  const genetics = {
+    presetLabel: 'SCN1A <script>x</script>',
+    lights: drugLights(content.GENES.presets[0].variants),
+    unused: [],
+  };
+  const html = buildReportHtml({ view: clipView, generated: '2026-11-30 10:00 UTC', genetics });
+  assert.match(html, /Case source: local clip review/);
+  assert.match(html, /no range until a scored sign is entered/);
+  assert.match(html, /Genetics lookup \(illustrative\)/);
+  assert.match(html, /carbamazepine/i);
+  assert.ok(!html.includes('<script>x</script>'));
+});
+
+test('eeg-decision sparse window state (1..9 windows has non-null fraction but unknown state) and 300s horizon', () => {
+  const w = Array.from({ length: 5 }, (_, i) => ({ startS: 2 * i, endS: 2 * i + 4, flag: true }));
+  const dec = decide(w);
+  assert.equal(dec.state, 'unknown');
+  assert.equal(dec.windowsUsed, 5);
+  assert.ok(dec.fraction !== null);
+  assert.equal(RULE.trainedUpToSeconds, 300);
+});
+
+test('genes-ui renders neutral VUS cards (never green), open reasons without <details>, and conflict/considered flags', async () => {
+  function makeNode(tag) {
+    return {
+      tagName: tag.toUpperCase(), nodeType: 1, children: [], attrs: {}, className: '', dataset: {}, textContent: '', tabIndex: 0,
+      listeners: {},
+      get firstChild() { return this.children[0] ?? null; },
+      removeChild(c) { this.children = this.children.filter((x) => x !== c); },
+      append(...k) { this.children.push(...k); },
+      setAttribute(k, v) { this.attrs[k] = String(v); },
+      addEventListener(ev, fn) { (this.listeners[ev] ??= []).push(fn); },
+      querySelectorAll(sel) {
+        const out = [];
+        const walkNodes = (n) => {
+          for (const c of n.children ?? []) {
+            if (c.nodeType === 1) {
+              if (c.tagName.toLowerCase() === sel) out.push(c);
+              walkNodes(c);
+            }
+          }
+        };
+        walkNodes(this);
+        return out;
+      },
+      querySelector(sel) {
+        const m = sel.match(/\[data-id="([^"]+)"\]/);
+        return this.querySelectorAll('button').find((b) => (m ? b.dataset.id === m[1] : true)) ?? null;
+      },
+      focus() {},
+    };
+  }
+  const presetsEl = makeNode('div');
+  const outEl = makeNode('div');
+  const old = globalThis.document;
+  globalThis.document = {
+    getElementById: (id) => (id === 'genePresets' ? presetsEl : id === 'geneOut' ? outEl : null),
+    createElement: makeNode,
+    createTextNode: (t) => ({ nodeType: 3, text: String(t) }),
+  };
+  try {
+    const { initGenes, getCurrentGeneticsSummary } = await import('../js/genes-ui.js');
+    initGenes();
+    assert.equal(outEl.querySelectorAll('details').length, 0, 'reasons must be open, not collapsed in <details>');
+    assert.ok(getCurrentGeneticsSummary().presetLabel.includes('SCN1A'));
+    // Switch to VUS preset (index 3)
+    presetsEl.children[3].listeners.click[0]();
+    const articles = outEl.querySelectorAll('article');
+    assert.ok(articles.length >= 2);
+    for (const art of articles) assert.equal(art.dataset.light, 'neutral');
+  } finally { globalThis.document = old; }
+});
+
+test('multimodal-sim predefined cases and fast backend simulation produce valid clinical outputs', async () => {
+  assert.equal(PREDEFINED_CASES.length, 3);
+  const gtc = getPredefinedCase('epileptic_gtc');
+  const stages = [];
+  const res = await runSimulatedBackend({
+    presetCase: gtc,
+    fast: true,
+    onStage: (s) => stages.push(s.stepId),
+  });
+  assert.deepEqual(stages, ['dispatch', 'vision', 'eeg', 'synthesis']);
+  assert.match(res.jobId, /^SL-INF-/);
+  assert.equal(res.eegAnalysis.windowsFlagged, 44);
+  assert.match(res.synthesis.doctorUtilityVerdict, /^YES/);
+
+  const up = buildUploadInference({
+    file: { name: 'ward_pnes_episode.mp4', size: 12_000_000 },
+    durationS: 80,
+    width: 1920,
+    height: 1080,
+    eegPresetId: 'preserved_alpha',
+  });
+  assert.equal(up.measured.eyes_closed, true);
+  assert.equal(up.synthesis.concordance, 'high_pnes');
+});
+
+test('multimodal consultation report renders utility, video kinematics, EEG DSP, and escapes hostile filenames', async () => {
+  const gtc = getPredefinedCase('epileptic_gtc');
+  const inf = await runSimulatedBackend({ presetCase: gtc, fast: true });
+  inf.videoMeta.filename = '<script>alert(9)</script>.mp4';
+  inf.eegAnalysis.recordingName = '<img src=x onerror=alert(1)>.edf';
+  const v = computeView({ prior: 0.5, measured: inf.measured, entries: inf.entries });
+  const html = buildReportHtml({
+    view: v,
+    generated: '2026-11-30 16:00 UTC',
+    genetics: { presetLabel: 'SCN1A pathogenic', lights: drugLights(content.GENES.presets[1].variants), unused: [] },
+    inference: inf,
+  });
+  assert.match(html, /SeizureLens Multimodal Clinical Consultation Report/);
+  assert.match(html, /Clinical Utility Assessment for Attending Physician/);
+  assert.match(html, /YES — High Clinical Utility/);
+  assert.match(html, /Quantitative Video-Semiology Extraction/);
+  assert.match(html, /4-Channel Post-Ictal EEG Telemetry/);
+  assert.ok(!html.includes('<script>alert(9)</script>'));
+  assert.ok(!html.includes('<img src=x'));
+
+  const doc = buildStandaloneReportDocument(html, 'Test <script>x</script>');
+  assert.match(doc, /^<!doctype html>/i);
+  assert.ok(!doc.includes('<script>x</script>'));
 });

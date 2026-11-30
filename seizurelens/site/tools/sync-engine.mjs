@@ -34,10 +34,11 @@ const replayDst = join(site, 'data', 'demo_eeg.json');
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const files = build();
   if (process.argv.includes('--check')) {
+    const norm = (s) => s.replace(/\r\n/g, '\n');
     let bad = 0;
     for (const [name, text] of Object.entries(files)) {
       const p = join(out, name);
-      if (!existsSync(p) || readFileSync(p, 'utf8') !== text) { console.error('differs: vendor/engine/' + name); bad++; }
+      if (!existsSync(p) || norm(readFileSync(p, 'utf8')) !== norm(text)) { console.error('differs: vendor/engine/' + name); bad++; }
     }
     if (existsSync(replayDst) && existsSync(replaySrc) && !readFileSync(replayDst).equals(readFileSync(replaySrc))) { console.error('differs: data/demo_eeg.json'); bad++; }
     if (bad) process.exit(1);
