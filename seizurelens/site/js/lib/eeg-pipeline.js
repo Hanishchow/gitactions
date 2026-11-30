@@ -38,7 +38,5 @@ export function analyse(demo, decoded) {
     const { probability, flag } = predictPost(MODEL, vector, stats);
     return { startS, endS: startS + 4, probability, flag };
   });
-  return { fs, seizureStartS: demo.event.seizure_start_s, seizureEndS: demo.event.seizure_end_s, baselineWindows: base.length, event: results, decoded: { baseline, event } };
+  return { fs, seizureStartS: demo.event.seizure_start_s, seizureEndS: demo.event.seizure_end_s, baselineWindows: base.length, event: results, decoded: { event } };
 }
-
-export const EEG_MODEL = MODEL;

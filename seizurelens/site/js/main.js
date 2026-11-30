@@ -1,6 +1,5 @@
-// Entry point: fills the source-backed blocks, wires the two scroll scenes (the brain and the gene), the workbench, the
-// EEG replay and the genetics lights. Nothing here talks to the network except two same-origin files that are fetched
-// on demand (the brain mesh and the replayed EEG).
+// Entry point: fills source-backed blocks, wires scroll scenes, workbench, EEG replay, genetics lights, and mobile nav.
+// Nothing here talks to the network except two same-origin files fetched on demand (brain mesh and replayed EEG).
 import { $ } from './lib/dom.js';
 import { renderStatic } from './render.js';
 import { initWorkbench } from './workbench.js';
@@ -9,52 +8,86 @@ import { initEegReplay } from './eeg-replay.js';
 import { createGeneScene } from './gene-scene.js';
 
 const root = document.documentElement;
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionMq = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = motionMq.matches;
 if (reduced) root.dataset.motion = 'reduced';
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 
 renderStatic();
-initWorkbench();
 initGenes();
+initWorkbench();
 initEegReplay();
 
-// ---- the header turns solid after the first scroll; the nav marks the section in view ----
-const bar = $('bar');
-const onBar = () => bar.classList.toggle('solid', window.scrollY > 40);
-onBar();
+// ---- header section scroll-spy (also observes #hero and #gene to clear stale active states) ----
 const links = [...document.querySelectorAll('#nav a')];
 const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
 const spy = new IntersectionObserver((entries) => {
-  for (const e of entries) if (e.isIntersecting && byId.has(e.target.id)) links.forEach((a) => a.setAttribute('aria-current', String(a === byId.get(e.target.id))));
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    const match = byId.get(e.target.id) ?? null;
+    links.forEach((a) => a.setAttribute('aria-current', String(a === match)));
+  }
 }, { rootMargin: '-45% 0px -50% 0px' });
-byId.forEach((_, id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
+for (const id of ['hero', 'gene', ...byId.keys()]) {
+  const s = document.getElementById(id);
+  if (s) spy.observe(s);
+}
 
-// ---- reveal on scroll ----
-if ('IntersectionObserver' in window && !reduced) {
-  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.08 });
-  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-} else document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+// ---- mobile navigation drawer ----
+const navToggle = $('navToggle');
+const mobileNav = $('mobileNav');
+function setMobileNav(open) {
+  mobileNav.hidden = !open;
+  navToggle.setAttribute('aria-expanded', String(open));
+}
+navToggle.addEventListener('click', () => setMobileNav(mobileNav.hidden));
+mobileNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMobileNav(false)));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !mobileNav.hidden) {
+    setMobileNav(false);
+    navToggle.focus();
+  }
+});
+document.addEventListener('click', (e) => {
+  if (!mobileNav.hidden && !mobileNav.contains(e.target) && !navToggle.contains(e.target)) setMobileNav(false);
+});
 
-// ---- the scroll scenes: progress is where the page is inside a tall track ----
-const progressIn = (track) => { const r = track.getBoundingClientRect(); return clamp01(-r.top / Math.max(1, r.height - window.innerHeight)); };
-const heroTrack = $('heroTrack'), geneTrack = $('geneTrack');
+// ---- scroll scenes: progress inside each tall track ----
+const progressIn = (track) => {
+  const r = track.getBoundingClientRect();
+  return clamp01(-r.top / Math.max(1, r.height - window.innerHeight));
+};
+const heroTrack = $('heroTrack');
+const geneTrack = $('geneTrack');
 let hero = null;
 const gene = createGeneScene({ canvas: $('geneCv'), caption: $('geneCaption'), badge: $('geneBadge'), note: $('geneNote') });
 
 let ticking = false;
 function update() {
   ticking = false;
-  onBar();
   if (reduced) return;
   hero?.setProgress(progressIn(heroTrack));
   gene.setProgress(progressIn(geneTrack));
 }
-window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-window.addEventListener('resize', () => { gene.resize(); update(); });
+window.addEventListener('scroll', () => {
+  if (!ticking) { ticking = true; requestAnimationFrame(update); }
+}, { passive: true });
+window.addEventListener('resize', update);
 
+function applyMotionPref() {
+  reduced = motionMq.matches;
+  root.dataset.motion = reduced ? 'reduced' : 'full';
+  if (reduced) {
+    gene.setProgress(0.95);
+    $('heroBar').style.width = '97%';
+  } else {
+    update();
+  }
+}
+motionMq.addEventListener('change', applyMotionPref);
 if (reduced) { gene.setProgress(0.95); $('heroBar').style.width = '97%'; }
 
-// ---- the 3D hero starts after the first paint; the page works if it cannot ----
+// ---- 3D hero starts after first paint; the rest of the page works if WebGL is unavailable ----
 async function startHero() {
   try {
     const { createHero } = await import('./hero.js');
