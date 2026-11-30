@@ -222,7 +222,7 @@ test('forbidden claims never appear in the page copy', () => {
   }
 });
 test('no network calls and no third-party URLs: only doi.org, the repo link and XML namespaces', () => {
-  const allowed = [/^https:\/\/doi\.org\//, /^https:\/\/github\.com\/Hanishchow\/gitactions/, /^http:\/\/www\.w3\.org\//, /^http:\/\/127\.0\.0\.1/, /^http:\/\/localhost/];
+  const allowed = [/^https:\/\/doi\.org\//, /^https:\/\/www\.youtube\.com\/watch\?v=pC0oSLr_Cx8$/, /^https:\/\/github\.com\/Hanishchow\/gitactions/, /^http:\/\/www\.w3\.org\//, /^http:\/\/127\.0\.0\.1/, /^http:\/\/localhost/];
   for (const f of ownFiles) {
     if (f.endsWith('README.md')) continue;
     const t = readFileSync(f, 'utf8');

@@ -137,6 +137,11 @@
                 <canvas id="exCanvas" class="ex-canvas" role="img" aria-label="A made-up 90-second event drawn as movement over time, with the measured signs marked."></canvas>
                 <p class="badge badge--example">Example case, not patient data.</p>
                 <p class="muted small">A made-up 90-second event, written as numbers and run through the same sign extractor as a real video. It is the conflict example: eyes closed, head shaking, limbs out of step, but a bite on the side of the tongue.</p>
+                <div class="example-vlm" aria-label="Pre-generated vision-language model example">
+                  <h3 class="card-h">Pre-generated VLM-style summary</h3>
+                  <p><strong>Scripted example:</strong> Eyes appear closed, with side-to-side head movement and limbs moving out of step. Event boundaries and visibility would need review in a real clip.</p>
+                  <p class="muted small">This text is written in advance for the made-up case. No VLM or uploaded video was analysed to produce it. Research demonstration only.</p>
+                </div>
               </div>
 
               <div id="panelClip" role="tabpanel" aria-labelledby="tabClip" hidden>
@@ -149,6 +154,12 @@
                 <div id="clipView" hidden>
                   <video id="clipVideo" class="clip-video" controls playsinline preload="metadata"></video>
                   <dl class="meta" id="clipMeta"></dl>
+                  <details class="example-vlm">
+                    <summary><strong>Show prewritten notes for the Epilepsy Toronto example</strong></summary>
+                    <p>In sampled still frames, a person in a green shirt is standing in a mall with a hand near their face; other people approach. The source labels the clip a focal seizure with impaired awareness.</p>
+                    <p>Eyes closed: unknown. Responsiveness, repeated head movement, limb timing and movement bursts: not established from the sampled still frames.</p>
+                    <p class="muted small">Prewritten notes for a specific educational clip, not an analysis of the selected file. No VLM ran. Source: <a href="https://www.youtube.com/watch?v=pC0oSLr_Cx8">Epilepsy Toronto</a>. No diagnosis or clinical decision should be based on this demo.</p>
+                  </details>
                   <button type="button" class="btn btn--small" id="clipRemove">Remove clip</button>
                 </div>
                 <p id="clipError" class="error" role="alert" hidden></p>
