@@ -68,7 +68,7 @@ export function buildReport(input: ReportInput): string {
   const flagged = genetics ? genetics.flagged : [];
   const genesHtml = genetics
     ? `<p class="muted">Lab-called variants entered: ${variantsText.trim() ? esc(variantsText.trim().replace(/\n/g, '; ')) : 'none'}</p>
-       ${flagged.length === 0 ? '<p>No drug is flagged by a verified row.</p>' : `<table><thead><tr><th>Drug</th><th>Light</th><th>Why</th></tr></thead><tbody>${flagged
+       ${genetics.unused.length ? '<p class="warn">NOT ASSESSED: some entries were not interpreted; no drug results are shown.</p>' : flagged.length === 0 ? '<p>No matching table row; this does not establish drug safety.</p>' : `<table><thead><tr><th>Drug</th><th>Light</th><th>Why</th></tr></thead><tbody>${flagged
          .map(
            (d) =>
              `<tr><td>${esc(d.drug)}</td><td class="light-${d.light}">${esc(d.light)}${d.favoured ? ' (favoured)' : d.considered ? ' (worth considering)' : ''}</td><td>${d.reasons

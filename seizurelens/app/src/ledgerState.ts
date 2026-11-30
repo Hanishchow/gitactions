@@ -44,7 +44,9 @@ export function clampPrior(p: number): number {
 
 /** Video and hand-entered signs only; experimental EEG is not diagnostic evidence. */
 export function observationsOf(state: CaseState): Record<string, boolean> {
-  const obs: Record<string, boolean> = state.video ? toLedgerObservations(state.video) : {};
+  // Real-clip event boundaries and extractor accuracy are unvalidated. Only
+  // the synthetic demo may supply automatic observations to this ledger.
+  const obs: Record<string, boolean> = state.source === 'demo' && state.video ? toLedgerObservations(state.video) : {};
   // A yes or no entered by hand overrides what the video said; "unknown" entries change nothing.
   for (const [id, v] of Object.entries(state.manual)) {
     if (id !== 'eeg_post_slowing' && (v === true || v === false)) obs[id] = v;

@@ -3,7 +3,7 @@
 export const DISCLAIMER = 'Research prototype only. Not clinically validated. Do not use for diagnosis, treatment, or other clinical decisions.';
 
 export const PRIVACY =
-  'Video is analysed in this browser. Nothing is uploaded, there is no analytics, and the app makes no network calls while it runs: everything it needs is bundled with it.';
+  'The app processes video locally when the required MediaPipe files have been installed separately. Automatic analysis is experimental and has not been clinically validated.';
 
 export const PRIOR_HELP =
   'Your estimate, before any sign, that an event like this is epileptic (for example, how common each kind of event is in your clinic). It is the doctor\'s number, not the app\'s, and every result moves from it.';

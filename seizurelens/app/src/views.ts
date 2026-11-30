@@ -219,7 +219,7 @@ export function viewCapture(app: App): HTMLElement {
     ),
     card('Event clock', clockBox),
     card('Source of the video', h('fieldset', { class: 'modes' }, h('legend', {}, 'Choose one'), ...radios), panel, statusLine),
-    card('Signs measured from the video', resultBox),
+    card('Signs measured from the video', note('Real clip measurements are experimental and do not enter the ledger automatically. Event timing and accuracy are not validated.'), resultBox),
   );
   root.addEventListener('seizurelens:dispose', () => captureAbort?.abort());
   return root;
@@ -516,8 +516,9 @@ export function viewGenetics(app: App): HTMLElement {
   const run = () => {
     app.variantsText = ta.value;
     const parsed = parseVariants(ta.value);
-    app.geneticsView = geneticsView(parsed.variants);
-    renderGenetics(out, app.geneticsView, parsed.errors);
+    const view = geneticsView(parsed.variants);
+    app.geneticsView = parsed.errors.length ? null : view;
+    renderGenetics(out, view, parsed.errors);
   };
   ta.addEventListener('input', run);
   run();
@@ -538,12 +539,13 @@ function renderGenetics(box: HTMLElement, v: GeneticsView, errors: string[]): vo
     errors.length ? h('div', { class: 'banner warnb', role: 'alert' }, ...errors.map((e) => h('p', {}, e))) : null,
     card('Drug safety lights',
       h('p', { class: 'banner info' }, h('strong', {}, NO_FLAG_NOTE)),
-      v.flagged.length === 0 ? note('No drug is flagged by a verified row for these variants.') : null,
+      v.unused.length || errors.length ? h('p', { class: 'banner warnb', role: 'alert' }, 'NOT ASSESSED: some entries could not be interpreted by this prototype. No drug results are shown.') : null,
+      !v.unused.length && !errors.length && v.flagged.length === 0 ? note('No matching table row; this does not establish drug safety.') : null,
       h('ul', { class: 'drugs' },
-        ...v.rows.map((d) =>
-          h('li', { class: `drug light-${d.light}` },
-            h('div', { class: 'dhead' }, h('span', { class: `dot ${d.light}`, 'aria-hidden': 'true' }), h('strong', {}, d.drug), ' ',
-              h('span', { class: 'lightword' }, d.light === 'red' ? 'RED: avoid' : d.light === 'amber' ? 'AMBER: caution' : d.matched ? (d.favoured ? 'GREEN: favoured' : d.considered ? 'GREEN: worth considering' : 'GREEN') : 'GREEN: no flag'),
+        ...(v.unused.length || errors.length ? [] : v.rows).map((d) =>
+          h('li', { class: `drug light-${d.matched ? d.light : 'unassessed'}` },
+            h('div', { class: 'dhead' }, h('span', { class: `dot ${d.matched ? d.light : 'unassessed'}`, 'aria-hidden': 'true' }), h('strong', {}, d.drug), ' ',
+              h('span', { class: 'lightword' }, d.light === 'red' ? 'RED: avoid' : d.light === 'amber' ? 'AMBER: caution' : d.matched ? (d.favoured ? 'GREEN: favoured' : d.considered ? 'GREEN: worth considering' : 'GREEN') : 'NOT ASSESSED'),
               d.conflict ? h('span', { class: 'chip conflictchip' }, 'a positive row is outweighed by a warning') : null),
             ...d.reasons.map((x) =>
               h('p', { class: 'reason' },

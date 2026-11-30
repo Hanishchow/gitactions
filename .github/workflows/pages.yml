@@ -27,6 +27,15 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: seizurelens/site/package-lock.json
+      - name: Test engine
+        working-directory: seizurelens/engine
+        run: node --test
+      - name: Test and build app
+        working-directory: seizurelens/app
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run build
       - name: Prepare and test site
         working-directory: seizurelens/site
         run: |

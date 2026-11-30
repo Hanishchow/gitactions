@@ -99,6 +99,14 @@ test('unknown never counts: a video sign that is null, an unset hand entry and a
   assert.deepEqual(empty.result.contributions, []);
 });
 
+test('unvalidated real-clip measurements do not automatically enter the ledger', () => {
+  const video = demoReport();
+  for (const source of ['upload', 'camera'] as const) {
+    assert.deepEqual(observationsOf(state({ video, source })), {});
+    assert.equal(observationsOf(state({ video, source, manual: { eyes_closed: false } })).eyes_closed, false);
+  }
+});
+
 test('a yes or no entered by hand overrides the video; the prior is the clinician\'s and is bounded', () => {
   const video = demoReport(); // eyes closed
   const v = computeView(state({ video, manual: { eyes_closed: false } }));
