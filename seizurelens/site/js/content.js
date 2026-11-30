@@ -15,7 +15,7 @@ export const STATS = [
 
 export const PIPELINE = {
   inputs: [
-    { id: 'video', title: 'Phone video', body: 'Signs measured by rules, in the browser' },
+    { id: 'video', title: 'Phone video', body: 'Manual review today; a vision-language model is planned for research.' },
     { id: 'genes', title: 'Lab-reported variants', body: 'Looked up in a sourced gene and drug table' },
     { id: 'eeg', title: 'Headband EEG', body: 'Experimental screen. Shown, never counted.' },
   ],
