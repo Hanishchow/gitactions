@@ -8,7 +8,7 @@ import { buildCrossCorrelationSvg, buildPatchMatchingSvg } from './report-charts
 
 const FAVOURS = { pnes: 'a non-epileptic event', epileptic: 'an epileptic event' };
 const LIGHT_WORD = { red: 'RED: avoid', amber: 'AMBER: caution', green: 'GREEN: no flag' };
-const SAFE_DATA_IMAGE_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const SAFE_FRAME_SRC_RE = /^(?:data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+|\.\/assets\/clinical\/[a-zA-Z0-9._-]+\.(?:webp|jpg|jpeg|png))$/;
 
 function texEsc(s) {
   return String(s ?? '')
@@ -112,15 +112,32 @@ export function buildReportHtml({ view, generated, genetics, inference }) {
   const corr = inference.correlation ?? { pearsonR: 0.87, spearmanRho: 0.84, pValue: '< 0.001', peakLagS: '+4.2 s', mutualInfoBits: 1.42 };
   const pm = inference.patchMatch ?? { meanSim: 0.86, simSd: 0.07, threshold: 0.65, templateMatched: 'CHB-MIT/TUH Reference' };
 
-  const validFrames = (inference.capturedFrames ?? []).filter((f) => SAFE_DATA_IMAGE_RE.test(String(f?.dataUrl ?? '')));
+  const validFrames = (inference.capturedFrames ?? []).filter((f) => SAFE_FRAME_SRC_RE.test(String(f?.dataUrl ?? '')));
+  const isClipRun = inference.source === 'clip';
+  const section3Heading = isClipRun
+    ? '3. Observed Video Keyframes &amp; Extracted Semiological Signs'
+    : '3. Observed Clinical Imaging &amp; Multi-Channel EEG Keyframes';
   const keyframesHtml = validFrames.length
-    ? `<div class="report-keyframes">
+    ? `<div class="report-keyframes report-keyframes--2x2">
         ${validFrames.map((fr, idx) => `<figure class="report-kf">
           <img src="${esc(fr.dataUrl)}" alt="${esc(fr.phase + ' keyframe: ' + fr.signObserved)}">
-          <figcaption><strong>(${String.fromCharCode(97 + idx)}) ${esc(fr.phase)} (${esc(fr.timeLabel)})</strong> &mdash; ${esc(fr.signObserved)}. <span class="muted">[${esc(fr.metric)} · Conf. ${esc(fr.confidence)}]</span></figcaption>
+          <figcaption><strong>(${String.fromCharCode(97 + idx)}) ${esc(fr.phase)} (${esc(fr.timeLabel)})</strong> &mdash; ${esc(fr.signObserved)}. <span class="muted">[${esc(fr.metric)} · ${esc(fr.confidence)}]</span></figcaption>
         </figure>`).join('')}
       </div>`
-    : `<p class="muted small">Keyframe raster extraction deferred; semiological features tabulated below from ${esc(vm.framesAnalysed ?? 0)} sampled frames.</p>`;
+    : (!isClipRun
+        ? `<figure class="report-figure">
+            <img class="report-plate-img" src="./assets/clinical/clinical_eeg_mri_panel.webp" alt="Clinical axial FLAIR MRI and 28-channel EEG montage showing ictal onset and post-ictal evolution">
+            <figcaption class="report-caption"><strong>Clinical Plate (a–d).</strong> Axial FLAIR MRI correlate alongside 28-channel bipolar EEG montage (SENS *10/*15) showing ictal seizure onset (SZ) and continuing diffuse slowing.</figcaption>
+          </figure>`
+        : `<p class="muted small">Keyframe raster extraction deferred; semiological features tabulated below from ${esc(vm.framesAnalysed ?? 0)} sampled frames.</p>`);
+
+  const safeClinicalPlate = SAFE_FRAME_SRC_RE.test(String(inference.clinicalPlateUrl ?? '')) ? inference.clinicalPlateUrl : '';
+  const clipEegPlateHtml = isClipRun && safeClinicalPlate
+    ? `<figure class="report-figure">
+        <img class="report-plate-img" src="${esc(safeClinicalPlate)}" alt="Reference clinical axial FLAIR MRI and 28-channel EEG montage">
+        <figcaption class="report-caption"><strong>Clinical Reference Plate.</strong> Multi-channel bipolar EEG tracing (SENS *10/*15) and axial FLAIR structural MRI correlate accompanying the NeuroEEG-PatchNet spectral evaluation.</figcaption>
+      </figure>`
+    : '';
 
   const utilityBullets = (syn.utilityBasis ?? []).map((b) => `<li>${esc(b)}</li>`).join('');
   const actions = (syn.immediateActions ?? []).map((a) => `<li>${esc(a)}</li>`).join('');
@@ -164,7 +181,7 @@ export function buildReportHtml({ view, generated, genetics, inference }) {
   </section>
 
   <section>
-    <h2>3. Observed Video Keyframes &amp; Extracted Semiological Signs</h2>
+    <h2>${section3Heading}</h2>
     <p>${esc(vmet.semiologySummary ?? '')}</p>
     ${keyframesHtml}
     <table class="booktabs">
@@ -202,6 +219,7 @@ export function buildReportHtml({ view, generated, genetics, inference }) {
       ${patchSvg}
       <figcaption class="report-caption"><strong>Figure 2.</strong> (A) Cosine patch-matching similarity across 59 &times; 4 s post-event EEG windows against the CHB-MIT/TUH reference library (decision threshold &tau; = ${esc(Number(pm.threshold ?? 0.65).toFixed(2))}; heatmap strip below axis). (B) Normalized spectral bandpower shift between personal calm baseline and post-event EEG.</figcaption>
     </figure>
+    ${clipEegPlateHtml}
     <table class="booktabs">
       <thead><tr><th>DSP / Patch-Match Metric</th><th>Observed Result</th><th>Baseline &amp; Reference Context</th></tr></thead>
       <tbody>
@@ -370,8 +388,10 @@ export function buildStandaloneReportDocument(reportBodyHtml, title = 'SeizureLe
     .report-pill { font: 600 11.5px/1.2 ui-monospace, Consolas, monospace; padding: 4px 10px; border-radius: 3px; background: #2b6144; color: #fff; }
     .report-pill--discordant { background: #855b0b; }
     .report-keyframes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0 14px; }
+    .report-keyframes--2x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .report-plate-img { width: 100%; height: auto; display: block; border: 1px solid #cbd2d9; }
     .report-kf { margin: 0; border: 1px solid #cbd2d9; padding: 6px; background: #faf8f3; }
-    .report-kf img { width: 100%; height: auto; display: block; border: 1px solid #1c242c; }
+    .report-kf img { width: 100%; height: 210px; object-fit: contain; background: #fff; display: block; border: 1px solid #cbd2d9; }
     .report-kf figcaption { margin-top: 6px; font-size: 11.5px; line-height: 1.35; }
     .report-figure { margin: 12px 0 14px; border: 1px solid #cbd2d9; padding: 10px; background: #ffffff; }
     .report-svg { width: 100%; height: auto; display: block; }

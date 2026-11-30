@@ -10,8 +10,8 @@ import { buildReportHtml, buildLatexSource, buildStandaloneReportDocument } from
 import { CONFLICT_LINE, UNKNOWN_LINE, DISCLAIMER_LINE, ESTIMATE_LINE } from './lib/disclaimers.js';
 import { SCORED_SIGNS, CHIP_SIGNS } from './content.js';
 import { getCurrentGeneticsSummary } from './genes-ui.js';
-import { PREDEFINED_CASES, getPredefinedCase, buildPredefinedInference, runSimulatedBackend } from './lib/multimodal-sim.js';
-import { captureUploadedVideoFrames } from './lib/frame-capture.js';
+import { PREDEFINED_CASES, getPredefinedCase, buildPredefinedInference, buildUploadInference, runSimulatedBackend } from './lib/multimodal-sim.js';
+import { captureUploadedVideoFrames, extractClinicalPlatePanels, loadClinicalFullPlateDataUrl, CLINICAL_PLATE_PATH } from './lib/frame-capture.js';
 import { createEmuPlayer } from './emu-player.js';
 
 const SOURCES = ['example', 'clip', 'camera'];
@@ -49,6 +49,10 @@ export function initWorkbench() {
   const analyser = () => (window.SeizureLensAnalyzer && typeof window.SeizureLensAnalyzer.analyse === 'function' ? window.SeizureLensAnalyzer : null);
   const cur = () => states[run.source];
   const curInference = () => inferences[run.source];
+  let cachedClinicalPanels = [];
+  let cachedFullPlateUrl = CLINICAL_PLATE_PATH;
+  extractClinicalPlatePanels().then((panels) => { if (panels.length) cachedClinicalPanels = panels; }).catch(() => {});
+  loadClinicalFullPlateDataUrl().then((u) => { if (u) cachedFullPlateUrl = u; }).catch(() => {});
 
   // ------------------------------------------------------------------------------------------------ EMU Video + EEG Canvas Player
   const scrub = $('emuScrub');
@@ -277,26 +281,27 @@ export function initWorkbench() {
         });
         payload.notes = [...(states.clip.notes ?? []), ...(payload.notes ?? [])];
       } else {
+        const uploadCfg = {
+          file: clip.file,
+          durationS: clip.durationS,
+          width: clip.width,
+          height: clip.height,
+          eegPresetId: wbEegPreset?.value ?? 'postictal_slowing',
+          eegFile: clip.eegFile,
+        };
         const simOpts = targetSource === 'example'
           ? { presetCase: activeCase() }
           : targetSource === 'clip'
-            ? {
-                uploadConfig: {
-                  file: clip.file,
-                  durationS: clip.durationS,
-                  width: clip.width,
-                  height: clip.height,
-                  eegPresetId: wbEegPreset?.value ?? 'postictal_slowing',
-                  eegFile: clip.eegFile,
-                },
-              }
+            ? { uploadConfig: uploadCfg }
             : { liveMode: true };
 
+        const uploadPreview = targetSource === 'clip' ? buildUploadInference(uploadCfg) : null;
         const frameTask = targetSource === 'clip'
-          ? captureUploadedVideoFrames(video, undefined, clip.durationS).catch(() => [])
-          : Promise.resolve(player.captureKeyframes(targetSource === 'example' ? activeCase() : getPredefinedCase('epileptic_gtc')));
+          ? captureUploadedVideoFrames(video, uploadPreview?.frameSpecs, clip.durationS).catch(() => [])
+          : extractClinicalPlatePanels().catch(() => []);
+        const plateTask = loadClinicalFullPlateDataUrl().catch(() => CLINICAL_PLATE_PATH);
 
-        const [simPayload, frames] = await Promise.all([
+        const [simPayload, frames, fullPlateUrl] = await Promise.all([
           runSimulatedBackend({
             ...simOpts,
             onStage: (st) => {
@@ -308,15 +313,18 @@ export function initWorkbench() {
             },
           }),
           frameTask,
+          plateTask,
         ]);
         payload = simPayload;
         capturedFrames = frames;
+        payload.clinicalPlateUrl = fullPlateUrl || cachedFullPlateUrl;
       }
 
       if (capturedFrames.length) {
         payload.capturedFrames = capturedFrames;
-      } else if (targetSource !== 'clip') {
-        payload.capturedFrames = player.captureKeyframes(activeCase());
+        if (targetSource !== 'clip') cachedClinicalPanels = capturedFrames;
+      } else if (targetSource !== 'clip' && cachedClinicalPanels.length) {
+        payload.capturedFrames = cachedClinicalPanels;
       }
 
       // Apply extracted measurements while preserving any explicit clinician hand overrides
@@ -387,6 +395,7 @@ export function initWorkbench() {
         const corr = inf.correlation ?? {};
         const pm = inf.patchMatch ?? {};
         const kfCount = (inf.capturedFrames ?? []).length;
+        const pLabel = String(corr.pValue ?? '').startsWith('<') ? `p ${corr.pValue}` : `p = ${corr.pValue ?? '—'}`;
         sumEl.hidden = false;
         mount(sumEl,
           h('div', { class: 'synth-head' },
@@ -404,11 +413,11 @@ export function initWorkbench() {
             ),
             h('div', { class: 'synth-metric' },
               h('span', {}, 'Cross-Modal Correlation'),
-              h('strong', {}, `Pearson r = ${corr.pearsonR ?? '—'} (p = ${corr.pValue ?? '—'}) · lag ${corr.peakLagS ?? '0 s'}`),
+              h('strong', {}, `Pearson r = ${corr.pearsonR ?? '—'} (${pLabel}) · lag ${corr.peakLagS ?? '0 s'}`),
             ),
             h('div', { class: 'synth-metric' },
               h('span', {}, 'Keyframes & LaTeX Report'),
-              h('strong', {}, `${kfCount} annotated keyframes captured · Figures 1–2 ready`),
+              h('strong', {}, `${kfCount} clinical plates / keyframes embedded · Figures 1–2 ready`),
             ),
           ),
           h('p', { class: 'small', style: 'margin:0' }, syn.clinicalImpression),
@@ -773,7 +782,8 @@ export function initWorkbench() {
     if (curInference()) return curInference();
     if (run.source === 'example') {
       const inf = buildPredefinedInference(activeCase());
-      inf.capturedFrames = player.captureKeyframes(activeCase());
+      if (cachedClinicalPanels.length) inf.capturedFrames = cachedClinicalPanels;
+      inf.clinicalPlateUrl = cachedFullPlateUrl;
       return inf;
     }
     return null;

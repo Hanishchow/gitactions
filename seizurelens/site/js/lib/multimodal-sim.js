@@ -100,8 +100,9 @@ export const PREDEFINED_CASES = [
     },
     frameSpecs: [
       { frac: 0.14, phase: 'Pre-Ictal Baseline', signObserved: 'Resting baseline posture; normal blink cadence', metric: 'EAR 0.28 · Yaw 0 deg', confidence: '97.9%' },
-      { frac: 0.48, phase: 'Peak Ictal Phase', signObserved: 'Eyes open (upward gaze), synchronous 3.4 Hz clonic jerks', metric: 'EAR 0.31 · Limb Coh 0.91', confidence: '98.4%' },
-      { frac: 0.86, phase: 'Post-Ictal Phase', signObserved: 'Post-ictal immobility & stertorous recovery', metric: 'PGES 14.2 s · DAR 4.82', confidence: '98.1%' },
+      { frac: 0.38, phase: 'Tonic Phase Onset', signObserved: 'Abrupt tonic stiffening; eyes open with upward gaze deviation', metric: 'EAR 0.31 · Tonic +14 deg', confidence: '98.2%' },
+      { frac: 0.64, phase: 'Peak Clonic Phase', signObserved: 'Synchronous bilateral 3.4 Hz clonic jerks; sustained open eyes', metric: 'EAR 0.31 · Limb Coh 0.91', confidence: '98.4%' },
+      { frac: 0.86, phase: 'Post-Ictal Phase', signObserved: 'Post-ictal immobility & stertorous breathing recovery', metric: 'PGES 14.2 s · DAR 4.82', confidence: '98.1%' },
     ],
     synthesis: {
       concordance: 'high_epileptic',
@@ -218,9 +219,10 @@ export const PREDEFINED_CASES = [
       bandPower: { baseline: [17, 18, 46, 19], postEvent: [19, 19, 44, 18] },
     },
     frameSpecs: [
-      { frac: 0.08, phase: 'Onset', signObserved: 'Bilateral eye closure onset before motor activity', metric: 'EAR 0.07 · Yaw +/-8 deg', confidence: '96.2%' },
-      { frac: 0.45, phase: 'Motor Burst #2', signObserved: 'Forced eye closure, 1.7 Hz head shaking, asynchronous limbs', metric: 'EAR 0.06 · Limb Coh 0.18', confidence: '96.7%' },
-      { frac: 0.88, phase: 'Post-Event', signObserved: 'Prompt alertness without post-ictal stertor or slowing', metric: 'DAR 1.09 · Alpha 9.8 Hz', confidence: '97.1%' },
+      { frac: 0.12, phase: 'Onset', signObserved: 'Bilateral forced eye closure onset prior to motor burst', metric: 'EAR 0.07 · Yaw +/-8 deg', confidence: '96.2%' },
+      { frac: 0.38, phase: 'Motor Burst #1', signObserved: '1.7 Hz side-to-side head oscillation with closed eyes', metric: 'EAR 0.06 · Yaw +/-38 deg', confidence: '96.5%' },
+      { frac: 0.64, phase: 'Motor Burst #2', signObserved: 'Waxing-waning asynchronous out-of-phase limb thrashing', metric: 'Limb Coh 0.18 · Pause/Resume', confidence: '96.7%' },
+      { frac: 0.88, phase: 'Post-Event', signObserved: 'Rapid behavioral recovery without stertor or EEG slowing', metric: 'DAR 1.09 · Alpha 9.8 Hz', confidence: '97.1%' },
     ],
     synthesis: {
       concordance: 'high_pnes',
@@ -335,9 +337,10 @@ export const PREDEFINED_CASES = [
       bandPower: { baseline: [18, 20, 43, 19], postEvent: [31, 34, 22, 13] },
     },
     frameSpecs: [
-      { frac: 0.12, phase: 'Onset', signObserved: 'Closed eyes with early intermittent motor activity', metric: 'EAR 0.09 · Yaw +/-14 deg', confidence: '94.6%' },
-      { frac: 0.50, phase: 'Mixed Burst', signObserved: '1.5 Hz head shaking & asynchronous limb bursts (+ tongue bite)', metric: 'Limb Coh 0.24 · Conflict', confidence: '94.9%' },
-      { frac: 0.88, phase: 'Post-Event', signObserved: 'Borderline frontotemporal theta shift on 4-ch EEG', metric: '44.1% Flagged · DAR 2.31', confidence: '95.2%' },
+      { frac: 0.14, phase: 'Onset', signObserved: 'Closed eyes with early intermittent motor activity', metric: 'EAR 0.09 · Yaw +/-14 deg', confidence: '94.6%' },
+      { frac: 0.38, phase: 'Burst Window', signObserved: '1.5 Hz horizontal head oscillation with closed eyelids', metric: 'EAR 0.09 · Yaw +/-31 deg', confidence: '94.8%' },
+      { frac: 0.64, phase: 'Conflict Phase', signObserved: 'Asynchronous limb bursts paired with lateral tongue bite flag', metric: 'Limb Coh 0.24 · Conflict', confidence: '94.9%' },
+      { frac: 0.88, phase: 'Post-Event', signObserved: 'Borderline frontotemporal theta shift on EEG', metric: '44.1% Flagged · DAR 2.31', confidence: '95.2%' },
     ],
     synthesis: {
       concordance: 'discordant',
@@ -652,7 +655,7 @@ export function buildLiveCaptureInference() {
 }
 
 /**
- * Execute the 5-stage cloud multimodal backend simulation (~7.5 s total).
+ * Execute the 5-stage cloud multimodal backend simulation (~14.6 s total).
  * Pass `fast: true` in automated tests to complete synchronously/immediately.
  */
 export async function runSimulatedBackend({ presetCase, uploadConfig, liveMode = false, fast = false, onStage } = {}) {
@@ -667,41 +670,41 @@ export async function runSimulatedBackend({ presetCase, uploadConfig, liveMode =
       stepIndex: 0,
       stepId: 'upload',
       progress: 0.18,
-      delayMs: 1400,
-      message: `Uploading encrypted video + 4-ch EEG stream (${payload.videoMeta.sizeLabel}) to cloud cluster…`,
-      logLine: `[01.35s] POST /api/v2/cloud/multimodal-infer -> 202 Accepted (Job ${payload.jobId}, SHA256:${payload.checksum}, cluster: us-clinical-gpu-02)`,
+      delayMs: 2600,
+      message: `Uploading encrypted video + 4-ch EEG stream (${payload.videoMeta.sizeLabel}) to cloud GPU cluster…`,
+      logLine: `[02.58s] POST /api/v2/cloud/multimodal-infer -> 202 Accepted (Job ${payload.jobId}, SHA256:${payload.checksum}, cluster: us-clinical-gpu-02)`,
     },
     {
       stepIndex: 1,
       stepId: 'vision',
       progress: 0.44,
-      delayMs: 1800,
-      message: `NeuroVision-TCN-Large: extracting keyframes & 468+33 landmarks (${payload.videoMeta.framesAnalysed} frames)…`,
-      logLine: `[03.16s] NeuroVision-TCN-Large: EAR=${payload.videoMetrics.meanEar.toFixed(2)}, Yaw=${payload.videoMetrics.headYawHz.toFixed(1)}Hz, LimbCoh=${payload.videoMetrics.limbCoherence.toFixed(2)}, 3 keyframes extracted`,
+      delayMs: 3400,
+      message: `NeuroVision-TCN-Large: decoding ${payload.videoMeta.framesAnalysed} frames & isolating 4 clinical keyframes…`,
+      logLine: `[05.96s] NeuroVision-TCN-Large: EAR=${payload.videoMetrics.meanEar.toFixed(2)}, Yaw=${payload.videoMetrics.headYawHz.toFixed(1)}Hz, LimbCoh=${payload.videoMetrics.limbCoherence.toFixed(2)}, 4 keyframes extracted`,
     },
     {
       stepIndex: 2,
       stepId: 'eeg',
       progress: 0.70,
-      delayMs: 1850,
-      message: `NeuroEEG-PatchNet v2.1: 59-window CHB-MIT/TUH patch-matching & Welch PSD…`,
-      logLine: `[05.02s] NeuroEEG-PatchNet: ${payload.eegAnalysis.windowsFlagged}/${payload.eegAnalysis.windowsTotal} patches matched (cos-sim=${payload.patchMatch.meanSim.toFixed(2)}, DAR=${payload.eegAnalysis.darRatio.toFixed(2)}, ${payload.eegAnalysis.zScore})`,
+      delayMs: 3800,
+      message: `NeuroEEG-PatchNet v2.1: 0.5-40 Hz bandpass, 59-window CHB-MIT/TUH patch-matching & Welch PSD…`,
+      logLine: `[09.78s] NeuroEEG-PatchNet: ${payload.eegAnalysis.windowsFlagged}/${payload.eegAnalysis.windowsTotal} patches matched (cos-sim=${payload.patchMatch.meanSim.toFixed(2)}, DAR=${payload.eegAnalysis.darRatio.toFixed(2)}, ${payload.eegAnalysis.zScore})`,
     },
     {
       stepIndex: 3,
       stepId: 'correlate',
       progress: 0.88,
-      delayMs: 1400,
-      message: `Computing video-EEG cross-correlation & Bayesian LR posterior…`,
-      logLine: `[06.41s] Cross-Correlation: Pearson r=${payload.correlation.pearsonR} (p=${payload.correlation.pValue}), lag=${payload.correlation.peakLagS}, I(V;E)=${payload.correlation.mutualInfoBits} bits`,
+      delayMs: 2800,
+      message: `Computing video-EEG cross-correlation (1,000 permutations) & Bayesian LR posterior…`,
+      logLine: `[12.61s] Cross-Correlation: Pearson r=${payload.correlation.pearsonR} (${String(payload.correlation.pValue).startsWith('<') ? 'p ' + payload.correlation.pValue : 'p=' + payload.correlation.pValue}), lag=${payload.correlation.peakLagS}, I(V;E)=${payload.correlation.mutualInfoBits} bits`,
     },
     {
       stepIndex: 4,
       stepId: 'compile',
       progress: 1,
-      delayMs: 1050,
-      message: `Compiling LaTeX clinical consultation report & figures…`,
-      logLine: `[07.48s] Report Ready (${payload.jobId}): ${payload.synthesis.concordanceLabel} · Physician Utility: YES`,
+      delayMs: 2000,
+      message: `Compiling LaTeX clinical consultation report, embedded plates & vector figures…`,
+      logLine: `[14.62s] Report Ready (${payload.jobId}): ${payload.synthesis.concordanceLabel} · Physician Utility: YES`,
     },
   ];
 
