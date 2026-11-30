@@ -511,9 +511,11 @@ input[type="range"] { width: 100%; accent-color: var(--copper-ink); min-height: 
 .report-doc--latex h2 { font: 700 0.88rem/1.3 var(--serif) !important; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1.5px solid var(--text); padding-bottom: 3px; margin: 18px 0 8px !important; }
 .report-abstract { border-left: 0 !important; border-right: 0 !important; border-top: 1.5px solid var(--text) !important; border-bottom: 1.5px solid var(--text) !important; border-radius: 0 !important; background: #faf8f3 !important; }
 .report-keyframes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
-@media (max-width: 680px) { .report-keyframes { grid-template-columns: 1fr; } }
+.report-keyframes--2x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.report-plate-img { width: 100%; height: auto; display: block; border: 1px solid var(--line-light-strong); }
+@media (max-width: 680px) { .report-keyframes, .report-keyframes--2x2 { grid-template-columns: 1fr; } }
 .report-kf { margin: 0; border: 1px solid var(--line-light-strong); padding: 6px; background: #faf8f3; }
-.report-kf img { width: 100%; height: auto; display: block; border: 1px solid var(--ink); }
+.report-kf img { width: 100%; height: 210px; object-fit: contain; background: #fff; display: block; border: 1px solid var(--line-light-strong); }
 .report-kf figcaption { margin-top: 6px; font-size: 0.76rem; line-height: 1.35; }
 .report-figure { margin: 10px 0 14px; border: 1px solid var(--line-light-strong); padding: 10px; background: #fff; }
 .report-svg { width: 100%; height: auto; display: block; }

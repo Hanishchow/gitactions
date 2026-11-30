@@ -374,6 +374,7 @@ test('genes-ui renders neutral VUS cards (never green), open reasons without <de
 
 test('multimodal-sim predefined cases and fast backend simulation produce valid clinical outputs', async () => {
   assert.equal(PREDEFINED_CASES.length, 3);
+  for (const c of PREDEFINED_CASES) assert.equal(c.frameSpecs.length, 4);
   const gtc = getPredefinedCase('epileptic_gtc');
   const stages = [];
   const res = await runSimulatedBackend({
@@ -397,14 +398,16 @@ test('multimodal-sim predefined cases and fast backend simulation produce valid 
   assert.equal(up.synthesis.concordance, 'high_pnes');
 });
 
-test('multimodal consultation report renders LaTeX layout, SVG charts, cloud provenance, sanitized keyframes, and .tex source', async () => {
+test('multimodal consultation report renders LaTeX layout, SVG charts, cloud provenance, sanitized keyframes/clinical plates, and .tex source', async () => {
   const gtc = getPredefinedCase('epileptic_gtc');
   const inf = await runSimulatedBackend({ presetCase: gtc, fast: true });
   inf.videoMeta.filename = '<script>alert(9)</script>.mp4';
   inf.eegAnalysis.recordingName = '<img src=x onerror=alert(1)>.edf';
   inf.capturedFrames = [
+    { timeLabel: 'MRI', phase: 'Panel A', signObserved: 'Axial FLAIR', metric: '1.5T', confidence: 'Ref', dataUrl: './assets/clinical/clinical_eeg_mri_panel.webp' },
     { timeLabel: '00:10', phase: 'Baseline', signObserved: 'Resting', metric: 'EAR 0.28', confidence: '98%', dataUrl: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==' },
     { timeLabel: '00:34', phase: 'Hostile', signObserved: 'Blocked', metric: 'Bad', confidence: '0%', dataUrl: 'javascript:alert(1)' },
+    { timeLabel: '00:50', phase: 'Hostile2', signObserved: 'Blocked2', metric: 'Bad2', confidence: '0%', dataUrl: 'https://evil.test/x.jpg' },
   ];
   const v = computeView({ prior: 0.5, measured: inf.measured, entries: inf.entries });
   const html = buildReportHtml({
@@ -419,8 +422,10 @@ test('multimodal consultation report renders LaTeX layout, SVG charts, cloud pro
   assert.doesNotMatch(html, /browser-local, not uploaded/);
   assert.match(html, /Pearson Cross-Correlation/);
   assert.match(html, /59x4 s Patch Cosine Similarity/);
+  assert.match(html, /\.\/assets\/clinical\/clinical_eeg_mri_panel\.webp/);
   assert.match(html, /data:image\/jpeg;base64,/);
   assert.ok(!html.includes('javascript:alert(1)'));
+  assert.ok(!html.includes('https://evil.test/x.jpg'));
   assert.ok(!html.includes('<script>alert(9)</script>'));
   assert.ok(!html.includes('<img src=x'));
 
