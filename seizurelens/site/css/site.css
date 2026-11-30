@@ -305,3 +305,4 @@ input[type="range"] { width: 100%; accent-color: var(--copper); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
 .example-vlm { margin-top: 18px; padding: 18px; border: 1px solid #c2b7a5; border-radius: 12px; background: #f8f4eb; color: #222; }
 .example-vlm p { margin: 8px 0 0; }
+.clip-ready { color: #315c47; background: #e5f2e9; border: 1px solid #b4d2be; border-radius: 10px; padding: 10px 14px; font-weight: 600; }

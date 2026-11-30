@@ -63,9 +63,10 @@ export function initWorkbench() {
     clip.file = file; clip.url = URL.createObjectURL(file);
     states.clip = emptyState('clip'); run.measuredOnClip = false; run.notes = [];
     video.src = clip.url;
+    $('clipReady').textContent = 'Preparing video preview…';
     mount($('clipMeta'), meta('File', file.name), meta('Size', fmtBytes(file.size)), meta('Length', '…'), meta('Frame', '…'));
-    video.onloadedmetadata = () => mount($('clipMeta'), meta('File', file.name), meta('Size', fmtBytes(file.size)), meta('Length', fmtClock(video.duration * 1000)), meta('Frame', video.videoWidth ? `${video.videoWidth} × ${video.videoHeight}` : 'audio only?'));
-    video.onerror = () => { showError('This browser cannot play that file. You can still enter the signs by hand from another player, or try MP4 (H.264) or WebM.'); };
+    video.onloadedmetadata = () => { if (clip.file !== file) return; $('clipReady').textContent = 'Video ready to preview on this device.'; mount($('clipMeta'), meta('File', file.name), meta('Size', fmtBytes(file.size)), meta('Length', fmtClock(video.duration * 1000)), meta('Frame', video.videoWidth ? `${video.videoWidth} × ${video.videoHeight}` : 'audio only?')); };
+    video.onerror = () => { if (clip.file !== file) return; $('clipReady').textContent = 'Video preview unavailable.'; showError('This browser cannot play that file. You can still enter the signs by hand from another player, or try MP4 (H.264) or WebM.'); };
     drop.hidden = true; clipView.hidden = false;
     renderAll();
   }
