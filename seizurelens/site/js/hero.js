@@ -133,7 +133,7 @@ function loadGlb(url) {
 /**
  * @param {{canvas:HTMLCanvasElement, viewport:HTMLElement, eegCanvas:HTMLCanvasElement, chip:HTMLElement, caption:HTMLElement,
  *          loading:HTMLElement, bar:HTMLElement, modelUrl:string, lightModelUrl:string, still?:number,
- *          initialProgress?:number, onAutoPlayChange?:(playing:boolean)=>void}} el
+ *          initialProgress?:number, reduced?:boolean, onAutoPlayChange?:(playing:boolean)=>void}} el
  */
 export function createHero(el) {
   const params = new URLSearchParams(location.search);
@@ -187,7 +187,8 @@ export function createHero(el) {
   const motionMq = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointerMq = matchMedia('(hover: hover) and (pointer: fine)');
 
-  let progress = initialProgress;
+  let targetProgress = initialProgress;
+  let displayProgress = initialProgress;
   let dirty = true;
   let ready = false;
   let visible = true;
@@ -195,7 +196,7 @@ export function createHero(el) {
   let world = null;
   let cascadeEnd = 8;
   let usedFallback = false;
-  let isReduced = motionMq.matches;
+  let isReduced = el.reduced !== undefined ? Boolean(el.reduced) : motionMq.matches;
   let autoPlaying = false;
   let holdSec = 0;
   let liveSec = 0;
@@ -218,24 +219,26 @@ export function createHero(el) {
     U.uPointScale.value = buf.y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
     eeg.resize();
     dirty = true;
-    placeCamera(progress);
+    placeCamera(displayProgress);
     const liveEeg = (!isReduced && !isStill) || autoPlaying;
-    eeg.draw(progress, liveEeg ? liveSec : 0);
+    eeg.draw(displayProgress, liveEeg ? liveSec : 0);
   }
 
-  /** The camera orbits 40 degrees over the sequence; on wide screens the brain sits right of centre, under the headline. */
+  /** The camera orbits 40 degrees over the sequence; on wide screens the brain sits in the right half, clear of .hero-left. */
   function placeCamera(p) {
     const [a0, a1] = PHASE.orbitDegrees;
     const swayDeg = isReduced || isStill ? 0 : 3.2 * Math.sin(liveSec * 0.42);
     const az = THREE.MathUtils.degToRad(mix(a0, a1, easeInOut(p)) + swayDeg + curYaw);
     const elev = THREE.MathUtils.degToRad(13 + curPitch);
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-    const wideScreen = camera.aspect > 1.15;
-    const dist = Math.max(3.75, 1.2 / (tan * camera.aspect)) * (wideScreen ? 1.12 : 1);
+    const wideScreen = camera.aspect > 1.05;
+    const dist = wideScreen
+      ? Math.max(4.45, 7.25 / camera.aspect)
+      : Math.max(4.1, 1.35 / (tan * camera.aspect));
     camera.position.set(Math.sin(az) * Math.cos(elev) * dist, Math.sin(elev) * dist, Math.cos(az) * Math.cos(elev) * dist);
     camera.lookAt(0, -0.02, 0);
     // shift the picture to the right on wide screens so the headline stays readable: a view offset, not a camera move
-    camera.setViewOffset(1000, 1000 / camera.aspect, wideScreen ? -215 : 0, wideScreen ? 0 : -90, 1000, 1000 / camera.aspect);
+    camera.setViewOffset(1000, 1000 / camera.aspect, wideScreen ? -238 : 0, wideScreen ? -8 : -52, 1000, 1000 / camera.aspect);
   }
 
   function buildShell(geometry) {
@@ -310,8 +313,8 @@ export function createHero(el) {
       const curve = new THREE.CatmullRomCurve3([
         centre.clone(),
         centre.clone().add(pad.normal.clone().multiplyScalar(0.16)).add(new THREE.Vector3(0, 0.03, 0)),
-        new THREE.Vector3(s * 1.15, -0.3, centre.z + 0.2),
-        new THREE.Vector3(s * 1.75, -0.95, centre.z + 0.35),
+        new THREE.Vector3(s * 0.92, -0.45, centre.z + 0.16),
+        new THREE.Vector3(s * 1.08, -1.08, centre.z + 0.24),
       ]);
       pad.lead.geometry.dispose();
       pad.lead.geometry = new THREE.TubeGeometry(curve, 36, 0.0045, 5, false);
@@ -319,9 +322,9 @@ export function createHero(el) {
   }
 
   function applyProgress(t) {
-    progress = clamp01(Number.isFinite(t) ? t : 0);
+    const p = clamp01(Number.isFinite(t) ? t : 0);
+    displayProgress = p;
     dirty = true;
-    const p = progress;
     U.uFade.value = 0.45 + 0.55 * smoothstep(PHASE.neuronsIn[0], PHASE.neuronsIn[1], p);
     U.uTime.value = clamp01((p - PHASE.cascade[0]) / (PHASE.cascade[1] - PHASE.cascade[0])) * cascadeEnd;
     placeCamera(p);
@@ -339,16 +342,30 @@ export function createHero(el) {
     scheduleFrame();
   }
 
-  function setProgress(t) {
+  function setProgress(t, opts = {}) {
     if (autoPlaying) setAutoPlay(false);
-    applyProgress(t);
+    targetProgress = clamp01(Number.isFinite(t) ? t : 0);
+    if (opts?.immediate || isReduced || isStill) {
+      displayProgress = targetProgress;
+      applyProgress(displayProgress);
+    } else {
+      dirty = true;
+      scheduleFrame();
+    }
   }
 
   function setAutoPlay(next) {
     const want = Boolean(next) && !isStill && !contextLost;
     if (want) {
       holdSec = 0;
-      if (progress >= 0.96) applyProgress(0);
+      if (targetProgress >= 0.96) {
+        targetProgress = 0;
+        displayProgress = 0;
+        applyProgress(0);
+      } else if (displayProgress !== targetProgress) {
+        displayProgress = targetProgress;
+        applyProgress(displayProgress);
+      }
     }
     if (autoPlaying === want) {
       if (Boolean(next) && !want) el.onAutoPlayChange?.(false);
@@ -364,8 +381,8 @@ export function createHero(el) {
       U.uScanAlpha.value = 0;
       U.uScanY.value = 0;
       scanRing.visible = false;
-      placeCamera(progress);
-      eeg.draw(progress, 0);
+      placeCamera(displayProgress);
+      eeg.draw(displayProgress, 0);
       dirty = true;
       scheduleFrame();
     }
@@ -379,18 +396,16 @@ export function createHero(el) {
   function setReduced(next) {
     isReduced = Boolean(next);
     if (isReduced) {
-      if (autoPlaying) setAutoPlay(false);
       targetYaw = targetPitch = curYaw = curPitch = 0;
       U.uAmbient.value = 0;
       U.uScanAlpha.value = 0;
       U.uScanY.value = 0;
       scanRing.visible = false;
-      placeCamera(progress);
-      eeg.draw(progress, 0);
     }
+    displayProgress = targetProgress;
     lastFrameTime = 0;
-    dirty = true;
-    scheduleFrame();
+    applyProgress(displayProgress);
+    if (ready && !contextLost) renderNow();
   }
 
   function renderNow() {
@@ -400,7 +415,9 @@ export function createHero(el) {
   }
 
   function isLoopRunning() {
-    return ready && visible && !contextLost && ((!isReduced && !isStill) || autoPlaying);
+    const fullAmbient = !isReduced && !isStill;
+    const needsDamp = fullAmbient && !autoPlaying && Math.abs(targetProgress - displayProgress) > 0.0005;
+    return ready && visible && !contextLost && (fullAmbient || autoPlaying || needsDamp);
   }
 
   function scheduleFrame() {
@@ -416,34 +433,42 @@ export function createHero(el) {
     inFrame = true;
     try {
       const fullAmbient = !isReduced && !isStill;
-      const liveActive = ready && visible && !contextLost && (fullAmbient || autoPlaying);
+      const needsDamp = fullAmbient && !autoPlaying && Math.abs(targetProgress - displayProgress) > 0.0005;
+      const liveActive = ready && visible && !contextLost && (fullAmbient || autoPlaying || needsDamp);
       if (liveActive) {
         const dt = lastFrameTime > 0 ? Math.min(0.1, Math.max(0, (now - lastFrameTime) / 1000)) : 1 / 60;
         lastFrameTime = now;
         liveSec += dt;
 
         if (autoPlaying) {
-          if (progress < 1) {
-            const nextP = progress + dt / AUTOPLAY_SECONDS;
+          if (targetProgress < 1) {
+            const nextP = targetProgress + dt / AUTOPLAY_SECONDS;
             if (nextP >= 1) {
-              applyProgress(1);
-              if (isReduced) {
-                setAutoPlay(false);
-              } else {
-                holdSec = 0;
-              }
+              targetProgress = 1;
+              holdSec = 0;
             } else {
-              applyProgress(nextP);
+              targetProgress = nextP;
             }
-          } else if (!isReduced) {
+          } else {
             holdSec += dt;
             if (holdSec >= AUTOPLAY_HOLD_SECONDS) {
               holdSec = 0;
-              applyProgress(0);
+              targetProgress = 0;
             }
-          } else {
-            setAutoPlay(false);
           }
+          displayProgress = targetProgress;
+          applyProgress(displayProgress);
+        } else if (fullAmbient && displayProgress !== targetProgress) {
+          if (Math.abs(targetProgress - displayProgress) <= 0.0005) {
+            displayProgress = targetProgress;
+          } else {
+            const ease = 1 - Math.exp(-dt * 12);
+            displayProgress += (targetProgress - displayProgress) * ease;
+            if (Math.abs(targetProgress - displayProgress) <= 0.0005) {
+              displayProgress = targetProgress;
+            }
+          }
+          applyProgress(displayProgress);
         }
 
         if (fullAmbient) {
@@ -466,8 +491,8 @@ export function createHero(el) {
           scanRing.visible = false;
         }
 
-        placeCamera(progress);
-        eeg.draw(progress, fullAmbient || autoPlaying ? liveSec : 0);
+        placeCamera(displayProgress);
+        eeg.draw(displayProgress, fullAmbient || autoPlaying ? liveSec : 0);
         renderNow();
       } else {
         lastFrameTime = 0;
@@ -538,10 +563,10 @@ export function createHero(el) {
     world = { pads: [buildPad(raycastMesh, 1), buildPad(raycastMesh, -1)], data };
     ready = true;
     el.loading.hidden = true;
-    applyProgress(progress);
+    applyProgress(displayProgress);
     renderNow();
     scheduleFrame();
-    window.__hero = { setProgress, renderNow, usedFallback, stats: data.stats };
+    window.__hero = { setProgress: (t) => setProgress(t, { immediate: true }), renderNow, usedFallback, stats: data.stats };
     return { usedFallback, stats: data.stats };
   }
 
@@ -570,6 +595,8 @@ export function createHero(el) {
     setReduced,
     setAutoPlay,
     toggleAutoPlay,
-    get progress() { return progress; },
+    get progress() { return targetProgress; },
+    get displayProgress() { return displayProgress; },
+    get autoPlaying() { return autoPlaying; },
   };
 }

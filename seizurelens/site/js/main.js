@@ -9,8 +9,9 @@ import { createGeneScene } from './gene-scene.js';
 
 const root = document.documentElement;
 const motionMq = matchMedia('(prefers-reduced-motion: reduce)');
-let reduced = motionMq.matches;
-if (reduced) root.dataset.motion = 'reduced';
+const forceFull = new URLSearchParams(location.search).get('motion') === 'full';
+let reduced = !forceFull && motionMq.matches;
+root.dataset.motion = reduced ? 'reduced' : 'full';
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 
 renderStatic();
@@ -85,45 +86,60 @@ const progressIn = (track) => {
 const heroTrack = $('heroTrack');
 const geneTrack = $('geneTrack');
 const heroPlay = $('heroPlay');
+const genePlay = $('genePlay');
 const heroProgress = $('heroProgress');
+const geneProgress = $('geneProgress');
 let hero = null;
-const gene = createGeneScene({ canvas: $('geneCv'), caption: $('geneCaption'), badge: $('geneBadge'), note: $('geneNote') });
 
 function syncHeroPlay(playing) {
   const active = Boolean(playing);
   heroPlay.textContent = active ? 'Pause' : 'Play';
   heroPlay.setAttribute('aria-pressed', String(active));
 }
+function syncGenePlay(playing) {
+  const active = Boolean(playing);
+  genePlay.textContent = active ? 'Pause' : 'Play';
+  genePlay.setAttribute('aria-pressed', String(active));
+}
+const gene = createGeneScene({ canvas: $('geneCv'), caption: $('geneCaption'), badge: $('geneBadge'), note: $('geneNote'), bar: $('geneBar'), reduced, onAutoPlayChange: syncGenePlay });
+genePlay.addEventListener('click', () => gene.toggleAutoPlay());
 heroPlay.disabled = false;
 heroPlay.addEventListener('click', () => {
   hero?.toggleAutoPlay?.();
 });
-heroProgress.addEventListener('click', (e) => {
-  const rect = heroProgress.getBoundingClientRect();
-  if (rect.width <= 0) return;
-  const frac = clamp01((e.clientX - rect.left) / rect.width);
-  hero?.setProgress?.(frac);
-  if (!reduced) {
-    const trackRect = heroTrack.getBoundingClientRect();
+
+let ticking = false;
+let lastScrollY = window.scrollY;
+function bindProgressClick(el, track, getScene) {
+  el.addEventListener('click', (e) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const frac = clamp01((e.clientX - rect.left) / rect.width);
+    const scene = getScene();
+    if (reduced) {
+      scene?.setProgress?.(frac, { immediate: true });
+      return;
+    }
+    const trackRect = track.getBoundingClientRect();
     const trackTop = window.scrollY + trackRect.top;
     const span = Math.max(1, trackRect.height - window.innerHeight);
     window.scrollTo({ top: trackTop + frac * span, behavior: 'auto' });
     lastScrollY = window.scrollY;
-  }
-});
+    scene?.setProgress?.(frac);
+  });
+}
+bindProgressClick(heroProgress, heroTrack, () => hero);
+bindProgressClick(geneProgress, geneTrack, () => gene);
 
-let ticking = false;
-let lastScrollY = window.scrollY;
 function update() {
   ticking = false;
   updateBarScroll();
   if (reduced) return;
   const sy = window.scrollY;
-  if (Math.abs(sy - lastScrollY) > 4) {
-    lastScrollY = sy;
-    hero?.setProgress(progressIn(heroTrack));
-  }
-  gene.setProgress(progressIn(geneTrack));
+  const scrolled = Math.abs(sy - lastScrollY) >= 2;
+  if (scrolled) lastScrollY = sy;
+  if (scrolled || !hero?.autoPlaying) hero?.setProgress(progressIn(heroTrack));
+  if (scrolled || !gene.autoPlaying) gene.setProgress(progressIn(geneTrack));
 }
 window.addEventListener('scroll', () => {
   updateBarScroll();
@@ -132,28 +148,33 @@ window.addEventListener('scroll', () => {
 window.addEventListener('resize', update);
 
 function applyMotionPref() {
-  reduced = motionMq.matches;
+  reduced = !forceFull && motionMq.matches;
   root.dataset.motion = reduced ? 'reduced' : 'full';
   heroPlay.disabled = false;
   hero?.setReduced?.(reduced);
+  gene.setReduced(reduced);
   if (reduced) {
-    syncHeroPlay(false);
-    gene.setProgress(0.95);
+    hero?.setAutoPlay?.(false);
+    gene.setAutoPlay(false);
+    hero?.setProgress?.(0.97, { immediate: true });
     $('heroBar').style.transform = 'scaleX(0.97)';
+    gene.setProgress(0.95, { immediate: true });
     document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-in'));
   } else {
     initRevealObserver();
     lastScrollY = window.scrollY;
-    if (progressIn(heroTrack) < 0.05) {
-      hero?.setAutoPlay?.(true);
-    } else {
-      hero?.setProgress?.(progressIn(heroTrack));
-    }
+    hero?.setProgress?.(progressIn(heroTrack), { immediate: true });
+    gene.setProgress(progressIn(geneTrack), { immediate: true });
     update();
   }
 }
 motionMq.addEventListener('change', applyMotionPref);
-if (reduced) { gene.setProgress(0.95); $('heroBar').style.transform = 'scaleX(0.97)'; }
+if (reduced) {
+  gene.setProgress(0.95, { immediate: true });
+  $('heroBar').style.transform = 'scaleX(0.97)';
+} else {
+  gene.setProgress(progressIn(geneTrack), { immediate: true });
+}
 
 // ---- 3D hero starts after first paint; the rest of the page works if WebGL is unavailable ----
 async function startHero() {
@@ -161,16 +182,14 @@ async function startHero() {
     const { createHero } = await import('./hero.js');
     hero = createHero({
       canvas: $('heroGl'), viewport: $('heroStage'), eegCanvas: $('heroEeg'), chip: $('heroChip'), caption: $('heroCaption'), loading: $('heroLoading'), bar: $('heroBar'),
-      modelUrl: './assets/models/brain.glb', lightModelUrl: './assets/models/brain_light.glb', initialProgress: reduced ? 0.97 : 0,
+      modelUrl: './assets/models/brain.glb', lightModelUrl: './assets/models/brain_light.glb',
+      reduced,
+      initialProgress: reduced ? 0.97 : progressIn(heroTrack),
       onAutoPlayChange: syncHeroPlay,
     });
     await hero.ready;
     hero?.setReduced?.(reduced);
-    if (!reduced && progressIn(heroTrack) < 0.05) {
-      hero?.setAutoPlay?.(true);
-    } else if (!reduced) {
-      hero?.setProgress?.(progressIn(heroTrack));
-    }
+    hero?.setProgress?.(reduced ? 0.97 : progressIn(heroTrack), { immediate: true });
     update();
   } catch (err) {
     console.error(err);

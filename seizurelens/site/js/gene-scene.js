@@ -8,6 +8,8 @@ const AA = translate(SEQ).replace('*', '');
 const BASE = { A: '#e0a27c', C: '#86a2bd', G: '#f3f0e8', T: '#7f8a96' };
 const HYDRO = new Set('AVILMFWC');
 const CHARGED = new Set('DEKRH');
+const AUTOPLAY_SECONDS = 12;
+const AUTOPLAY_HOLD_SECONDS = 2.6;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 // Ambient letters that fade out while the strand forms (deterministic PRNG)
@@ -20,12 +22,15 @@ const DUST = (() => {
   }));
 })();
 
-export function createGeneScene({ canvas, caption, badge, note }) {
+export function createGeneScene({ canvas, caption, badge, note, bar, reduced: initialReduced, onAutoPlayChange }) {
   const ctx = canvas.getContext('2d');
-  let w = 10, h = 10, dpr = 1, p = -1;
+  let w = 10, h = 10, dpr = 1;
+  let targetP = 0, displayP = 0, p = -1;
   const motionMq = matchMedia('(prefers-reduced-motion: reduce)');
-  let reduced = motionMq.matches;
+  let reduced = initialReduced !== undefined ? Boolean(initialReduced) : motionMq.matches;
   let visible = false;
+  let autoPlaying = false;
+  let holdSec = 0;
   let ambientTime = 0, rafId = 0, lastFrameMs = 0;
   note.textContent = FOLD_CAPTION;
   badge.textContent = FOLD_BADGE;
@@ -173,46 +178,150 @@ export function createGeneScene({ canvas, caption, badge, note }) {
     ctx.globalAlpha = 1;
   }
 
-  function stepAmbient(nowMs) {
-    rafId = 0;
-    if (!visible || reduced) { lastFrameMs = 0; return; }
-    const dt = lastFrameMs ? Math.min(0.1, (nowMs - lastFrameMs) / 1000) : 1 / 60;
-    lastFrameMs = nowMs;
-    ambientTime += dt;
-    draw();
-    rafId = requestAnimationFrame(stepAmbient);
-  }
-
-  function syncAmbientLoop() {
-    if (visible && !reduced) {
-      if (!rafId) { lastFrameMs = 0; rafId = requestAnimationFrame(stepAmbient); }
-    } else {
-      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-      lastFrameMs = 0;
-      if (reduced) { ambientTime = 0; draw(); }
-    }
-  }
-
-  function setProgress(v) {
+  function applyProgress(v) {
     const nextP = clamp(Number.isFinite(v) ? v : 0, 0, 1);
-    if (p >= 0 && Math.abs(nextP - p) < 1e-4) return;
+    if (p >= 0 && nextP === p) return;
     p = nextP;
     draw();
     caption.textContent = geneCaption(p);
     badge.classList.toggle('on', p >= GENE_PHASE.badge[0]);
+    if (bar) bar.style.transform = `scaleX(${p.toFixed(4)})`;
+  }
+
+  function stepFrame(nowMs) {
+    rafId = 0;
+    if (!visible || (reduced && !autoPlaying)) { lastFrameMs = 0; return; }
+    const dt = lastFrameMs ? Math.min(0.1, Math.max(0, (nowMs - lastFrameMs) / 1000)) : 1 / 60;
+    lastFrameMs = nowMs;
+    if (!reduced) {
+      ambientTime += dt;
+    } else {
+      ambientTime = 0;
+    }
+    const prevP = p;
+    if (autoPlaying) {
+      if (targetP < 1) {
+        const nextP = targetP + dt / AUTOPLAY_SECONDS;
+        if (nextP >= 1) {
+          targetP = 1;
+          holdSec = 0;
+        } else {
+          targetP = nextP;
+        }
+      } else {
+        holdSec += dt;
+        if (holdSec >= AUTOPLAY_HOLD_SECONDS) {
+          holdSec = 0;
+          targetP = 0;
+        }
+      }
+      displayP = targetP;
+      applyProgress(displayP);
+      if (p === prevP && !reduced) draw();
+    } else {
+      if (!reduced && displayP !== targetP) {
+        if (Math.abs(targetP - displayP) < 0.0005) {
+          displayP = targetP;
+        } else {
+          const ease = 1 - Math.exp(-dt * 12);
+          displayP += (targetP - displayP) * ease;
+          if (Math.abs(targetP - displayP) < 0.0005) {
+            displayP = targetP;
+          }
+        }
+        applyProgress(displayP);
+      }
+      if (p === prevP) draw();
+    }
+    if (visible && (!reduced || autoPlaying)) {
+      rafId = requestAnimationFrame(stepFrame);
+    }
+  }
+
+  function syncLoop() {
+    if (visible && (!reduced || autoPlaying)) {
+      if (!rafId) { lastFrameMs = 0; rafId = requestAnimationFrame(stepFrame); }
+    } else {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      lastFrameMs = 0;
+      if (reduced && !autoPlaying) { ambientTime = 0; draw(); }
+    }
+  }
+
+  function setProgress(v, opts = {}) {
+    if (autoPlaying) setAutoPlay(false);
+    const nextP = clamp(Number.isFinite(v) ? v : 0, 0, 1);
+    if (nextP < 1) holdSec = 0;
+    targetP = nextP;
+    if (opts?.immediate || reduced) {
+      displayP = targetP;
+      applyProgress(displayP);
+    } else {
+      syncLoop();
+    }
+  }
+
+  function setAutoPlay(next) {
+    const want = Boolean(next);
+    if (want) {
+      holdSec = 0;
+      if (targetP >= 0.96) {
+        targetP = 0;
+        displayP = 0;
+        applyProgress(0);
+      } else if (displayP !== targetP) {
+        displayP = targetP;
+        applyProgress(displayP);
+      }
+    }
+    if (autoPlaying === want) return autoPlaying;
+    autoPlaying = want;
+    onAutoPlayChange?.(autoPlaying);
+    syncLoop();
+    return autoPlaying;
+  }
+
+  function toggleAutoPlay() {
+    return setAutoPlay(!autoPlaying);
+  }
+
+  function scrub(v) {
+    setProgress(v);
+  }
+
+  function setReduced(next) {
+    reduced = Boolean(next);
+    if (reduced) {
+      ambientTime = 0;
+      displayP = targetP;
+      applyProgress(displayP);
+    }
+    syncLoop();
+    draw();
   }
 
   motionMq.addEventListener('change', () => {
-    reduced = motionMq.matches;
-    syncAmbientLoop();
+    setReduced(motionMq.matches);
   });
 
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver((entries) => {
     visible = entries.some((e) => e.isIntersecting);
-    syncAmbientLoop();
+    syncLoop();
   }, { threshold: 0.02 }).observe(canvas);
   resize();
-  setProgress(0);
-  return { setProgress, resize, get progress() { return p; } };
+  setProgress(0, { immediate: true });
+  onAutoPlayChange?.(autoPlaying);
+  syncLoop();
+  return {
+    setProgress,
+    scrub,
+    resize,
+    setReduced,
+    setAutoPlay,
+    toggleAutoPlay,
+    get progress() { return targetP; },
+    get displayProgress() { return displayP; },
+    get autoPlaying() { return autoPlaying; },
+  };
 }

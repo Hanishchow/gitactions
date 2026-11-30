@@ -59,24 +59,26 @@
       <div class="hero-track" id="heroTrack">
         <div class="hero-stage" id="heroStage">
           <canvas id="heroGl" class="hero-gl" role="img" aria-label="A transparent brain with neurons firing, two sensor pads docking on the temples and a replayed example EEG. Illustration with made-up data."></canvas>
-          <div class="hero-copy">
-            <p class="eyebrow">Research prototype · not for clinical use</p>
-            <h1>Evidence, <em>not a verdict.</em></h1>
-            <p class="lede">Was this seizure-like event epileptic, or a psychogenic non-epileptic event (PNES)? Could a lab-reported genetic result affect anti-seizure drug choices? SeizureLens illustrates how signs might be combined and separately shows selected genetic drug warnings. Its estimates and rules are not clinically validated. Do not use this prototype for diagnosis, treatment, or other clinical decisions.</p>
-            <p class="cta">
-              <a class="btn btn--primary" href="#try" id="uploadVideoLink">Upload a video</a>
-              <a class="btn" href="#eegUpload">EEG data</a>
-              <a class="btn" href="#how">How it works</a>
-            </p>
-          </div>
-          <aside class="hero-panel" aria-label="Replayed example EEG">
-            <canvas id="heroEeg" class="hero-eeg" role="img" aria-label="Four replayed example EEG traces. Illustration with made-up data."></canvas>
-            <div class="chip" id="heroChip" role="status" aria-live="polite">
-              <strong>Post-event slowing: experimental result.</strong>
-              <span>Not used in the probability.</span>
-              <small>Replayed example. Illustration only, not a diagnosis.</small>
+          <div class="hero-left">
+            <div class="hero-copy">
+              <p class="eyebrow">Research prototype · not for clinical use</p>
+              <h1>Evidence, <em>not a verdict.</em></h1>
+              <p class="lede">Was this seizure-like event epileptic, or a psychogenic non-epileptic event (PNES)? Could a lab-reported genetic result affect anti-seizure drug choices? SeizureLens illustrates how signs might be combined and separately shows selected genetic drug warnings. Its estimates and rules are not clinically validated. Do not use this prototype for diagnosis, treatment, or other clinical decisions.</p>
+              <p class="cta">
+                <a class="btn btn--primary" href="#try" id="uploadVideoLink">Upload a video</a>
+                <a class="btn" href="#eegUpload">EEG data</a>
+                <a class="btn" href="#how">How it works</a>
+              </p>
             </div>
-          </aside>
+            <aside class="hero-panel" aria-label="Replayed example EEG">
+              <canvas id="heroEeg" class="hero-eeg" role="img" aria-label="Four replayed example EEG traces. Illustration with made-up data."></canvas>
+              <div class="chip" id="heroChip" role="status" aria-live="polite">
+                <strong>Post-event slowing: experimental result.</strong>
+                <span>Not used in the probability.</span>
+                <small>Replayed example. Illustration only, not a diagnosis.</small>
+              </div>
+            </aside>
+          </div>
           <div class="hero-foot">
             <span class="badge">Illustration</span>
             <span id="heroCaption" class="hero-caption" aria-live="off"></span>
@@ -100,7 +102,7 @@
           </div>
           <p id="geneCaption" class="gene-caption" aria-live="off"></p>
           <div id="geneBadge" class="gene-badge" role="status"></div>
-          <p class="gene-note"><span class="badge">Illustration</span> <span id="geneNote"></span></p>
+          <p class="gene-note"><span class="badge">Illustration</span> <span id="geneNote"></span> <span class="hero-progress gene-progress" id="geneProgress" title="Click to jump along the genetics sequence" aria-hidden="true"><i id="geneBar"></i></span> <button type="button" class="hero-play gene-play" id="genePlay" aria-pressed="false">Play</button></p>
         </div>
       </div>
     </section>
