@@ -14,6 +14,7 @@ import { pct, lrText, fmtBytes, fmtClock, findDois } from './lib/format.js';
 import { buildReportHtml } from './lib/report.js';
 import { CONFLICT_LINE, UNKNOWN_LINE, DISCLAIMER_LINE, ESTIMATE_LINE } from './lib/disclaimers.js';
 import { SCORED_SIGNS, CHIP_SIGNS, EXAMPLE_BADGE } from './content.js';
+import { videoReportText, downloadVideoReport } from './lib/video-report.js';
 
 const SOURCES = ['example', 'clip', 'camera'];
 const TEST_LABEL = { video_eeg: 'Video-EEG', prolactin: 'Prolactin' };
@@ -111,9 +112,11 @@ export function initWorkbench() {
       const res = await a.analyse(analysedFile, { onProgress: () => {} });
       // A result belongs only to the exact clip that was analysed, even if the user replaced it meanwhile.
       if (clip.file !== analysedFile || clip.url !== analysedUrl) return;
+      const reportText = videoReportText(res);
       states.clip = { ...applyAnalysis(states.clip, res, 'clip'), entries: states.clip.entries };
       run.measuredOnClip = true; run.notes = states.clip.notes ?? [];
       showError('');
+      downloadVideoReport(reportText);
     } catch (err) {
       if (clip.file === analysedFile && clip.url === analysedUrl) showError('The analyser stopped: ' + (err && err.message ? err.message : err) + '. Signs stay unknown, which changes nothing.');
     } finally { run.running = false; renderAll(); }

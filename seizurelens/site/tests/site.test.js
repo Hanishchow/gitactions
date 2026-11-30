@@ -267,3 +267,11 @@ test('h() flattens nested arrays of children (a list of links must not be printe
 test('the private brain meshes are git-ignored', () => {
   assert.match(readFileSync(join(site, '.gitignore'), 'utf8'), /assets\/models\/\*\.glb/);
 });
+test('video report requires analyser observations and preserves unknown values', async () => {
+  const { videoReportText } = await import('../js/lib/video-report.js');
+  assert.throws(() => videoReportText({}), /no observations/);
+  const report = videoReportText({ observations: { eyes_closed: true, asynchronous_movements: null } });
+  assert.match(report, /eyes closed: yes/);
+  assert.match(report, /asynchronous movements: unknown/);
+  assert.match(report, /not a diagnosis/i);
+});
