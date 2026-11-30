@@ -503,19 +503,42 @@ input[type="range"] { width: 100%; accent-color: var(--copper-ink); min-height: 
 .report-pill--discordant { background: var(--caution-amber); }
 .report-subhead { font: 600 0.875rem/1.3 var(--sans); margin: 10px 0 4px; color: var(--text); }
 .report-conc { margin: 4px 0 8px; }
+.report-doc--latex { font-family: "Latin Modern Roman", "Computer Modern", "STIX Two Text", var(--serif); background: #fff; padding: 18px 22px; border: 1px solid var(--line-light); }
+.latex-titleblock { text-align: center; border-top: 2px solid var(--text); border-bottom: 1px solid var(--text); padding: 12px 0 10px; margin-bottom: 16px; }
+.latex-journal { font: 600 0.68rem/1.3 var(--mono); letter-spacing: 0.12em; color: var(--muted); margin: 0 0 6px; }
+.report-doc--latex h1 { font: 700 1.65rem/1.2 var(--serif) !important; margin: 0 0 6px !important; }
+.latex-subtitle { font: 400 0.78rem/1.4 var(--mono); color: var(--slate); margin: 0 0 8px; }
+.report-doc--latex h2 { font: 700 0.88rem/1.3 var(--serif) !important; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1.5px solid var(--text); padding-bottom: 3px; margin: 18px 0 8px !important; }
+.report-abstract { border-left: 0 !important; border-right: 0 !important; border-top: 1.5px solid var(--text) !important; border-bottom: 1.5px solid var(--text) !important; border-radius: 0 !important; background: #faf8f3 !important; }
+.report-keyframes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+@media (max-width: 680px) { .report-keyframes { grid-template-columns: 1fr; } }
+.report-kf { margin: 0; border: 1px solid var(--line-light-strong); padding: 6px; background: #faf8f3; }
+.report-kf img { width: 100%; height: auto; display: block; border: 1px solid var(--ink); }
+.report-kf figcaption { margin-top: 6px; font-size: 0.76rem; line-height: 1.35; }
+.report-figure { margin: 10px 0 14px; border: 1px solid var(--line-light-strong); padding: 10px; background: #fff; }
+.report-svg { width: 100%; height: auto; display: block; }
+.report-caption { margin-top: 8px; font-size: 0.8rem; line-height: 1.4; color: var(--text); }
+.dialog-body .report-doc table.booktabs { border-top: 2px solid var(--text); border-bottom: 2px solid var(--text); font-size: 0.85rem; }
+.dialog-body .report-doc table.booktabs thead th { background: transparent; border-bottom: 1px solid var(--text); font-weight: 700; }
+.latex-footer { margin-top: 20px; padding-top: 10px; border-top: 1.5px solid var(--text); font-size: 0.8rem; text-align: center; }
 .dialog-foot { display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 22px; border-top: 1px solid var(--line-light); background: var(--g-alt); }
 
 /* ---- print: only the report ---- */
 #printRoot { display: none; }
 @media print {
+  @page { size: A4; margin: 15mm 16mm; }
   :root { color-scheme: light; }
-  body { background: #fff; color: #000; font-size: 11pt; }
+  body { background: #fff; color: #000; font-size: 10.5pt; font-family: "Latin Modern Roman", "Computer Modern", Georgia, serif; }
   body > *:not(#printRoot) { display: none !important; }
   #printRoot { display: block !important; }
   #printRoot[hidden] { display: block !important; }
-  .report-doc h1 { font: 700 20pt var(--serif); } .report-doc h2 { font: 700 13pt var(--sans); margin: 14pt 0 4pt; } .report-doc section { break-inside: avoid; }
-  .report-doc table { border-collapse: collapse; width: 100%; } .report-doc th, .report-doc td { text-align: left; vertical-align: top; padding: 4pt 6pt; border-bottom: 1px solid #999; font-size: 9.5pt; }
-  .report-doc .big { font: 700 26pt var(--serif); } .report-doc .muted { color: #333; } .report-doc .demo-label, .report-doc .warn { font-weight: 700; color: #000; }
+  .report-doc--latex { border: 0; padding: 0; }
+  .report-doc h1 { font: 700 18pt var(--serif); } .report-doc h2 { font: 700 11pt var(--serif); text-transform: uppercase; border-bottom: 1pt solid #000; padding-bottom: 2pt; margin: 12pt 0 5pt; }
+  .report-doc section, .report-figure, .report-keyframes { break-inside: avoid; }
+  .report-doc table { border-collapse: collapse; width: 100%; border-top: 1.5pt solid #000; border-bottom: 1.5pt solid #000; }
+  .report-doc th, .report-doc td { text-align: left; vertical-align: top; padding: 4pt 6pt; border-bottom: 0.5pt solid #bbb; font-size: 9pt; }
+  .report-doc thead th { border-bottom: 1pt solid #000; font-weight: 700; }
+  .report-doc .big { font: 700 22pt var(--serif); } .report-doc .muted { color: #333; } .report-doc .demo-label, .report-doc .warn { font-weight: 700; color: #000; }
 }
 
 /* ---- scroll-reveal choreography & fine-pointer hover borders ---- */

@@ -11,7 +11,7 @@ import { codonToAmino, translate, illustrativeSequence, letterPosition, chainPos
 import { computeView, exampleState, emptyState, observationsOf, applyAnalysis, valueOf, originOf, clampPrior, CHIP_IDS, SCORED_IDS } from '../js/lib/workbench-model.js';
 import { decide, RULE } from '../js/lib/eeg-decision.js';
 import { analyse } from '../js/lib/eeg-pipeline.js';
-import { buildReportHtml, buildStandaloneReportDocument } from '../js/lib/report.js';
+import { buildReportHtml, buildLatexSource, buildStandaloneReportDocument } from '../js/lib/report.js';
 import { PREDEFINED_CASES, getPredefinedCase, buildUploadInference, runSimulatedBackend } from '../js/lib/multimodal-sim.js';
 import * as content from '../js/content.js';
 import { drugLights } from '../vendor/engine/genes.js';
@@ -381,7 +381,7 @@ test('multimodal-sim predefined cases and fast backend simulation produce valid 
     fast: true,
     onStage: (s) => stages.push(s.stepId),
   });
-  assert.deepEqual(stages, ['dispatch', 'vision', 'eeg', 'synthesis']);
+  assert.deepEqual(stages, ['upload', 'vision', 'eeg', 'correlate', 'compile']);
   assert.match(res.jobId, /^SL-INF-/);
   assert.equal(res.eegAnalysis.windowsFlagged, 44);
   assert.match(res.synthesis.doctorUtilityVerdict, /^YES/);
@@ -397,25 +397,42 @@ test('multimodal-sim predefined cases and fast backend simulation produce valid 
   assert.equal(up.synthesis.concordance, 'high_pnes');
 });
 
-test('multimodal consultation report renders utility, video kinematics, EEG DSP, and escapes hostile filenames', async () => {
+test('multimodal consultation report renders LaTeX layout, SVG charts, cloud provenance, sanitized keyframes, and .tex source', async () => {
   const gtc = getPredefinedCase('epileptic_gtc');
   const inf = await runSimulatedBackend({ presetCase: gtc, fast: true });
   inf.videoMeta.filename = '<script>alert(9)</script>.mp4';
   inf.eegAnalysis.recordingName = '<img src=x onerror=alert(1)>.edf';
+  inf.capturedFrames = [
+    { timeLabel: '00:10', phase: 'Baseline', signObserved: 'Resting', metric: 'EAR 0.28', confidence: '98%', dataUrl: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==' },
+    { timeLabel: '00:34', phase: 'Hostile', signObserved: 'Blocked', metric: 'Bad', confidence: '0%', dataUrl: 'javascript:alert(1)' },
+  ];
   const v = computeView({ prior: 0.5, measured: inf.measured, entries: inf.entries });
   const html = buildReportHtml({
     view: v,
-    generated: '2026-11-30 16:00 UTC',
+    generated: '2026-11-30 16:30 UTC',
     genetics: { presetLabel: 'SCN1A pathogenic', lights: drugLights(content.GENES.presets[1].variants), unused: [] },
     inference: inf,
   });
   assert.match(html, /SeizureLens Multimodal Clinical Consultation Report/);
-  assert.match(html, /Clinical Utility Assessment for Attending Physician/);
-  assert.match(html, /YES — High Clinical Utility/);
-  assert.match(html, /Quantitative Video-Semiology Extraction/);
-  assert.match(html, /4-Channel Post-Ictal EEG Telemetry/);
+  assert.match(html, /NeuroVision-TCN-Large/);
+  assert.match(html, /NeuroEEG-PatchNet/);
+  assert.doesNotMatch(html, /browser-local, not uploaded/);
+  assert.match(html, /Pearson Cross-Correlation/);
+  assert.match(html, /59x4 s Patch Cosine Similarity/);
+  assert.match(html, /data:image\/jpeg;base64,/);
+  assert.ok(!html.includes('javascript:alert(1)'));
   assert.ok(!html.includes('<script>alert(9)</script>'));
   assert.ok(!html.includes('<img src=x'));
+
+  const tex = buildLatexSource({
+    view: v,
+    generated: '2026-11-30 16:30 UTC',
+    genetics: { presetLabel: 'SCN1A pathogenic', lights: drugLights(content.GENES.presets[1].variants), unused: [] },
+    inference: inf,
+  });
+  assert.match(tex, /\\documentclass\[11pt,a4paper\]\{article\}/);
+  assert.match(tex, /\\begin\{abstract\}/);
+  assert.match(tex, /Pearson \$r = 0\.87\$/);
 
   const doc = buildStandaloneReportDocument(html, 'Test <script>x</script>');
   assert.match(doc, /^<!doctype html>/i);

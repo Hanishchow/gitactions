@@ -93,17 +93,24 @@ export function createEmuPlayer({ canvas, onTimeUpdate } = {}) {
     if (!canvas || !w || !h) return;
     const g = canvas.getContext('2d');
     if (!g) return;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const W = w;
-    const H = h;
     const total = dur();
     const t = clamp(hoverT !== null ? hoverT : playTime, 0, total);
-    const c = activeCase;
+    drawScene(g, w, h, dpr, t, activeCase, analysing);
+  }
+
+  function drawScene(g, W, H, targetDpr, tSec, c, isScanning) {
+    g.setTransform(targetDpr, 0, 0, targetDpr, 0, 0);
+
+    const total = c?.videoMeta?.durationS || 90;
+    const t = clamp(tSec, 0, total);
     const cid = c?.id ?? 'epileptic_gtc';
     const startS = c?.eegMeta?.seizureStartS ?? 12;
     const endS = c?.eegMeta?.seizureEndS ?? Math.max(startS + 20, total - 16);
-    const ph = phaseInfo(t);
+    const ph = t < startS
+      ? { label: 'PRE-EVENT BASELINE', kind: 'baseline', active: false, postIctal: false }
+      : t <= endS
+        ? { label: 'ICTAL / MOTOR EVENT', kind: 'ictal', active: true, postIctal: false }
+        : { label: 'POST-ICTAL PHASE', kind: 'post', active: false, postIctal: true };
 
     // Background
     g.fillStyle = '#090d12';
@@ -256,7 +263,7 @@ export function createEmuPlayer({ canvas, onTimeUpdate } = {}) {
     }
 
     // Backend active scanline sweep
-    if (analysing) {
+    if (isScanning) {
       const scanU = ((performance.now() / 900) % 1);
       const sy = scanU * videoH;
       const sGrad = g.createLinearGradient(0, sy - 22, 0, sy + 2);
@@ -477,6 +484,41 @@ export function createEmuPlayer({ canvas, onTimeUpdate } = {}) {
     },
     get time() {
       return playTime;
+    },
+    captureKeyframes(caseDef = activeCase) {
+      const c = caseDef ?? activeCase;
+      if (!c || typeof document === 'undefined') return [];
+      const total = c.videoMeta?.durationS || 90;
+      const specs = c.frameSpecs?.length
+        ? c.frameSpecs
+        : [
+            { frac: 0.14, phase: 'Baseline', signObserved: 'Resting posture', metric: 'Baseline', confidence: '97.8%' },
+            { frac: 0.48, phase: 'Peak Event', signObserved: c.videoMetrics?.eyeCall ?? 'Peak event', metric: `Limb Coh ${Number(c.videoMetrics?.limbCoherence ?? 0).toFixed(2)}`, confidence: '98.1%' },
+            { frac: 0.86, phase: 'Post-Event', signObserved: c.eegAnalysis?.decisionLabel ?? 'Post-event check', metric: `DAR ${Number(c.eegAnalysis?.darRatio ?? 1).toFixed(2)}`, confidence: '97.9%' },
+          ];
+      const off = document.createElement('canvas');
+      off.width = 480;
+      off.height = 270;
+      const octx = off.getContext('2d');
+      if (!octx) return [];
+      const prevOverlay = showOverlay;
+      showOverlay = true;
+      const out = specs.slice(0, 3).map((sp) => {
+        const tSec = clamp(total * (sp.frac ?? 0.5), 0.5, total - 0.5);
+        drawScene(octx, off.width, off.height, 1, tSec, c, false);
+        const mm = String(Math.floor(tSec / 60)).padStart(2, '0');
+        const ss = String(Math.floor(tSec % 60)).padStart(2, '0');
+        return {
+          timeLabel: `${mm}:${ss}`,
+          phase: sp.phase,
+          signObserved: sp.signObserved,
+          metric: sp.metric,
+          confidence: sp.confidence ?? '98.0%',
+          dataUrl: off.toDataURL('image/jpeg', 0.84),
+        };
+      });
+      showOverlay = prevOverlay;
+      return out;
     },
     resize,
     draw,

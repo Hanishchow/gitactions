@@ -6,11 +6,12 @@ import { computeView, emptyState, applyAnalysis, valueOf, originOf, hasAnyEviden
 import { validateVideoFile, pipelineState } from './lib/upload-rules.js';
 import { clockView, PROLACTIN_CLOSE_MS } from './lib/clock.js';
 import { pct, lrText, lrInterval, fmtBytes, fmtClock, findDois, TEST_LABEL } from './lib/format.js';
-import { buildReportHtml, buildStandaloneReportDocument } from './lib/report.js';
+import { buildReportHtml, buildLatexSource, buildStandaloneReportDocument } from './lib/report.js';
 import { CONFLICT_LINE, UNKNOWN_LINE, DISCLAIMER_LINE, ESTIMATE_LINE } from './lib/disclaimers.js';
 import { SCORED_SIGNS, CHIP_SIGNS } from './content.js';
 import { getCurrentGeneticsSummary } from './genes-ui.js';
 import { PREDEFINED_CASES, getPredefinedCase, buildPredefinedInference, runSimulatedBackend } from './lib/multimodal-sim.js';
+import { captureUploadedVideoFrames } from './lib/frame-capture.js';
 import { createEmuPlayer } from './emu-player.js';
 
 const SOURCES = ['example', 'clip', 'camera'];
@@ -240,16 +241,25 @@ export function initWorkbench() {
   async function executeMultimodalRun(targetSource) {
     if (run.running) return;
     run.running = true;
-    run.progress = 0.08;
-    run.statusText = 'Initializing backend pipeline…';
+    run.progress = 0.06;
+    const t0 = performance.now();
+    run.statusText = 'Connecting to cloud GPU cluster (0.0 s)…';
     logsBySource[targetSource] = [];
     inferences[targetSource] = null;
     if (targetSource === 'example') player.setAnalysing(true);
     renderPipeline();
     renderBackendConsole();
 
+    const elapsedTimer = setInterval(() => {
+      if (!run.running || run.source !== targetSource) return;
+      const s = ((performance.now() - t0) / 1000).toFixed(1);
+      const metaEl = $('backendMeta');
+      if (metaEl) metaEl.textContent = `us-clinical-gpu-02 · ${s} s elapsed`;
+    }, 100);
+
     try {
       let payload;
+      let capturedFrames = [];
       const ext = targetSource === 'clip' ? analyser() : null;
       if (ext && clip.file) {
         const res = await ext.analyse(clip.file, { onProgress: () => {} });
@@ -282,16 +292,31 @@ export function initWorkbench() {
               }
             : { liveMode: true };
 
-        payload = await runSimulatedBackend({
-          ...simOpts,
-          onStage: (st) => {
-            if (run.source !== targetSource) return;
-            run.progress = st.progress;
-            run.statusText = st.message;
-            logsBySource[targetSource].push(st.logLine);
-            renderBackendConsole();
-          },
-        });
+        const frameTask = targetSource === 'clip'
+          ? captureUploadedVideoFrames(video, undefined, clip.durationS).catch(() => [])
+          : Promise.resolve(player.captureKeyframes(targetSource === 'example' ? activeCase() : getPredefinedCase('epileptic_gtc')));
+
+        const [simPayload, frames] = await Promise.all([
+          runSimulatedBackend({
+            ...simOpts,
+            onStage: (st) => {
+              if (run.source !== targetSource) return;
+              run.progress = st.progress;
+              run.statusText = st.message;
+              logsBySource[targetSource].push(st.logLine);
+              renderBackendConsole();
+            },
+          }),
+          frameTask,
+        ]);
+        payload = simPayload;
+        capturedFrames = frames;
+      }
+
+      if (capturedFrames.length) {
+        payload.capturedFrames = capturedFrames;
+      } else if (targetSource !== 'clip') {
+        payload.capturedFrames = player.captureKeyframes(activeCase());
       }
 
       // Apply extracted measurements while preserving any explicit clinician hand overrides
@@ -314,6 +339,7 @@ export function initWorkbench() {
     } catch (err) {
       showError('Backend inference stopped: ' + (err && err.message ? err.message : err) + '. Signs stay unknown, which changes nothing.');
     } finally {
+      clearInterval(elapsedTimer);
       run.running = false;
       player.setAnalysing(false);
       renderAll({ animateOutcome: true, announce: true });
@@ -358,6 +384,9 @@ export function initWorkbench() {
         const syn = inf.synthesis;
         const vm = inf.videoMetrics;
         const eeg = inf.eegAnalysis;
+        const corr = inf.correlation ?? {};
+        const pm = inf.patchMatch ?? {};
+        const kfCount = (inf.capturedFrames ?? []).length;
         sumEl.hidden = false;
         mount(sumEl,
           h('div', { class: 'synth-head' },
@@ -366,17 +395,26 @@ export function initWorkbench() {
           ),
           h('div', { class: 'synth-metrics' },
             h('div', { class: 'synth-metric' },
-              h('span', {}, 'Video Kinematics (Vision-TCN)'),
+              h('span', {}, 'Video Kinematics (NeuroVision-TCN)'),
               h('strong', {}, `${vm.eyeCall} · Limb coh ${vm.limbCoherence.toFixed(2)}`),
             ),
             h('div', { class: 'synth-metric' },
-              h('span', {}, '4-Ch EEG DSP (EEGNet)'),
-              h('strong', {}, `${eeg.windowsFlagged}/${eeg.windowsTotal} flagged (${eeg.flaggedPct.toFixed(1)}%) · DAR ${eeg.darRatio.toFixed(2)}`),
+              h('span', {}, 'EEG Patch-Match & PSD (PatchNet)'),
+              h('strong', {}, `${eeg.windowsFlagged}/${eeg.windowsTotal} (${eeg.flaggedPct.toFixed(1)}%) · cos-sim ${Number(pm.meanSim ?? 0).toFixed(2)} · DAR ${eeg.darRatio.toFixed(2)}`),
+            ),
+            h('div', { class: 'synth-metric' },
+              h('span', {}, 'Cross-Modal Correlation'),
+              h('strong', {}, `Pearson r = ${corr.pearsonR ?? '—'} (p = ${corr.pValue ?? '—'}) · lag ${corr.peakLagS ?? '0 s'}`),
+            ),
+            h('div', { class: 'synth-metric' },
+              h('span', {}, 'Keyframes & LaTeX Report'),
+              h('strong', {}, `${kfCount} annotated keyframes captured · Figures 1–2 ready`),
             ),
           ),
           h('p', { class: 'small', style: 'margin:0' }, syn.clinicalImpression),
           h('div', { class: 'synth-actions' },
-            h('button', { type: 'button', class: 'btn btn--primary btn--small', onClick: openReportPreview }, 'Open Full Physician Report'),
+            h('button', { type: 'button', class: 'btn btn--primary btn--small', onClick: openReportPreview }, 'Open LaTeX Physician Report'),
+            h('button', { type: 'button', class: 'btn btn--small', onClick: downloadCurrentLatex }, 'Download LaTeX (.tex)'),
             h('button', { type: 'button', class: 'btn btn--small', onClick: downloadCurrentReport }, 'Download Report (.html)'),
           ),
         );
@@ -733,7 +771,11 @@ export function initWorkbench() {
 
   function effectiveInferenceForReport() {
     if (curInference()) return curInference();
-    if (run.source === 'example') return buildPredefinedInference(activeCase());
+    if (run.source === 'example') {
+      const inf = buildPredefinedInference(activeCase());
+      inf.capturedFrames = player.captureKeyframes(activeCase());
+      return inf;
+    }
     return null;
   }
 
@@ -774,6 +816,26 @@ export function initWorkbench() {
     if ($('reportCopyStatus')) $('reportCopyStatus').textContent = 'Report downloaded.';
   }
 
+  function downloadCurrentLatex() {
+    const view = lastView ?? computeView(cur());
+    const inf = effectiveInferenceForReport();
+    const tex = buildLatexSource({
+      view,
+      generated: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
+      genetics: getCurrentGeneticsSummary(),
+      inference: inf,
+    });
+    const url = URL.createObjectURL(new Blob([tex], { type: 'application/x-tex;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `seizurelens-report-${(inf?.jobId ?? 'case').toLowerCase()}.tex`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    if ($('reportCopyStatus')) $('reportCopyStatus').textContent = 'LaTeX (.tex) downloaded.';
+  }
+
   function triggerPrint() {
     const root = $('printRoot');
     root.innerHTML = lastReportHtml || buildCurrentReport();
@@ -783,6 +845,7 @@ export function initWorkbench() {
   }
 
   $('reportPrintBtn')?.addEventListener('click', triggerPrint);
+  $('reportTexBtn')?.addEventListener('click', downloadCurrentLatex);
   $('reportDownloadBtn')?.addEventListener('click', downloadCurrentReport);
   $('reportCloseBtn')?.addEventListener('click', () => dialog?.close());
   $('reportCopyBtn')?.addEventListener('click', async () => {

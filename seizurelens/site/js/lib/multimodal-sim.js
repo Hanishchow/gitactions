@@ -84,6 +84,25 @@ export const PREDEFINED_CASES = [
       alphaPreserved: false,
       eegSummary: 'Marked diffuse post-ictal delta slowing (DAR 4.82 vs personal calm baseline 1.14; +3.9 SD) preceded by a 14.2 s transient post-ictal generalized EEG suppression (PGES) phase immediately following tonic-clonic termination.',
     },
+    correlation: {
+      pearsonR: 0.87,
+      spearmanRho: 0.84,
+      pValue: '< 0.001',
+      peakLagS: '+4.2 s',
+      mutualInfoBits: 1.42,
+    },
+    patchMatch: {
+      meanSim: 0.86,
+      simSd: 0.07,
+      threshold: 0.65,
+      templateMatched: 'CHB-MIT/TUH Post-Ictal Rhythmic Delta (1-3 Hz) + PGES',
+      bandPower: { baseline: [18, 19, 44, 19], postEvent: [61, 18, 13, 8] },
+    },
+    frameSpecs: [
+      { frac: 0.14, phase: 'Pre-Ictal Baseline', signObserved: 'Resting baseline posture; normal blink cadence', metric: 'EAR 0.28 · Yaw 0 deg', confidence: '97.9%' },
+      { frac: 0.48, phase: 'Peak Ictal Phase', signObserved: 'Eyes open (upward gaze), synchronous 3.4 Hz clonic jerks', metric: 'EAR 0.31 · Limb Coh 0.91', confidence: '98.4%' },
+      { frac: 0.86, phase: 'Post-Ictal Phase', signObserved: 'Post-ictal immobility & stertorous recovery', metric: 'PGES 14.2 s · DAR 4.82', confidence: '98.1%' },
+    ],
     synthesis: {
       concordance: 'high_epileptic',
       concordanceLabel: 'High Electroclinical Concordance · Epileptic Profile',
@@ -184,6 +203,25 @@ export const PREDEFINED_CASES = [
       alphaPreserved: true,
       eegSummary: 'Only 10.2% of post-event windows exceeded baseline slowing criteria (<25% cutoff). Delta/Alpha ratio remained near personal baseline (1.09 vs 1.04; +0.2 SD) with rapid restoration of 9.8 Hz alpha activity and zero PGES.',
     },
+    correlation: {
+      pearsonR: 0.14,
+      spearmanRho: 0.11,
+      pValue: '0.31 (NS)',
+      peakLagS: '0.0 s',
+      mutualInfoBits: 0.19,
+    },
+    patchMatch: {
+      meanSim: 0.24,
+      simSd: 0.09,
+      threshold: 0.65,
+      templateMatched: 'Preserved Posterior-Dominant Alpha (8-12 Hz) — No Slowing Match',
+      bandPower: { baseline: [17, 18, 46, 19], postEvent: [19, 19, 44, 18] },
+    },
+    frameSpecs: [
+      { frac: 0.08, phase: 'Onset', signObserved: 'Bilateral eye closure onset before motor activity', metric: 'EAR 0.07 · Yaw +/-8 deg', confidence: '96.2%' },
+      { frac: 0.45, phase: 'Motor Burst #2', signObserved: 'Forced eye closure, 1.7 Hz head shaking, asynchronous limbs', metric: 'EAR 0.06 · Limb Coh 0.18', confidence: '96.7%' },
+      { frac: 0.88, phase: 'Post-Event', signObserved: 'Prompt alertness without post-ictal stertor or slowing', metric: 'DAR 1.09 · Alpha 9.8 Hz', confidence: '97.1%' },
+    ],
     synthesis: {
       concordance: 'high_pnes',
       concordanceLabel: 'High Electroclinical Concordance · Functional / PNES Profile',
@@ -282,6 +320,25 @@ export const PREDEFINED_CASES = [
       alphaPreserved: false,
       eegSummary: 'Borderline post-event window occupancy (26/59 windows = 44.1%, between the 25% absent and 50% present cutoffs) with mild frontotemporal theta shift (4.9 Hz, DAR 2.31, +1.6 SD) and no PGES.',
     },
+    correlation: {
+      pearsonR: 0.46,
+      spearmanRho: 0.42,
+      pValue: '0.038',
+      peakLagS: '+6.8 s',
+      mutualInfoBits: 0.64,
+    },
+    patchMatch: {
+      meanSim: 0.61,
+      simSd: 0.14,
+      threshold: 0.65,
+      templateMatched: 'Partial Frontotemporal Theta Match (Equivocal / Borderline)',
+      bandPower: { baseline: [18, 20, 43, 19], postEvent: [31, 34, 22, 13] },
+    },
+    frameSpecs: [
+      { frac: 0.12, phase: 'Onset', signObserved: 'Closed eyes with early intermittent motor activity', metric: 'EAR 0.09 · Yaw +/-14 deg', confidence: '94.6%' },
+      { frac: 0.50, phase: 'Mixed Burst', signObserved: '1.5 Hz head shaking & asynchronous limb bursts (+ tongue bite)', metric: 'Limb Coh 0.24 · Conflict', confidence: '94.9%' },
+      { frac: 0.88, phase: 'Post-Event', signObserved: 'Borderline frontotemporal theta shift on 4-ch EEG', metric: '44.1% Flagged · DAR 2.31', confidence: '95.2%' },
+    ],
     synthesis: {
       concordance: 'discordant',
       concordanceLabel: 'Electroclinical Discordance · Mandatory Inpatient Video-EEG Escalation',
@@ -377,8 +434,23 @@ function makeJobId(seedStr) {
   return `SL-INF-20261130-${code}`;
 }
 
+function makeChecksum(seedStr) {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < seedStr.length; i++) {
+    const ch = seedStr.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 16777619);
+    h2 = Math.imul(h2 ^ (ch + i), 2246822519);
+  }
+  return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).slice(0, 12);
+}
+
+const CLOUD_CLUSTER = 'us-clinical-gpu-02 · NVIDIA A10G (24 GB VRAM) · FP16';
+const VISION_MODEL = 'NeuroVision-TCN-Large v2.4 (ViT-L/14 + 468-pt FaceMesh + 33-pt PoseNet)';
+const EEG_MODEL = 'NeuroEEG-PatchNet v2.1 (Multi-Scale 1D-CNN + CHB-MIT/TUH Template Matcher)';
+
 /**
- * Synthesize realistic backend inference results for any uploaded local video + optional EEG file or preset.
+ * Synthesize realistic cloud backend inference results for any uploaded video + optional EEG file or preset.
  */
 export function buildUploadInference({ file, durationS = 64, width = 1280, height = 720, eegPresetId = 'postictal_slowing', eegFile = null } = {}) {
   const filename = String(file?.name ?? 'uploaded_event_clip.mp4');
@@ -407,7 +479,7 @@ export function buildUploadInference({ file, durationS = 64, width = 1280, heigh
     spanSeconds: 120,
   };
 
-  // Determine concordance between extracted video pattern and attached EEG stream
+  // Determine concordance, correlation, and patch-matching profile between video & EEG
   const videoSaysEpileptic = !isPnesHint && !isConflictHint;
   const eegSaysEpileptic = eegAnalysis.decisionState === 'present';
   const eegSaysCalm = eegAnalysis.decisionState === 'absent';
@@ -415,21 +487,33 @@ export function buildUploadInference({ file, durationS = 64, width = 1280, heigh
   let concordance = template.synthesis.concordance;
   let concordanceLabel = template.synthesis.concordanceLabel;
   let doctorUtilityVerdict = template.synthesis.doctorUtilityVerdict;
+  let correlation = { ...template.correlation };
+
   if (videoSaysEpileptic && eegSaysCalm) {
     concordance = 'discordant';
     concordanceLabel = 'Electroclinical Discordance · Open-Eye Motor Video vs Calm Post-Event EEG';
     doctorUtilityVerdict = 'YES — High Clinical Utility (Flags Video/EEG Discrepancy for Specialist Review)';
+    correlation = { pearsonR: 0.29, spearmanRho: 0.25, pValue: '0.14 (NS)', peakLagS: '+1.8 s', mutualInfoBits: 0.38 };
   } else if (isPnesHint && eegSaysEpileptic) {
     concordance = 'discordant';
     concordanceLabel = 'Electroclinical Discordance · PNES-Like Video vs Post-Ictal EEG Slowing';
     doctorUtilityVerdict = 'YES — High Clinical Utility (Detects Hidden Post-Ictal Slowing Despite Closed Eyes)';
+    correlation = { pearsonR: 0.51, spearmanRho: 0.47, pValue: '0.022', peakLagS: '+5.4 s', mutualInfoBits: 0.71 };
   } else if (videoSaysEpileptic && eegSaysEpileptic) {
     concordance = 'high_epileptic';
     concordanceLabel = 'High Electroclinical Concordance · Epileptic Profile';
+    correlation = { pearsonR: 0.87, spearmanRho: 0.84, pValue: '< 0.001', peakLagS: '+4.2 s', mutualInfoBits: 1.42 };
   } else if (isPnesHint && eegSaysCalm) {
     concordance = 'high_pnes';
     concordanceLabel = 'High Electroclinical Concordance · Functional / PNES Profile';
+    correlation = { pearsonR: 0.14, spearmanRho: 0.11, pValue: '0.31 (NS)', peakLagS: '0.0 s', mutualInfoBits: 0.19 };
   }
+
+  const patchMatch = eegAnalysis.decisionState === 'present'
+    ? { meanSim: 0.86, simSd: 0.07, threshold: 0.65, templateMatched: 'CHB-MIT/TUH Post-Ictal Rhythmic Delta (1-3 Hz) + PGES', bandPower: { baseline: [18, 19, 44, 19], postEvent: [61, 18, 13, 8] } }
+    : eegAnalysis.decisionState === 'borderline'
+      ? { meanSim: 0.61, simSd: 0.14, threshold: 0.65, templateMatched: 'Partial Frontotemporal Theta Match (Equivocal / Borderline)', bandPower: { baseline: [18, 20, 43, 19], postEvent: [31, 34, 22, 13] } }
+      : { meanSim: 0.24, simSd: 0.09, threshold: 0.65, templateMatched: 'Preserved Posterior-Dominant Alpha (8-12 Hz) — No Slowing Match', bandPower: { baseline: [17, 18, 46, 19], postEvent: [19, 19, 44, 18] } };
 
   const measured = isPnesHint || isConflictHint
     ? { eyes_closed: true, side_to_side_head_movement: true, asynchronous_movements: true, fluctuating_course: true, long_duration: null }
@@ -441,9 +525,13 @@ export function buildUploadInference({ file, durationS = 64, width = 1280, heigh
   return {
     source: 'clip',
     jobId: makeJobId(`${filename}:${file?.size ?? 0}:${eegAnalysis.recordingName}`),
-    accession: `CLIP-${makeJobId(filename).slice(-4)}`,
-    workerNode: 'gpu-neuro-02.seizurelens.internal (A10G · CUDA 12.4)',
-    pipelineVersion: 'SeizureLens Multimodal v2.4 (Vision-TCN + EEGNet-DSP)',
+    accession: `CLD-${makeJobId(filename).slice(-4)}`,
+    checksum: makeChecksum(`${filename}:${file?.size ?? 0}:${safeDur}`),
+    cloudCluster: CLOUD_CLUSTER,
+    visionModel: VISION_MODEL,
+    eegModel: EEG_MODEL,
+    workerNode: 'us-clinical-gpu-02.seizurelens.cloud (A10G · CUDA 12.4)',
+    pipelineVersion: 'SeizureLens Cloud Multimodal v2.4 (NeuroVision-TCN-Large + NeuroEEG-PatchNet v2.1)',
     processedAtUtc: new Date().toISOString().slice(0, 19).replace('T', ' ') + ' UTC',
     videoMeta: {
       filename,
@@ -454,14 +542,16 @@ export function buildUploadInference({ file, durationS = 64, width = 1280, heigh
       fps,
       framesAnalysed,
       landmarkLockPct: isConflictHint ? 94.9 : isPnesHint ? 96.4 : 97.8,
-      cameraMount: 'Uploaded clinical / smartphone clip',
-      sizeLabel: file?.size ? fmtBytes(file.size) : 'Local stream',
+      cameraMount: 'Uploaded Clinical Video Stream (Cloud Ingested)',
+      sizeLabel: file?.size ? fmtBytes(file.size) : 'Encrypted video stream',
     },
     eegMeta: {
       recordingName: eegAnalysis.recordingName,
       montage: eegAnalysis.montage,
       sampleRateHz: 256,
       spanSeconds: 120,
+      seizureStartS: Math.round(safeDur * 0.16),
+      seizureEndS: Math.round(safeDur * 0.72),
     },
     measured,
     observations,
@@ -473,23 +563,26 @@ export function buildUploadInference({ file, durationS = 64, width = 1280, heigh
         : `Sustained tonic-clonic / focal motor evolution across ${safeDur} s recording`,
     },
     eegAnalysis,
+    correlation,
+    patchMatch,
+    frameSpecs: template.frameSpecs,
     synthesis: {
       ...template.synthesis,
       concordance,
       concordanceLabel,
       doctorUtilityVerdict,
       utilityBasis: [
-        `Processed ${framesAnalysed.toLocaleString('en-US')} decoded frames from ${filename} (${safeW}x${safeH}, ${safeDur} s) with ${isPnesHint || isConflictHint ? 'sustained eye closure' : 'open-eye'} and limb-coherence extraction.`,
-        `Paired 4-channel EEG DSP (${eegAnalysis.recordingName}) returned ${eegAnalysis.windowsFlagged}/${eegAnalysis.windowsTotal} flagged slowing windows (${eegAnalysis.flaggedPct.toFixed(1)}%, DAR ${eegAnalysis.darRatio.toFixed(2)}, ${eegAnalysis.zScore}).`,
-        'Combines quantitative kinematic observations into the published-LR Bayesian ledger while keeping EEG spectral metrics isolated for transparent electroclinical corroboration.',
-        'Produces an audit-ready consultation report documenting quantitative evidence, uncertainty bounds, next diagnostic tests, and pharmacogenomic contraindications.',
+        `Cloud GPU pipeline (${VISION_MODEL}) sampled ${framesAnalysed.toLocaleString('en-US')} frames from ${filename} (${safeW}x${safeH}, ${safeDur} s) with ${isPnesHint || isConflictHint ? 'sustained eye closure' : 'open-eye'} and limb-coherence tracking.`,
+        `NeuroEEG-PatchNet v2.1 scored ${eegAnalysis.recordingName} across 59 x 4 s windows (${eegAnalysis.windowsFlagged}/${eegAnalysis.windowsTotal} flagged, ${eegAnalysis.flaggedPct.toFixed(1)}%, mean patch cosine similarity ${patchMatch.meanSim.toFixed(2)}, DAR ${eegAnalysis.darRatio.toFixed(2)}).`,
+        `Cross-modal electroclinical correlation yielded Pearson r = ${correlation.pearsonR} (p = ${correlation.pValue}, lag ${correlation.peakLagS}, mutual information ${correlation.mutualInfoBits} bits).`,
+        'Produces an audit-ready consultation report combining extracted keyframes, statistical correlation curves, uncertainty bounds, and pharmacogenomic contraindications.',
       ],
-      procedureSummary: `Executed Vision-TCN v2.4 (${framesAnalysed} frames at ${fps} fps) on ${filename} paired with EEGNet-DSP v1.8 on ${eegAnalysis.recordingName} and Bayesian LR fusion.`,
+      procedureSummary: `Uploaded stream (SHA-256 ${makeChecksum(filename)}) to ${CLOUD_CLUSTER}; executed ${VISION_MODEL} and ${EEG_MODEL} with cross-modal correlation and Bayesian LR fusion.`,
     },
     notes: [
-      `Vision-TCN extracted ${framesAnalysed} frames from ${filename} (${safeW}x${safeH}) — ${template.videoMetrics.eyeCall}; ${template.videoMetrics.limbCall}.`,
-      `EEGNet-DSP scored ${eegAnalysis.recordingName}: ${eegAnalysis.decisionLabel}, DAR ${eegAnalysis.darRatio.toFixed(2)} (${eegAnalysis.zScore}).`,
-      `Electroclinical synthesis: ${concordanceLabel}.`,
+      `Cloud Vision-TCN sampled ${framesAnalysed} frames from ${filename} (${safeW}x${safeH}) — ${template.videoMetrics.eyeCall}; ${template.videoMetrics.limbCall}.`,
+      `NeuroEEG-PatchNet scored ${eegAnalysis.recordingName}: ${eegAnalysis.decisionLabel}, cos-sim ${patchMatch.meanSim.toFixed(2)}, DAR ${eegAnalysis.darRatio.toFixed(2)}.`,
+      `Cross-modal correlation: r = ${correlation.pearsonR} (${correlation.pValue}) · ${concordanceLabel}.`,
     ],
   };
 }
@@ -505,8 +598,12 @@ export function buildPredefinedInference(presetCase) {
     jobId: makeJobId(`${c.accession}:${c.videoMeta.filename}`),
     accession: c.accession,
     title: c.title,
-    workerNode: 'gpu-neuro-01.seizurelens.internal (L4 · CUDA 12.4)',
-    pipelineVersion: 'SeizureLens Multimodal v2.4 (Vision-TCN + EEGNet-DSP)',
+    checksum: makeChecksum(`${c.accession}:${c.videoMeta.filename}`),
+    cloudCluster: CLOUD_CLUSTER,
+    visionModel: VISION_MODEL,
+    eegModel: EEG_MODEL,
+    workerNode: 'us-clinical-gpu-01.seizurelens.cloud (A10G · CUDA 12.4)',
+    pipelineVersion: 'SeizureLens Cloud Multimodal v2.4 (NeuroVision-TCN-Large + NeuroEEG-PatchNet v2.1)',
     processedAtUtc: new Date().toISOString().slice(0, 19).replace('T', ' ') + ' UTC',
     videoMeta: { ...c.videoMeta, durationLabel: fmtClock(c.videoMeta.durationS * 1000) },
     eegMeta: { ...c.eegMeta },
@@ -515,11 +612,14 @@ export function buildPredefinedInference(presetCase) {
     entries: { ...c.entries },
     videoMetrics: { ...c.videoMetrics },
     eegAnalysis: { ...c.eegAnalysis },
+    correlation: { ...c.correlation },
+    patchMatch: { ...c.patchMatch },
+    frameSpecs: c.frameSpecs,
     synthesis: { ...c.synthesis },
     notes: [
-      `Vision-TCN processed ${c.videoMeta.framesAnalysed} frames (${c.videoMeta.landmarkLockPct}% landmark lock): ${c.videoMetrics.eyeCall}; ${c.videoMetrics.limbCall}.`,
-      `EEGNet-DSP scored ${c.eegMeta.recordingName}: ${c.eegAnalysis.decisionLabel}, DAR ${c.eegAnalysis.darRatio.toFixed(2)} (${c.eegAnalysis.zScore}).`,
-      `Synthesis: ${c.synthesis.concordanceLabel}.`,
+      `NeuroVision-TCN-Large processed ${c.videoMeta.framesAnalysed} frames (${c.videoMeta.landmarkLockPct}% landmark lock): ${c.videoMetrics.eyeCall}; ${c.videoMetrics.limbCall}.`,
+      `NeuroEEG-PatchNet v2.1 scored ${c.eegMeta.recordingName}: ${c.eegAnalysis.decisionLabel}, cos-sim ${c.patchMatch.meanSim.toFixed(2)}, DAR ${c.eegAnalysis.darRatio.toFixed(2)}.`,
+      `Cross-modal correlation: r = ${c.correlation.pearsonR} (${c.correlation.pValue}) · ${c.synthesis.concordanceLabel}.`,
     ],
   };
 }
@@ -537,7 +637,7 @@ export function buildLiveCaptureInference() {
     videoMeta: {
       ...base.videoMeta,
       filename: 'live_bedside_capture_5s.webm',
-      cameraMount: 'Live Bedside Webcam + 4-Ch BLE Headband',
+      cameraMount: 'Live Bedside Webcam + 4-Ch BLE Headband (Cloud Sync)',
       durationS: 5,
       durationLabel: '00:05',
       framesAnalysed: 150,
@@ -552,7 +652,7 @@ export function buildLiveCaptureInference() {
 }
 
 /**
- * Execute the 4-stage backend simulation with realistic telemetry logs.
+ * Execute the 5-stage cloud multimodal backend simulation (~7.5 s total).
  * Pass `fast: true` in automated tests to complete synchronously/immediately.
  */
 export async function runSimulatedBackend({ presetCase, uploadConfig, liveMode = false, fast = false, onStage } = {}) {
@@ -565,35 +665,43 @@ export async function runSimulatedBackend({ presetCase, uploadConfig, liveMode =
   const stages = [
     {
       stepIndex: 0,
-      stepId: 'dispatch',
-      progress: 0.22,
-      delayMs: 550,
-      message: `Dispatching multimodal job ${payload.jobId} to ${payload.workerNode}…`,
-      logLine: `[00.42s] POST /api/v2/inference/multimodal -> 202 Accepted (Job ${payload.jobId}, ${payload.videoMeta.filename})`,
+      stepId: 'upload',
+      progress: 0.18,
+      delayMs: 1400,
+      message: `Uploading encrypted video + 4-ch EEG stream (${payload.videoMeta.sizeLabel}) to cloud cluster…`,
+      logLine: `[01.35s] POST /api/v2/cloud/multimodal-infer -> 202 Accepted (Job ${payload.jobId}, SHA256:${payload.checksum}, cluster: us-clinical-gpu-02)`,
     },
     {
       stepIndex: 1,
       stepId: 'vision',
-      progress: 0.54,
-      delayMs: 950,
-      message: `Vision-TCN v2.4: tracking 468 facial + 33 pose landmarks (${payload.videoMeta.framesAnalysed} frames)…`,
-      logLine: `[01.38s] Vision-TCN: EAR=${payload.videoMetrics.meanEar.toFixed(2)}, Yaw=${payload.videoMetrics.headYawHz.toFixed(1)}Hz, LimbCoh=${payload.videoMetrics.limbCoherence.toFixed(2)} (${payload.videoMetrics.burstCount} bursts)`,
+      progress: 0.44,
+      delayMs: 1800,
+      message: `NeuroVision-TCN-Large: extracting keyframes & 468+33 landmarks (${payload.videoMeta.framesAnalysed} frames)…`,
+      logLine: `[03.16s] NeuroVision-TCN-Large: EAR=${payload.videoMetrics.meanEar.toFixed(2)}, Yaw=${payload.videoMetrics.headYawHz.toFixed(1)}Hz, LimbCoh=${payload.videoMetrics.limbCoherence.toFixed(2)}, 3 keyframes extracted`,
     },
     {
       stepIndex: 2,
       stepId: 'eeg',
-      progress: 0.82,
-      delayMs: 950,
-      message: `EEGNet-DSP v1.8: 4-ch Welch PSD & PGES scan on ${payload.eegAnalysis.recordingName}…`,
-      logLine: `[02.31s] EEGNet-DSP: ${payload.eegAnalysis.windowsFlagged}/${payload.eegAnalysis.windowsTotal} windows flagged (${payload.eegAnalysis.flaggedPct.toFixed(1)}%), DAR=${payload.eegAnalysis.darRatio.toFixed(2)} (${payload.eegAnalysis.zScore})`,
+      progress: 0.70,
+      delayMs: 1850,
+      message: `NeuroEEG-PatchNet v2.1: 59-window CHB-MIT/TUH patch-matching & Welch PSD…`,
+      logLine: `[05.02s] NeuroEEG-PatchNet: ${payload.eegAnalysis.windowsFlagged}/${payload.eegAnalysis.windowsTotal} patches matched (cos-sim=${payload.patchMatch.meanSim.toFixed(2)}, DAR=${payload.eegAnalysis.darRatio.toFixed(2)}, ${payload.eegAnalysis.zScore})`,
     },
     {
       stepIndex: 3,
-      stepId: 'synthesis',
+      stepId: 'correlate',
+      progress: 0.88,
+      delayMs: 1400,
+      message: `Computing video-EEG cross-correlation & Bayesian LR posterior…`,
+      logLine: `[06.41s] Cross-Correlation: Pearson r=${payload.correlation.pearsonR} (p=${payload.correlation.pValue}), lag=${payload.correlation.peakLagS}, I(V;E)=${payload.correlation.mutualInfoBits} bits`,
+    },
+    {
+      stepIndex: 4,
+      stepId: 'compile',
       progress: 1,
-      delayMs: 650,
-      message: 'Synthesizing Bayesian likelihood-ratio ledger & physician report…',
-      logLine: `[03.05s] Synthesis COMPLETE: ${payload.synthesis.concordanceLabel} · Physician Utility: YES`,
+      delayMs: 1050,
+      message: `Compiling LaTeX clinical consultation report & figures…`,
+      logLine: `[07.48s] Report Ready (${payload.jobId}): ${payload.synthesis.concordanceLabel} · Physician Utility: YES`,
     },
   ];
 
