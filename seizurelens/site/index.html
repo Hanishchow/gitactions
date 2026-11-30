@@ -70,7 +70,7 @@
             </p>
           </div>
           <aside class="hero-panel" aria-label="Replayed example EEG">
-            <canvas id="heroEeg" class="hero-eeg" role="img" aria-label="Two replayed example EEG traces. Illustration with made-up data."></canvas>
+            <canvas id="heroEeg" class="hero-eeg" role="img" aria-label="Four replayed example EEG traces. Illustration with made-up data."></canvas>
             <div class="chip" id="heroChip" role="status" aria-live="polite">
               <strong>Post-event slowing: experimental result.</strong>
               <span>Not used in the probability.</span>
@@ -80,7 +80,8 @@
           <div class="hero-foot">
             <span class="badge">Illustration</span>
             <span id="heroCaption" class="hero-caption" aria-live="off"></span>
-            <span class="hero-progress" aria-hidden="true"><i id="heroBar"></i></span>
+            <span class="hero-progress" id="heroProgress" title="Click to jump along the sequence" aria-hidden="true"><i id="heroBar"></i></span>
+            <button type="button" class="hero-play" id="heroPlay" aria-pressed="false">Play</button>
             <span class="scroll-cue" aria-hidden="true">Scroll</span>
           </div>
           <p id="heroLoading" class="hero-loading" role="status">Loading the brain&hellip;</p>

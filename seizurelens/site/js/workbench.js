@@ -234,17 +234,23 @@ export function initWorkbench() {
   prior.addEventListener('input', () => {
     cur().prior = clampPrior(Number(prior.value) / 100);
     priorOut.textContent = `${prior.value}%`;
-    afterEdit({ announce: false });
+    afterEdit({ announce: false, animate: false });
   });
   prior.addEventListener('change', () => {
     endDrag();
     announceOutcome();
   });
 
-  function afterEdit({ announce = true } = {}) {
+  const motionMq = matchMedia('(prefers-reduced-motion: reduce)');
+  const fineMq = matchMedia('(hover: hover) and (pointer: fine)');
+  let reduced = motionMq.matches;
+  let pctRaf = 0;
+  let displayedProb = null;
+
+  function afterEdit({ announce = true, animate = true } = {}) {
     refreshOrigins();
     renderPipeline();
-    renderOutcome({ announce });
+    renderOutcome({ announce, animate });
   }
 
   // ------------------------------------------------------------------------------------------------ persistent outcome DOM
@@ -293,7 +299,40 @@ export function initWorkbench() {
     $('outcomeStatus').textContent = `Updated epileptic probability: ${pct(r.probEpileptic)}${r.conflict ? '. Signs disagree: video-EEG is needed.' : '.'}`;
   }
 
-  function renderOutcome({ announce = true } = {}) {
+  function updateBigPct(targetProb, animate) {
+    if (pctRaf) { cancelAnimationFrame(pctRaf); pctRaf = 0; }
+    const isDragging = ocDom.bar.classList.contains('is-dragging');
+    if (!animate || reduced || isDragging || displayedProb === null || Math.abs(targetProb - displayedProb) < 0.0005) {
+      displayedProb = targetProb;
+      ocDom.bigPct.textContent = pct(targetProb);
+      return;
+    }
+    const fromProb = displayedProb;
+    const startMs = performance.now();
+    const durationMs = 180;
+    const tick = (nowMs) => {
+      if (reduced || ocDom.bar.classList.contains('is-dragging')) {
+        pctRaf = 0;
+        displayedProb = targetProb;
+        ocDom.bigPct.textContent = pct(targetProb);
+        return;
+      }
+      const u = Math.min(1, (nowMs - startMs) / durationMs);
+      const ease = 1 - (1 - u) ** 3;
+      displayedProb = fromProb + (targetProb - fromProb) * ease;
+      ocDom.bigPct.textContent = pct(displayedProb);
+      if (u < 1) {
+        pctRaf = requestAnimationFrame(tick);
+      } else {
+        pctRaf = 0;
+        displayedProb = targetProb;
+        ocDom.bigPct.textContent = pct(targetProb);
+      }
+    };
+    pctRaf = requestAnimationFrame(tick);
+  }
+
+  function renderOutcome({ announce = true, animate = false } = {}) {
     if (!ocDom) initOutcomeDom();
     const view = computeView(cur());
     lastView = view;
@@ -307,7 +346,7 @@ export function initWorkbench() {
 
     ocDom.badge.textContent = example ? EXAMPLE_BADGE : run.source === 'clip' ? (run.measuredOnClip ? 'Local clip, measured' : 'Local clip, manual signs') : 'Manual clinician entry';
     ocDom.badge.className = example ? 'badge badge--example' : 'badge';
-    ocDom.bigPct.textContent = pct(r.probEpileptic);
+    updateBigPct(r.probEpileptic, animate);
     ocDom.rangeText.textContent = evidence
       ? `range ${pct(r.interval[0])} to ${pct(r.interval[1])} · baseline ${pct(view.state.prior)}`
       : `doctor's starting estimate; add a scored sign to compute an uncertainty interval`;
@@ -380,7 +419,7 @@ export function initWorkbench() {
     syncChips();
     syncPrior();
     renderPipeline();
-    renderOutcome({ announce: true });
+    renderOutcome({ announce: true, animate: true });
   }
 
   // ------------------------------------------------------------------------------------------------ report preview & print
@@ -476,18 +515,66 @@ export function initWorkbench() {
   $('clkMarkNormal').addEventListener('click', () => { cur().entries.prolactin_raised = 'no'; renderSigns(); afterEdit({ announce: true }); });
 
   // ------------------------------------------------------------------------------------------------ 4-track semiological canvas
+  const exCanvas = $('exCanvas');
+  const EX_BURSTS = [[10, 22], [28, 41], [46, 58], [66, 79]];
+  let exW = 0, exH = 0, exDpr = 1;
+  let exVisible = false, exHoverT = null;
+  let exRaf = 0, exLastMs = 0, exAnimTime = 0;
+  let exCachedW = 0, exCachedTracks = null;
+
+  function ensureExampleCurves(pw) {
+    const n = Math.max(40, Math.floor(pw));
+    if (exCachedTracks && exCachedW === n) return exCachedTracks;
+    let a = 3;
+    const rnd = () => ((a = (a * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const defs = [
+      { label: 'Motor bursts', color: '#c0764a', fn: (t) => (EX_BURSTS.some(([s, e]) => t >= s && t <= e) ? 0.25 + 0.7 * Math.abs(Math.sin(t * 3.1)) : 0.05) * (0.8 + 0.2 * rnd()) },
+      { label: 'Head oscillation', color: '#c0764a', fn: (t) => (EX_BURSTS.some(([s, e]) => t >= s && t <= e) ? 0.5 + 0.42 * Math.sin(t * 2.4) : 0.5) },
+      { label: 'Limb asynchrony', color: '#86a2bd', fn: (t) => (EX_BURSTS.some(([s, e]) => t >= s && t <= e) ? 0.5 + 0.4 * Math.cos(t * 1.9) : 0.5) },
+      { label: 'Eye closure', color: '#86a2bd', fn: (t) => (t >= 6 && t <= 84 ? 0.85 : 0.15) },
+    ];
+    exCachedTracks = defs.map((tr) => {
+      const vals = new Float32Array(n);
+      for (let px = 0; px < n; px++) vals[px] = tr.fn((px / n) * 90);
+      return { label: tr.label, color: tr.color, vals };
+    });
+    exCachedW = n;
+    return exCachedTracks;
+  }
+
+  function resizeExample() {
+    const r = exCanvas.getBoundingClientRect();
+    const nw = Math.round(r.width), nh = Math.round(r.height);
+    const ndpr = Math.min(devicePixelRatio || 1, 2);
+    if (!nw || !nh) return;
+    if (nw === exW && nh === exH && ndpr === exDpr) return;
+    exW = nw; exH = nh; exDpr = ndpr;
+    exCanvas.width = Math.round(exW * exDpr);
+    exCanvas.height = Math.round(exH * exDpr);
+    drawExample();
+  }
+
   function drawExample() {
-    const cv = $('exCanvas'), r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-    if (!r.width) return;
-    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
-    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const W = r.width, H = r.height;
+    if (!exW || !exH) return;
+    const g = exCanvas.getContext('2d');
+    g.setTransform(exDpr, 0, 0, exDpr, 0, 0);
+    const W = exW, H = exH;
     g.fillStyle = '#0b0f14'; g.fillRect(0, 0, W, H);
 
     const left = 104, right = 12, top = 26, bottom = 22;
     const pw = Math.max(40, W - left - right), ph = H - top - bottom;
-    const bursts = [[10, 22], [28, 41], [46, 58], [66, 79]];
-    let a = 3; const rnd = () => ((a = (a * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const isHovered = fineMq.matches && exHoverT !== null;
+    const showPlayhead = isHovered || (!reduced && exVisible);
+    const playT = isHovered ? exHoverT : ((exAnimTime / 12) % 1) * 90;
+
+    // Subtle shaded burst bands that brighten when the active playhead enters a burst
+    for (const [s, e] of EX_BURSTS) {
+      const bx0 = left + (s / 90) * pw;
+      const bx1 = left + (e / 90) * pw;
+      const inside = showPlayhead && playT >= s && playT <= e;
+      g.fillStyle = inside ? 'rgba(192, 118, 74, 0.16)' : 'rgba(192, 118, 74, 0.055)';
+      g.fillRect(bx0, top, bx1 - bx0, ph);
+    }
 
     g.fillStyle = '#b2bdc8'; g.font = '600 11px system-ui, sans-serif';
     g.fillText('Synthetic 90 s semiological tracks', 12, 17);
@@ -500,27 +587,123 @@ export function initWorkbench() {
       g.fillText(`${s}s`, x - (s === 0 ? 0 : 8), H - 7);
     }
 
-    const tracks = [
-      { label: 'Motor bursts', color: '#c0764a', fn: (t) => (bursts.some(([s, e]) => t >= s && t <= e) ? 0.25 + 0.7 * Math.abs(Math.sin(t * 3.1)) : 0.05) * (0.8 + 0.2 * rnd()) },
-      { label: 'Head oscillation', color: '#c0764a', fn: (t) => (bursts.some(([s, e]) => t >= s && t <= e) ? 0.5 + 0.42 * Math.sin(t * 2.4) : 0.5) },
-      { label: 'Limb asynchrony', color: '#86a2bd', fn: (t) => (bursts.some(([s, e]) => t >= s && t <= e) ? 0.5 + 0.4 * Math.cos(t * 1.9) : 0.5) },
-      { label: 'Eye closure', color: '#86a2bd', fn: (t) => (t >= 6 && t <= 84 ? 0.85 : 0.15) },
-    ];
+    const tracks = ensureExampleCurves(pw);
     const rowH = ph / tracks.length;
+    const n = tracks[0].vals.length;
+    const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+    const pxFloat = clamp((playT / 90) * (n - 1), 0, n - 1);
+    const i0 = Math.floor(pxFloat), i1 = Math.min(n - 1, i0 + 1), frac = pxFloat - i0;
+    const playX = left + (playT / 90) * pw;
+
     tracks.forEach((tr, idx) => {
       const y0 = top + idx * rowH;
       g.fillStyle = '#b2bdc8'; g.font = '11px system-ui, sans-serif';
       g.fillText(tr.label, 12, y0 + rowH * 0.6);
       g.strokeStyle = tr.color; g.lineWidth = 1.5; g.beginPath();
-      for (let px = 0; px < pw; px++) {
-        const t = (px / pw) * 90;
-        const val = tr.fn(t);
-        const y = y0 + rowH - 6 - val * (rowH - 12);
-        px ? g.lineTo(left + px, y) : g.moveTo(left + px, y);
+      for (let px = 0; px < n; px++) {
+        const y = y0 + rowH - 6 - tr.vals[px] * (rowH - 12);
+        const x = left + (px / n) * pw;
+        px ? g.lineTo(x, y) : g.moveTo(x, y);
       }
       g.stroke();
+
+      if (showPlayhead) {
+        const val = tr.vals[i0] + (tr.vals[i1] - tr.vals[i0]) * frac;
+        const dotY = y0 + rowH - 6 - val * (rowH - 12);
+        g.save();
+        g.globalAlpha = 0.28;
+        g.fillStyle = tr.color;
+        g.beginPath(); g.arc(playX, dotY, 6, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = 1;
+        g.beginPath(); g.arc(playX, dotY, 3, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#f3f0e8';
+        g.beginPath(); g.arc(playX, dotY, 1.1, 0, Math.PI * 2); g.fill();
+        g.restore();
+      }
     });
+
+    if (showPlayhead) {
+      const inBurst = EX_BURSTS.some(([s, e]) => playT >= s && playT <= e);
+      g.strokeStyle = inBurst ? 'rgba(224, 162, 124, 0.78)' : 'rgba(243, 240, 232, 0.45)';
+      g.lineWidth = 1.25;
+      g.beginPath(); g.moveTo(playX, top); g.lineTo(playX, H - bottom); g.stroke();
+
+      if (isHovered) {
+        const pill = `t = ${String(Math.round(playT)).padStart(2, '0')} s`;
+        g.font = '600 10.5px ui-monospace, Consolas, monospace';
+        const padX = 7, bw = g.measureText(pill).width + padX * 2, bh = 18;
+        const bx = W - right - bw, by = 5;
+        g.fillStyle = 'rgba(11, 15, 20, 0.92)';
+        g.strokeStyle = inBurst ? 'rgba(192, 118, 74, 0.8)' : 'rgba(178, 189, 200, 0.4)';
+        g.lineWidth = 1;
+        g.beginPath(); g.roundRect(bx, by, bw, bh, 4); g.fill(); g.stroke();
+        g.fillStyle = inBurst ? '#e8b393' : '#f3f0e8';
+        g.fillText(pill, bx + padX, by + 12.5);
+      }
+    }
   }
+
+  function stepExample(nowMs) {
+    exRaf = 0;
+    if (!exVisible || reduced || (fineMq.matches && exHoverT !== null)) {
+      exLastMs = 0;
+      return;
+    }
+    const dt = exLastMs ? Math.min(0.1, (nowMs - exLastMs) / 1000) : 1 / 60;
+    exLastMs = nowMs;
+    exAnimTime += dt;
+    drawExample();
+    exRaf = requestAnimationFrame(stepExample);
+  }
+
+  function syncExampleLoop() {
+    if (exVisible && !reduced && !(fineMq.matches && exHoverT !== null)) {
+      if (!exRaf) { exLastMs = 0; exRaf = requestAnimationFrame(stepExample); }
+    } else {
+      if (exRaf) { cancelAnimationFrame(exRaf); exRaf = 0; }
+      exLastMs = 0;
+      drawExample();
+    }
+  }
+
+  exCanvas.addEventListener('pointermove', (e) => {
+    if (!fineMq.matches || !exW || !exH) return;
+    const r = exCanvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    const left = 104, right = 12, top = 26, bottom = 22;
+    const pw = Math.max(40, exW - left - right);
+    if (mx >= left && mx <= left + pw && my >= top && my <= exH - bottom) {
+      exHoverT = Math.min(90, Math.max(0, ((mx - left) / pw) * 90));
+      exAnimTime = (exHoverT / 90) * 12;
+    } else {
+      exHoverT = null;
+    }
+    syncExampleLoop();
+  });
+
+  exCanvas.addEventListener('pointerleave', () => {
+    if (exHoverT === null) return;
+    exHoverT = null;
+    syncExampleLoop();
+  });
+
+  motionMq.addEventListener('change', () => {
+    reduced = motionMq.matches;
+    if (reduced && pctRaf && lastView) {
+      cancelAnimationFrame(pctRaf);
+      pctRaf = 0;
+      displayedProb = lastView.result.probEpileptic;
+      ocDom.bigPct.textContent = pct(displayedProb);
+    }
+    syncExampleLoop();
+  });
+
+  fineMq.addEventListener('change', () => {
+    if (!fineMq.matches && exHoverT !== null) {
+      exHoverT = null;
+      syncExampleLoop();
+    }
+  });
 
   function renderExampleLegend() {
     const items = [
@@ -533,7 +716,11 @@ export function initWorkbench() {
     mount($('exLegend'), items.map((it) => h('span', { class: 'ex-pill', dataset: { kind: it.kind } }, it.text)));
   }
 
-  new ResizeObserver(drawExample).observe($('exCanvas'));
+  new ResizeObserver(resizeExample).observe(exCanvas);
+  new IntersectionObserver((entries) => {
+    exVisible = entries.some((e) => e.isIntersecting);
+    syncExampleLoop();
+  }, { threshold: 0.02 }).observe(exCanvas);
 
   // ------------------------------------------------------------------------------------------------ start
   function renderAll() { renderSigns(); syncChips(); syncPrior(); renderPipeline(); renderOutcome({ announce: false }); }
@@ -542,7 +729,7 @@ export function initWorkbench() {
   renderExampleLegend();
   renderAll();
   renderClock();
-  drawExample();
+  resizeExample();
   window.__wb = { get state() { return cur(); }, get view() { return lastView; }, selectSource, loadFile, states };
   return { selectSource };
 }

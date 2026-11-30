@@ -1,10 +1,10 @@
 /**
  * The hero: a transparent brain with neurons firing, two sensor pads docking on the temples, and a replayed example
- * EEG. One number (progress, 0..1) drives everything, so the same value always draws the same picture and the page can
- * scrub it with scroll in either direction. Adapted from brain-preview/src/main.js.
+ * EEG. One number (progress, 0..1) drives the sequence, while an ambient rAF loop keeps cortical activity,
+ * tomographic scan plane, camera breathing, pointer parallax, and EEG traces alive when visible and motion is full.
  *
  * ILLUSTRATION ONLY. The neurons are procedural, the traces are made up, and the brain mesh is private-use: when
- * assets/models/*.glb is missing (a public build) a schematic two-lobe shape is drawn instead, so the page still works.
+ * assets/models/*.glb is missing (a public build) an anatomical schematic mesh is drawn instead, so the page still works.
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -17,23 +17,112 @@ import { createEeg } from './hero/eeg.js';
 import { PHASE, captionAt, clamp01, mix, smoothstep } from './hero/timeline.js';
 
 const SPEED = 0.55; // pulse speed along branches, world units per cascade second
+const AUTOPLAY_SECONDS = 14;
+const AUTOPLAY_HOLD_SECONDS = 2.2;
 const easeInOut = (t) => t * t * (3 - 2 * t);
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 
-/** A closed, watertight two-lobe shape with fold-like ripples, for builds that do not include the brain mesh. */
+function createRenderer(canvas) {
+  const attempts = [
+    { canvas, antialias: true, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false },
+    { canvas, antialias: false, alpha: false, powerPreference: 'default', failIfMajorPerformanceCaveat: false },
+  ];
+  let lastErr = null;
+  for (const opts of attempts) {
+    try {
+      const r = new THREE.WebGLRenderer(opts);
+      if (r.getContext()) return r;
+      r.dispose?.();
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr ?? new Error('WebGL context could not be created');
+}
+
+/**
+ * Closed, indexed anatomical brain shape (paired cerebral hemispheres + tucked cerebellar lobes),
+ * kept strictly within VoxelBrain bounds (x in [-0.82, 0.82], y in [-0.74, 0.74], z in [-1.00, 1.00]).
+ */
 export function fallbackBrainGeometry() {
   const parts = [];
+
   for (const side of [-1, 1]) {
     const g = new THREE.SphereGeometry(1, 96, 64);
     const pos = g.attributes.position;
     for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-      const fold = 0.045 * (Math.sin(9 * x + 3 * y + side) + Math.sin(8 * y + 5 * z) + Math.sin(11 * z + 2 * x)) / 3;
-      const k = 1 + fold;
-      pos.setXYZ(i, side * 0.415 + x * 0.385 * k, y * 0.72 * k * (y < 0 ? 0.82 : 1), z * 0.96 * k);
+      const ux = pos.getX(i), uy = pos.getY(i), uz = pos.getZ(i);
+      const lat = ux * side; // -1 = medial fissure wall, +1 = lateral convexity
+
+      // Flatten medial wall near interhemispheric fissure without crossing x = 0
+      const sx = lat >= 0 ? lat * 0.65 : 0.11 * Math.sin(lat * Math.PI * 0.5);
+      let bx = side * (0.14 + sx);
+      const poleTaper = 1 - 0.16 * Math.pow(Math.max(0, uz), 2) - 0.22 * Math.pow(Math.max(0, -uz), 2);
+      bx = side * (0.03 + (Math.abs(bx) - 0.03) * poleTaper);
+
+      let bz = uz * 0.94 + 0.02 * uz * uz * Math.sign(uz);
+      let by = uy * (uy < 0 ? 0.54 : 0.68);
+
+      // Tentorial lift posteriorly-inferiorly so cerebellar lobes tuck cleanly underneath
+      const postInf = smoothstep(-0.08, -0.58, uz) * smoothstep(0.05, -0.65, uy);
+      by += postInf * 0.30;
+      const orbLift = smoothstep(0.25, 0.75, uz) * smoothstep(-0.1, -0.75, uy);
+      by += orbLift * 0.12;
+
+      // Protruding inferior-lateral temporal lobe
+      const tempMask = Math.exp(-((uz - 0.10) ** 2) / 0.13 - ((uy + 0.34) ** 2) / 0.12) * smoothstep(0.10, 0.72, lat);
+      bx += side * tempMask * 0.10;
+      by -= tempMask * 0.13;
+      bz += tempMask * 0.05;
+
+      // Subtle Sylvian fissure & central sulcus indentations
+      const sylvian = Math.exp(-((uy - (0.26 * uz - 0.06)) ** 2) / 0.0085) * smoothstep(-0.26, 0.02, uz) * smoothstep(0.62, 0.32, uz) * smoothstep(0.25, 0.72, lat);
+      const central = Math.exp(-((uz - (0.04 - 0.16 * uy)) ** 2) / 0.0065) * smoothstep(0.08, 0.48, uy) * smoothstep(-0.25, 0.25, lat);
+      const sulcus = 1 - 0.085 * sylvian - 0.05 * central;
+      bx = side * (0.03 + (Math.abs(bx) - 0.03) * sulcus);
+      by *= 1 - 0.04 * sylvian - 0.04 * central;
+
+      // Multi-harmonic gyri/sulci cortical folding
+      const foldMask = smoothstep(-0.35, 0.25, lat);
+      const wx = ux + 0.14 * Math.sin(3.7 * uy + 2.9 * uz);
+      const wy = uy + 0.14 * Math.sin(3.3 * uz + 3.1 * ux);
+      const wz = uz + 0.14 * Math.sin(3.5 * ux + 2.7 * uy);
+      const h1 = Math.sin(7.5 * wx + 4.2 * wy + side * 1.1) * Math.cos(6.8 * wz - 3.6 * wy);
+      const h2 = Math.sin(12.5 * wy - 6.1 * wz + 2.4 * wx);
+      const h3 = Math.cos(17.0 * wz + 7.5 * wx - 5.0 * wy);
+      const rawFold = 0.52 * h1 + 0.32 * h2 + 0.16 * h3;
+      const foldAmp = (0.018 + 0.018 * foldMask) * (rawFold - 0.28 * rawFold * rawFold);
+
+      const xOut = side * clamp(0.028 + (Math.abs(bx) - 0.028) * (1 + foldAmp), 0.024, 0.815);
+      const yOut = clamp(by * (1 + foldAmp), -0.735, 0.735);
+      const zOut = clamp(bz * (1 + foldAmp), -0.995, 0.995);
+      pos.setXYZ(i, xOut, yOut, zOut);
     }
     g.computeVertexNormals();
     parts.push(g);
   }
+
+  // Paired cerebellar lobes tucked posteriorly-inferiorly (y ~ -0.45, z ~ -0.52)
+  for (const side of [-1, 1]) {
+    const c = new THREE.SphereGeometry(1, 48, 32);
+    const pos = c.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const ux = pos.getX(i), uy = pos.getY(i), uz = pos.getZ(i);
+      const lat = ux * side;
+      const sx = lat >= 0 ? lat * 0.21 : 0.175 * Math.sin(lat * Math.PI * 0.5);
+      const baseX = 0.235 + sx;
+      const cy = -0.45 + uy * 0.165;
+      const cz = -0.52 + uz * 0.23;
+      const folia = 1 + 0.022 * Math.sin(26 * cy + 4 * cz);
+      const xOut = side * clamp(0.055 + (baseX - 0.055) * folia, 0.04, 0.48);
+      const yOut = clamp(cy, -0.64, -0.27);
+      const zOut = clamp(-0.52 + (cz + 0.52) * folia, -0.78, -0.27);
+      pos.setXYZ(i, xOut, yOut, zOut);
+    }
+    c.computeVertexNormals();
+    parts.push(c);
+  }
+
   return mergeGeometries(parts, false);
 }
 
@@ -43,30 +132,77 @@ function loadGlb(url) {
 
 /**
  * @param {{canvas:HTMLCanvasElement, viewport:HTMLElement, eegCanvas:HTMLCanvasElement, chip:HTMLElement, caption:HTMLElement,
- *          loading:HTMLElement, bar:HTMLElement, modelUrl:string, lightModelUrl:string, still?:number}} el
+ *          loading:HTMLElement, bar:HTMLElement, modelUrl:string, lightModelUrl:string, still?:number,
+ *          initialProgress?:number, onAutoPlayChange?:(playing:boolean)=>void}} el
  */
 export function createHero(el) {
   const params = new URLSearchParams(location.search);
   const small = matchMedia('(max-width: 720px)').matches;
   const useLight = params.get('model') ? params.get('model') === 'light' : small;
   const neuronCount = Number(params.get('n')) || (useLight ? 80 : 110);
+  const isStill = el.still !== undefined;
+  const initialProgress = clamp01(Number.isFinite(el.initialProgress) ? el.initialProgress : (el.still ?? 0));
 
-  const renderer = new THREE.WebGLRenderer({ canvas: el.canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  const renderer = createRenderer(el.canvas);
   renderer.setClearColor(0x0b0f14, 1);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 20);
 
   const U = {
-    uTime: { value: 0 }, uSpeed: { value: SPEED }, uPulseW: { value: 0.045 }, uFade: { value: 0 },
+    uTime: { value: 0 },
+    uAmbient: { value: 0 },
+    uCascadeEnd: { value: 8 },
+    uSpeed: { value: SPEED },
+    uPulseW: { value: 0.045 },
+    uFade: { value: 0.45 },
     uShell: { value: Number(params.get('shell')) || 1 },
-    uRes: { value: new THREE.Vector2(1, 1) }, uPx: { value: 1 }, uPointScale: { value: 1 },
+    uScanY: { value: 0 },
+    uScanAlpha: { value: 0 },
+    uRes: { value: new THREE.Vector2(1, 1) },
+    uPx: { value: 1 },
+    uPointScale: { value: 1 },
     uCopper: { value: new THREE.Vector3(0xc0 / 255, 0x76 / 255, 0x4a / 255) },
     uPulse: { value: new THREE.Vector3(1.0, 0.91, 0.78) },
     uTint: { value: new THREE.Vector3(0.78, 0.84, 0.9) },
   };
 
+  const scanRingMat = new THREE.MeshBasicMaterial({
+    color: 0x7ba7cc,
+    transparent: true,
+    opacity: 0.13,
+    depthWrite: false,
+    depthTest: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+  });
+  const scanRingGeo = new THREE.RingGeometry(0.835, 0.855, 72);
+  scanRingGeo.rotateX(Math.PI / 2);
+  const scanRing = new THREE.Mesh(scanRingGeo, scanRingMat);
+  scanRing.renderOrder = 3;
+  scanRing.frustumCulled = false;
+  scanRing.visible = false;
+  scene.add(scanRing);
+
   const eeg = createEeg(el.eegCanvas);
-  let progress = 0, dirty = true, ready = false, visible = true, world = null, cascadeEnd = 8, usedFallback = false;
+  const motionMq = matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointerMq = matchMedia('(hover: hover) and (pointer: fine)');
+
+  let progress = initialProgress;
+  let dirty = true;
+  let ready = false;
+  let visible = true;
+  let contextLost = false;
+  let world = null;
+  let cascadeEnd = 8;
+  let usedFallback = false;
+  let isReduced = motionMq.matches;
+  let autoPlaying = false;
+  let holdSec = 0;
+  let liveSec = 0;
+  let lastFrameTime = 0;
+  let rafId = 0;
+  let inFrame = false;
+  let targetYaw = 0, targetPitch = 0, curYaw = 0, curPitch = 0;
 
   function resize() {
     const r = el.viewport.getBoundingClientRect();
@@ -83,21 +219,23 @@ export function createHero(el) {
     eeg.resize();
     dirty = true;
     placeCamera(progress);
+    const liveEeg = (!isReduced && !isStill) || autoPlaying;
+    eeg.draw(progress, liveEeg ? liveSec : 0);
   }
 
   /** The camera orbits 40 degrees over the sequence; on wide screens the brain sits right of centre, under the headline. */
   function placeCamera(p) {
     const [a0, a1] = PHASE.orbitDegrees;
-    const az = THREE.MathUtils.degToRad(mix(a0, a1, easeInOut(p)));
-    const elev = THREE.MathUtils.degToRad(13);
+    const swayDeg = isReduced || isStill ? 0 : 3.2 * Math.sin(liveSec * 0.42);
+    const az = THREE.MathUtils.degToRad(mix(a0, a1, easeInOut(p)) + swayDeg + curYaw);
+    const elev = THREE.MathUtils.degToRad(13 + curPitch);
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     const wideScreen = camera.aspect > 1.15;
     const dist = Math.max(3.75, 1.2 / (tan * camera.aspect)) * (wideScreen ? 1.12 : 1);
     camera.position.set(Math.sin(az) * Math.cos(elev) * dist, Math.sin(elev) * dist, Math.cos(az) * Math.cos(elev) * dist);
     camera.lookAt(0, -0.02, 0);
     // shift the picture to the right on wide screens so the headline stays readable: a view offset, not a camera move
-    const wide = wideScreen;
-    camera.setViewOffset(1000, 1000 / camera.aspect, wide ? -215 : 0, wide ? 0 : -90, 1000, 1000 / camera.aspect);
+    camera.setViewOffset(1000, 1000 / camera.aspect, wideScreen ? -215 : 0, wideScreen ? 0 : -90, 1000, 1000 / camera.aspect);
   }
 
   function buildShell(geometry) {
@@ -180,11 +318,11 @@ export function createHero(el) {
     }
   }
 
-  function setProgress(t) {
+  function applyProgress(t) {
     progress = clamp01(Number.isFinite(t) ? t : 0);
     dirty = true;
     const p = progress;
-    U.uFade.value = smoothstep(PHASE.neuronsIn[0], PHASE.neuronsIn[1], p);
+    U.uFade.value = 0.45 + 0.55 * smoothstep(PHASE.neuronsIn[0], PHASE.neuronsIn[1], p);
     U.uTime.value = clamp01((p - PHASE.cascade[0]) / (PHASE.cascade[1] - PHASE.cascade[0])) * cascadeEnd;
     placeCamera(p);
     if (world) {
@@ -195,16 +333,185 @@ export function createHero(el) {
     }
     el.chip.classList.toggle('on', p >= PHASE.chip[0]);
     el.caption.textContent = captionAt(p);
-    el.bar.style.width = `${(p * 100).toFixed(1)}%`;
-    eeg.draw(p);
+    if (el.bar) el.bar.style.transform = `scaleX(${p.toFixed(4)})`;
+    const liveEeg = (!isReduced && !isStill) || autoPlaying;
+    eeg.draw(p, liveEeg ? liveSec : 0);
+    scheduleFrame();
   }
 
-  function renderNow() { renderer.render(scene, camera); dirty = false; }
-
-  function frame() {
-    if (dirty && ready && visible) renderNow();
-    requestAnimationFrame(frame);
+  function setProgress(t) {
+    if (autoPlaying) setAutoPlay(false);
+    applyProgress(t);
   }
+
+  function setAutoPlay(next) {
+    const want = Boolean(next) && !isStill && !contextLost;
+    if (want) {
+      holdSec = 0;
+      if (progress >= 0.96) applyProgress(0);
+    }
+    if (autoPlaying === want) {
+      if (Boolean(next) && !want) el.onAutoPlayChange?.(false);
+      return autoPlaying;
+    }
+    autoPlaying = want;
+    el.onAutoPlayChange?.(autoPlaying);
+    if (autoPlaying) {
+      lastFrameTime = 0;
+      scheduleFrame();
+    } else if (isReduced) {
+      U.uAmbient.value = 0;
+      U.uScanAlpha.value = 0;
+      U.uScanY.value = 0;
+      scanRing.visible = false;
+      placeCamera(progress);
+      eeg.draw(progress, 0);
+      dirty = true;
+      scheduleFrame();
+    }
+    return autoPlaying;
+  }
+
+  function toggleAutoPlay() {
+    return setAutoPlay(!autoPlaying);
+  }
+
+  function setReduced(next) {
+    isReduced = Boolean(next);
+    if (isReduced) {
+      if (autoPlaying) setAutoPlay(false);
+      targetYaw = targetPitch = curYaw = curPitch = 0;
+      U.uAmbient.value = 0;
+      U.uScanAlpha.value = 0;
+      U.uScanY.value = 0;
+      scanRing.visible = false;
+      placeCamera(progress);
+      eeg.draw(progress, 0);
+    }
+    lastFrameTime = 0;
+    dirty = true;
+    scheduleFrame();
+  }
+
+  function renderNow() {
+    if (contextLost) return;
+    renderer.render(scene, camera);
+    dirty = false;
+  }
+
+  function isLoopRunning() {
+    return ready && visible && !contextLost && ((!isReduced && !isStill) || autoPlaying);
+  }
+
+  function scheduleFrame() {
+    if (inFrame || rafId || contextLost) return;
+    if ((dirty && ready && visible) || isLoopRunning()) {
+      rafId = requestAnimationFrame(frame);
+    }
+  }
+
+  function frame(now) {
+    rafId = 0;
+    if (contextLost) { lastFrameTime = 0; return; }
+    inFrame = true;
+    try {
+      const fullAmbient = !isReduced && !isStill;
+      const liveActive = ready && visible && !contextLost && (fullAmbient || autoPlaying);
+      if (liveActive) {
+        const dt = lastFrameTime > 0 ? Math.min(0.1, Math.max(0, (now - lastFrameTime) / 1000)) : 1 / 60;
+        lastFrameTime = now;
+        liveSec += dt;
+
+        if (autoPlaying) {
+          if (progress < 1) {
+            const nextP = progress + dt / AUTOPLAY_SECONDS;
+            if (nextP >= 1) {
+              applyProgress(1);
+              if (isReduced) {
+                setAutoPlay(false);
+              } else {
+                holdSec = 0;
+              }
+            } else {
+              applyProgress(nextP);
+            }
+          } else if (!isReduced) {
+            holdSec += dt;
+            if (holdSec >= AUTOPLAY_HOLD_SECONDS) {
+              holdSec = 0;
+              applyProgress(0);
+            }
+          } else {
+            setAutoPlay(false);
+          }
+        }
+
+        if (fullAmbient) {
+          const k = 1 - Math.pow(1 - 0.06, dt * 60);
+          curYaw += (targetYaw - curYaw) * k;
+          curPitch += (targetPitch - curPitch) * k;
+
+          U.uAmbient.value = 0.35 + liveSec;
+          U.uScanY.value = 0.56 * Math.sin(liveSec * 0.45);
+          U.uScanAlpha.value = 1.0;
+          scanRing.visible = true;
+          scanRing.position.y = U.uScanY.value;
+          const rScale = Math.max(0.52, Math.sqrt(Math.max(0.15, 1 - (U.uScanY.value / 0.74) ** 2)));
+          scanRing.scale.setScalar(rScale);
+        } else {
+          curYaw = curPitch = 0;
+          U.uAmbient.value = 0;
+          U.uScanAlpha.value = 0;
+          U.uScanY.value = 0;
+          scanRing.visible = false;
+        }
+
+        placeCamera(progress);
+        eeg.draw(progress, fullAmbient || autoPlaying ? liveSec : 0);
+        renderNow();
+      } else {
+        lastFrameTime = 0;
+        if (dirty && ready && visible) renderNow();
+      }
+    } finally {
+      inFrame = false;
+    }
+    scheduleFrame();
+  }
+
+  function onPointerMove(e) {
+    if (!finePointerMq.matches || isReduced || isStill) return;
+    const r = el.viewport.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    const nx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+    const ny = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+    targetYaw = nx * 5.5;
+    targetPitch = -ny * 3.5;
+  }
+
+  function onPointerLeave() {
+    targetYaw = 0;
+    targetPitch = 0;
+  }
+
+  el.viewport.addEventListener('pointermove', onPointerMove, { passive: true });
+  el.viewport.addEventListener('pointerleave', onPointerLeave, { passive: true });
+  el.canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    contextLost = true;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    lastFrameTime = 0;
+  });
+  el.canvas.addEventListener('webglcontextrestored', () => {
+    contextLost = false;
+    lastFrameTime = 0;
+    resize();
+    dirty = true;
+    scheduleFrame();
+  });
 
   async function start() {
     const url = useLight ? el.lightModelUrl : el.modelUrl;
@@ -223,6 +530,7 @@ export function createHero(el) {
     const brain = new VoxelBrain(merged.attributes.position.array, merged.index.array);
     const data = generateNeurons(brain, { count: neuronCount, seed: 7, speed: SPEED });
     cascadeEnd = data.cascadeEnd;
+    U.uCascadeEnd.value = cascadeEnd;
     const shell = buildShell(merged);
     const [lines, somas] = buildNeuronObjects(data);
     scene.add(lines, somas, shell);
@@ -230,21 +538,38 @@ export function createHero(el) {
     world = { pads: [buildPad(raycastMesh, 1), buildPad(raycastMesh, -1)], data };
     ready = true;
     el.loading.hidden = true;
-    setProgress(el.still ?? progress);
+    applyProgress(progress);
     renderNow();
+    scheduleFrame();
     window.__hero = { setProgress, renderNow, usedFallback, stats: data.stats };
     return { usedFallback, stats: data.stats };
   }
 
-  new ResizeObserver(resize).observe(el.viewport);
-  new IntersectionObserver((entries) => { visible = entries.some((e) => e.isIntersecting); if (visible) dirty = true; }, { rootMargin: '200px' }).observe(el.viewport);
+  new ResizeObserver(() => { resize(); scheduleFrame(); }).observe(el.viewport);
+  new IntersectionObserver((entries) => {
+    visible = entries.some((e) => e.isIntersecting);
+    lastFrameTime = 0;
+    if (visible) {
+      dirty = true;
+      scheduleFrame();
+    }
+  }, { rootMargin: '200px' }).observe(el.viewport);
+
   resize();
-  requestAnimationFrame(frame);
+  scheduleFrame();
   const readyPromise = start().catch((err) => {
     console.error(err);
     el.loading.textContent = 'The 3D scene could not start: ' + (err && err.message ? err.message : err) + '. WebGL may be off. The rest of the page works.';
     el.loading.hidden = false;
     return { error: String(err) };
   });
-  return { setProgress, resize, ready: readyPromise, get progress() { return progress; } };
+  return {
+    setProgress,
+    resize,
+    ready: readyPromise,
+    setReduced,
+    setAutoPlay,
+    toggleAutoPlay,
+    get progress() { return progress; },
+  };
 }

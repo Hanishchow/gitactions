@@ -22,10 +22,10 @@ export const PHASE = {
 };
 
 export const CAPTIONS = [
-  [0.0, 'Neurons appear inside a transparent brain'],
+  [0.0, 'Spontaneous neural activity inside a transparent cortex'],
   [0.1, 'One neuron fires and the activity spreads'],
   [0.38, 'Two sensor pads dock on the temples'],
-  [0.6, 'Replayed example: the event on two channels'],
+  [0.6, 'Replayed example: rhythmic burst across four channels'],
   [0.78, 'After the event the traces slow and flatten'],
   [0.93, 'Example result'],
 ];

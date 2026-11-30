@@ -12,7 +12,7 @@ function svgEl(tag, attrs = {}, ...children) {
 
 function buildPipelineSchematic() {
   const P = C.PIPELINE;
-  const svg = svgEl('svg', { class: 'pipe-svg', viewBox: '0 0 960 248', role: 'img', 'aria-label': 'Signal flow showing phone video and clinician prior feeding the evidence ledger, lab variants feeding the drug table, and headband EEG isolated behind a zero-weight barrier.' });
+  const svg = svgEl('svg', { class: 'pipe-svg', viewBox: '0 0 1004 248', role: 'img', 'aria-label': 'Signal flow showing phone video and clinician prior feeding the evidence ledger, lab variants feeding the drug table, and headband EEG isolated behind a zero-weight barrier.' });
 
   const box = (x, y, w, ht, fill, stroke, dash) => {
     const r = svgEl('rect', { x, y, width: w, height: ht, rx: 10, fill, stroke, 'stroke-width': 1.5 });
@@ -23,6 +23,7 @@ function buildPipelineSchematic() {
     const t = svgEl('text', { x, y, fill, 'font-size': size, 'font-weight': weight, 'font-family': 'system-ui, sans-serif' }, text);
     return t;
   };
+  const dot = (cx, cy, fill) => svgEl('circle', { cx, cy, r: 3, fill });
 
   // Left inputs
   svg.append(
@@ -41,10 +42,15 @@ function buildPipelineSchematic() {
 
   // Conduits: Video -> Ledger, Variants -> Drug Table, EEG -> Isolation Barrier
   svg.append(
-    svgEl('path', { d: 'M264 48 H366 V60 H424', fill: 'none', stroke: '#8f4920', 'stroke-width': 2 }),
-    svgEl('path', { d: 'M264 120 H424', fill: 'none', stroke: '#355b7d', 'stroke-width': 1.8 }),
-    svgEl('path', { d: 'M264 200 H336', fill: 'none', stroke: '#355b7d', 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
-    svgEl('line', { x1: 340, y1: 178, x2: 340, y2: 222, stroke: '#a63a31', 'stroke-width': 3, 'stroke-linecap': 'round' }),
+    svgEl('path', { class: 'pipe-flow pipe-flow--copper', d: 'M264 48 H366 V60 H424', fill: 'none', stroke: '#8f4920', 'stroke-width': 2 }),
+    svgEl('path', { class: 'pipe-flow pipe-flow--steel', d: 'M264 120 H424', fill: 'none', stroke: '#355b7d', 'stroke-width': 1.8 }),
+    svgEl('path', { class: 'pipe-flow pipe-flow--blocked', d: 'M264 200 H336', fill: 'none', stroke: '#355b7d', 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+    svgEl('line', { class: 'pipe-barrier', x1: 340, y1: 178, x2: 340, y2: 222, stroke: '#a63a31', 'stroke-width': 3, 'stroke-linecap': 'round' }),
+    dot(264, 48, '#8f4920'),
+    dot(424, 60, '#8f4920'),
+    dot(264, 120, '#355b7d'),
+    dot(424, 120, '#355b7d'),
+    dot(264, 200, '#355b7d'),
     label(350, 196, '0.00 weight', '#a63a31', 600, 11),
     label(350, 211, 'Isolated', '#a63a31', 600, 11),
   );
@@ -66,16 +72,20 @@ function buildPipelineSchematic() {
 
   // Outputs
   svg.append(
-    svgEl('path', { d: 'M658 58 H704', fill: 'none', stroke: '#8f4920', 'stroke-width': 2 }),
-    svgEl('path', { d: 'M658 135 H704', fill: 'none', stroke: '#355b7d', 'stroke-width': 1.8 }),
-    box(704, 20, 232, 46, '#faf8f3', '#cbd2d9'),
-    label(720, 47, P.outputs[0], '#0f141b', 600, 13),
-    box(704, 74, 232, 46, '#faf8f3', '#cbd2d9'),
-    label(720, 101, P.outputs[1], '#0f141b', 600, 13),
-    box(704, 128, 232, 46, '#faf8f3', '#cbd2d9'),
-    label(720, 155, P.outputs[2], '#0f141b', 600, 13),
-    box(704, 182, 232, 46, '#faf8f3', '#cbd2d9'),
-    label(720, 209, P.outputs[3], '#0f141b', 600, 13),
+    svgEl('path', { class: 'pipe-flow pipe-flow--copper', d: 'M658 58 H708', fill: 'none', stroke: '#8f4920', 'stroke-width': 2 }),
+    svgEl('path', { class: 'pipe-flow pipe-flow--steel', d: 'M658 135 H708', fill: 'none', stroke: '#355b7d', 'stroke-width': 1.8 }),
+    dot(658, 58, '#8f4920'),
+    dot(708, 58, '#8f4920'),
+    dot(658, 135, '#355b7d'),
+    dot(708, 135, '#355b7d'),
+    box(708, 20, 272, 46, '#faf8f3', '#cbd2d9'),
+    label(724, 47, P.outputs[0], '#0f141b', 600, 13),
+    box(708, 74, 272, 46, '#faf8f3', '#cbd2d9'),
+    label(724, 101, P.outputs[1], '#0f141b', 600, 13),
+    box(708, 128, 272, 46, '#faf8f3', '#cbd2d9'),
+    label(724, 155, P.outputs[2], '#0f141b', 600, 13),
+    box(708, 182, 272, 46, '#faf8f3', '#cbd2d9'),
+    label(724, 209, P.outputs[3], '#0f141b', 600, 13),
   );
 
   const cards = h('div', { class: 'pipe-cards' },
@@ -100,7 +110,7 @@ function buildPipelineSchematic() {
 
 export function renderStatic() {
   mount($('stats'), C.STATS.map((s) =>
-    h('article', { class: 'stat' },
+    h('article', { class: 'stat', dataset: { reveal: '' } },
       h('div', { class: 'stat-value' }, s.value),
       h('div', { class: 'stat-label' }, s.label),
       h('p', { class: 'stat-detail' }, s.detail),
@@ -110,7 +120,7 @@ export function renderStatic() {
   mount($('pipeline'), buildPipelineSchematic());
 
   mount($('progressList'), C.PROGRESS.map((p) =>
-    h('li', { class: 'tl', dataset: { state: p.state } },
+    h('li', { class: 'tl', dataset: { state: p.state, reveal: '' } },
       h('h3', {}, p.title),
       p.meta ? h('div', { class: 'meta-r' }, p.meta) : null,
       h('p', {}, p.body),
@@ -127,5 +137,5 @@ export function renderStatic() {
   $('eegCaption').textContent = C.EEG.caption;
   $('eegLabel').textContent = C.EEG.label;
   $('geneNoteStrong').textContent = C.GENES.note;
-  mount($('eegFacts'), C.EEG.facts.map((f) => h('div', { class: 'fact' }, h('div', { class: 'fact-value' }, f.value), h('div', { class: 'fact-label' }, f.label), h('p', { class: 'fact-detail' }, f.detail))));
+  mount($('eegFacts'), C.EEG.facts.map((f) => h('div', { class: 'fact', dataset: { reveal: '' } }, h('div', { class: 'fact-value' }, f.value), h('div', { class: 'fact-label' }, f.label), h('p', { class: 'fact-detail' }, f.detail))));
 }
