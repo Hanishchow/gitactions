@@ -45,7 +45,8 @@
             <h1>Evidence, <em>not a verdict.</em></h1>
             <p class="lede">Was this seizure-like event epileptic, or a psychogenic non-epileptic event (PNES)? Could a lab-reported genetic result affect anti-seizure drug choices? SeizureLens illustrates how signs might be combined and separately shows selected genetic drug warnings. Its estimates and rules are not clinically validated. Do not use this prototype for diagnosis, treatment, or other clinical decisions.</p>
             <p class="cta">
-              <a class="btn btn--primary" href="#try">Try it with a clip</a>
+              <a class="btn btn--primary" href="#try" id="uploadVideoLink">Upload a video</a>
+              <a class="btn" href="#eegUpload">EEG data</a>
               <a class="btn" href="#how">How it works</a>
             </p>
           </div>
@@ -126,7 +127,7 @@
           <div class="wb-left">
             <div class="seg seg--tabs" role="tablist" aria-label="Where the case comes from" id="wbTabs">
               <button type="button" role="tab" id="tabExample" aria-controls="panelExample" aria-selected="true" data-source="example">Example case</button>
-              <button type="button" role="tab" id="tabClip" aria-controls="panelClip" aria-selected="false" tabindex="-1" data-source="clip">Your clip</button>
+              <button type="button" role="tab" id="tabClip" aria-controls="panelClip" aria-selected="false" tabindex="-1" data-source="clip">Upload video</button>
               <button type="button" role="tab" id="tabCamera" aria-controls="panelCamera" aria-selected="false" tabindex="-1" data-source="camera">Live camera</button>
             </div>
 
@@ -212,6 +213,14 @@
           <p class="lede" id="eegLede"></p>
         </header>
         <div id="eegFacts" class="facts"></div>
+
+        <div class="card card--dark" id="eegUpload">
+          <h3 class="card-h">Your EEG data</h3>
+          <p class="muted small">You can select a file to check its name and size locally. Personal EEG analysis is not connected; the replay below uses an example recording. Do not use this prototype for clinical decisions.</p>
+          <label for="eegFile">Select an EEG file</label>
+          <input id="eegFile" type="file" accept=".edf,.bdf,.csv,.json">
+          <p id="eegFileStatus" class="muted small" role="status">No file selected. Files are not uploaded or analysed.</p>
+        </div>
 
         <div class="card card--dark eeg-card">
           <div class="eeg-top">

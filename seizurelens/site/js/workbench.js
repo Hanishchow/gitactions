@@ -35,6 +35,7 @@ export function initWorkbench() {
     for (const [k, el] of Object.entries(panels)) el.hidden = k !== src;
     renderSigns(); renderChips(); renderPipeline(); renderOutcome(); syncPrior();
   }
+  document.getElementById('uploadVideoLink')?.addEventListener('click', () => selectSource('clip'));
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => selectSource(t.dataset.source));
     t.addEventListener('keydown', (e) => {

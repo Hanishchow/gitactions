@@ -31,10 +31,10 @@ export const shellFragment = /* glsl */ `
     float rim = pow(1.0 - facing, 3.0);
     float light = 0.5 + 0.5 * dot(n, normalize(vec3(-0.35, 0.8, 0.55)));
     float crease = clamp(length(fwidth(n)) * 5.0, 0.0, 1.0);
-    float body = 0.006 + 0.012 * light;
+    float body = 0.012 + 0.020 * light;
     float side = gl_FrontFacing ? 1.0 : 0.4;
     // Many surfaces overlap (deep folds, front and back faces), so every term is small.
-    float a = (body + 0.075 * rim + 0.03 * crease) * side;
+    float a = (body + 0.11 * rim + 0.045 * crease) * side;
     gl_FragColor = vec4(uTint * a * (0.35 + 0.65 * uShell), 1.0);
   }
 `;

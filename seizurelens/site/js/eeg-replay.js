@@ -7,6 +7,13 @@ import { EEG } from './content.js';
 const CHANNELS = ['FP1-F7', 'F7-T7', 'FP2-F8', 'F8-T8'];
 
 export function initEegReplay() {
+  const fileInput = document.getElementById('eegFile');
+  fileInput?.addEventListener('change', () => {
+    const file = fileInput.files?.[0];
+    document.getElementById('eegFileStatus').textContent = file
+      ? `Selected: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB). Not uploaded or analysed.`
+      : 'No file selected. Files are not uploaded or analysed.';
+  });
   const run = $('eegRun'), status = $('eegStatus'), cv = $('eegCv'), delay = $('eegDelay'), delayOut = $('eegDelayOut'), result = $('eegResult');
   let a = null, env = null, envW = 0;
 
