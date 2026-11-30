@@ -155,12 +155,14 @@
                   <p id="clipReady" class="clip-ready" role="status">Preparing video preview…</p>
                   <video id="clipVideo" class="clip-video" controls playsinline preload="metadata"></video>
                   <dl class="meta" id="clipMeta"></dl>
-                  <details class="example-vlm">
-                    <summary><strong>Show prewritten notes for the Epilepsy Toronto example</strong></summary>
+                  <button type="button" class="btn btn--small" id="demoRun">Run simulated example (1:43)</button>
+                  <p id="demoTimer" role="status" class="muted small"></p>
+                  <div id="demoResult" class="example-vlm" hidden>
+                    <strong>Simulated result — Epilepsy Toronto example</strong>
                     <p>In sampled still frames, a person in a green shirt is standing in a mall with a hand near their face; other people approach. The source labels the clip a focal seizure with impaired awareness.</p>
                     <p>Eyes closed: unknown. Responsiveness, repeated head movement, limb timing and movement bursts: not established from the sampled still frames.</p>
                     <p class="muted small">Prewritten notes for a specific educational clip, not an analysis of the selected file. No VLM ran. Source: <a href="https://www.youtube.com/watch?v=pC0oSLr_Cx8">Epilepsy Toronto</a>. No diagnosis or clinical decision should be based on this demo.</p>
-                  </details>
+                  </div>
                   <button type="button" class="btn btn--small" id="clipRemove">Remove clip</button>
                 </div>
                 <p id="clipError" class="error" role="alert" hidden></p>

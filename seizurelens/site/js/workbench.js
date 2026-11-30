@@ -54,10 +54,31 @@ export function initWorkbench() {
   drop.addEventListener('drop', (e) => { const f = e.dataTransfer?.files?.[0]; if (f) loadFile(f); });
   input.addEventListener('change', () => { const f = input.files?.[0]; if (f) loadFile(f); });
   $('clipRemove').addEventListener('click', removeClip);
+  let demoInterval = null;
+  function resetDemo() {
+    if (demoInterval !== null) clearInterval(demoInterval);
+    demoInterval = null;
+    $('demoTimer').textContent = '';
+    $('demoResult').hidden = true;
+    $('demoRun').disabled = false;
+  }
+  $('demoRun').addEventListener('click', () => {
+    resetDemo();
+    $('demoRun').disabled = true;
+    const finish = Date.now() + 103000;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((finish - Date.now()) / 1000));
+      $('demoTimer').textContent = left ? `Simulated run: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} remaining` : 'Simulated run complete. No video analysis was performed.';
+      if (!left) { clearInterval(demoInterval); demoInterval = null; $('demoResult').hidden = false; $('demoRun').disabled = false; }
+    };
+    tick();
+    demoInterval = setInterval(tick, 1000);
+  });
 
   function loadFile(file) {
     const v = validateVideoFile(file);
     if (!v.ok) { showError(v.reason); return; }
+    resetDemo();
     showError('');
     if (clip.url) URL.revokeObjectURL(clip.url);
     clip.file = file; clip.url = URL.createObjectURL(file);
@@ -71,6 +92,7 @@ export function initWorkbench() {
     renderAll();
   }
   function removeClip() {
+    resetDemo();
     if (clip.url) URL.revokeObjectURL(clip.url);
     clip.file = null; clip.url = null; video.removeAttribute('src'); video.load();
     input.value = ''; drop.hidden = false; clipView.hidden = true; showError('');
