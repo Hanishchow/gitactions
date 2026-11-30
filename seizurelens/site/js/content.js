@@ -1,7 +1,6 @@
 // All the copy and numbers on the page, in one place, taken from docs/frontend-dossier/3-CONTENT-AND-SOURCES.md.
 // Rule: if a claim is not in that file, it is not here. Every statistic carries its source as a DOI.
 
-export const REPO_URL = 'https://github.com/Hanishchow/gitactions';
 export const FOOTER_LINE = 'Research prototype only. Not clinically validated. Do not use for clinical decisions.';
 export const PRIVACY_LINE = 'The built-in preview opens clips locally and has no analyser. Any separately connected analyser may handle data differently; review its privacy practices before use.';
 export const EXAMPLE_BADGE = 'Example case, not patient data.';
@@ -72,15 +71,15 @@ export const FOLD_CAPTION = 'Illustrative fold. SeizureLens does not predict pro
 export const FOLD_BADGE = 'Variant matched: SCN1A → avoid lamotrigine (example)';
 
 export const PROGRESS = [
-  { state: 'done', title: 'Evidence ledger and engine', body: 'Likelihood ratios, ranges, conflict detection, next best test. JavaScript, no dependencies.', meta: '59 tests' },
-  { state: 'done', title: 'Video-sign extractor', body: 'Plain data in, signs out: eyes, head movement, limb asynchrony, bursts. Unknown stays unknown.', meta: '32 tests · thresholds are placeholders' },
-  { state: 'done', title: 'Working demo app', body: 'Six steps from case to printable report. Offline, static, no analytics.', meta: '50 tests · demo case needs no camera' },
-  { state: 'done', title: 'Gene and drug table', body: '19 rows, 16 verified against their papers or CPIC, 3 held back as opinion.', meta: 'clinician review pending' },
-  { state: 'done', title: 'Pitch pack, study notes, front-end dossier', body: 'Eight slides, Q&A, a three-minute demo script, and notes for every number.', meta: '' },
-  { state: 'turn', title: 'An honest pivot on EEG', body: 'Retested on 23 patients, the EEG model was much weaker than first reported. It is now shown as experimental and kept out of the probability.', meta: 'AUROC 0.663 / 0.624' },
-  { state: 'next', title: 'Real video, for the first time', body: 'Film consented, labelled events; run the sign extractor against video-EEG; tune the placeholder thresholds.', meta: 'needs a human' },
-  { state: 'next', title: 'Clinician review', body: 'Every sentence and every gene row, and the assumption that PNES leaves a calm EEG.', meta: 'needs a clinician' },
-  { state: 'next', title: 'Validation', body: 'Epileptic and PNES events with video-EEG, on the intended hardware, then a prospective study.', meta: 'needs a clinical partner' },
+  { state: 'done', title: 'Evidence ledger engine', body: 'Likelihood ratios, intervals, conflict detection, and next-test selection in zero-dependency JavaScript.', meta: 'Engine verified' },
+  { state: 'done', title: 'Video-sign extractor', body: 'Rule-based extraction for eye closure, head oscillation, limb asynchrony, and bursts; unknown stays unknown.', meta: 'Placeholder thresholds' },
+  { state: 'done', title: 'Standalone clinician workflow', body: 'Six-step case-to-report app with synthetic demo mode, offline storage, and zero analytics.', meta: 'Offline demo ready' },
+  { state: 'done', title: 'Gene and drug lookup table', body: '19 curated rules (16 verified against CPIC or primary papers, 3 withheld pending consensus).', meta: 'Clinician review pending' },
+  { state: 'done', title: 'Clinical documentation & dossier', body: 'Reference sheets, study notes, and source citations mapped to every displayed number.', meta: 'Documented' },
+  { state: 'turn', title: 'EEG model re-evaluated and isolated', body: 'Re-testing on 23 patients showed weak discrimination; the replay remains visible as experimental and excluded from the probability.', meta: 'AUROC 0.663 / 0.624' },
+  { state: 'next', title: 'Consented clinical video calibration', body: 'Collect labelled events alongside video-EEG to calibrate placeholder kinematic thresholds.', meta: 'Needs video cohort' },
+  { state: 'next', title: 'Specialist clinical review', body: 'Independent neurology review of copy, gene rows, and post-ictal PNES assumptions.', meta: 'Needs clinician' },
+  { state: 'next', title: 'Prospective validation study', body: 'Prospective validation against inpatient video-EEG on target hardware.', meta: 'Needs clinical partner' },
 ];
 
 export const NEVER_CLAIM = [

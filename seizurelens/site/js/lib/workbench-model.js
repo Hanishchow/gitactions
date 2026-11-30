@@ -7,8 +7,6 @@ import { posterior, nextBestTest, SIGNS } from '../../vendor/engine/ledger.js';
 export const SCORED_IDS = ['eyes_closed', 'lateral_tongue_bite', 'prolactin_raised', 'hrv_csi_high'];
 /** Signs listed for the clinician: they have no likelihood ratio, so they never change the number. */
 export const CHIP_IDS = SIGNS.filter((s) => s.qualitative).map((s) => s.id);
-/** The five signs a video extractor can report. */
-export const VIDEO_IDS = ['eyes_closed', 'side_to_side_head_movement', 'asynchronous_movements', 'long_duration', 'fluctuating_course'];
 
 export const DEFAULT_PRIOR = 0.5;
 export const clampPrior = (p) => (Number.isFinite(p) ? Math.min(0.99, Math.max(0.01, p)) : DEFAULT_PRIOR);
@@ -80,10 +78,9 @@ export function valueOf(state, id) {
  * Nothing in this build ships an analyser: window.SeizureLensAnalyzer is the hook the app's MediaPipe code can fill.
  */
 export function applyAnalysis(state, analysis, source = 'clip') {
-  const known = new Set(SIGNS.map((s) => s.id));
   const measured = {};
   for (const [id, v] of Object.entries(analysis?.observations ?? {})) {
-    if (!known.has(id) || id === 'eeg_post_slowing') continue;
+    if (!usable(id)) continue;
     measured[id] = v === true || v === false ? v : null;
   }
   return { ...state, source, measured, notes: Array.isArray(analysis?.notes) ? analysis.notes.map(String) : [] };

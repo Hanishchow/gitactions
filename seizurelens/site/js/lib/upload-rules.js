@@ -2,7 +2,6 @@
 // The clip never leaves the browser: it is previewed through an object URL and nothing is sent anywhere.
 
 export const ACCEPTED_EXT = ['.mp4', '.mov', '.m4v', '.webm', '.ogv'];
-export const ACCEPT_ATTR = 'video/mp4,video/quicktime,video/webm,video/ogg,.mp4,.mov,.m4v,.webm,.ogv';
 export const MAX_BYTES = 600 * 1024 * 1024; // 600 MB: a few minutes of phone video
 export const MIN_BYTES = 10 * 1024;
 
