@@ -1,5 +1,3 @@
-import { doiUrl } from './format.js';
-
 // Tiny DOM helpers. The dollar function is document.getElementById and is the only way the scripts look elements up by id
 // (a test checks that every id used here exists in index.html).
 export const $ = (id) => document.getElementById(id);
@@ -25,10 +23,8 @@ export function h(tag, attrs = {}, ...children) {
 export const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
 export const mount = (el, ...kids) => { clear(el).append(...kids.flat(Infinity).filter(Boolean)); return el; };
 
-/** A link to a DOI that opens doi.org, validated via doiUrl(). */
+/** A link to a DOI that opens doi.org. */
 export function doiLink(doi, text) {
-  const d = String(doi ?? '').trim().replace(/^doi:/i, '');
-  const url = doiUrl(d);
-  if (!url) return h('span', {}, text ?? String(doi ?? ''));
-  return h('a', { href: url, rel: 'noopener', target: '_blank' }, text ?? `doi:${d}`);
+  const d = String(doi).replace(/^doi:/i, '');
+  return h('a', { href: `https://doi.org/${d}`, rel: 'noopener', target: '_blank' }, text ?? `doi:${d}`);
 }

@@ -26,9 +26,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: |
-            seizurelens/site/package-lock.json
-            seizurelens/app/package-lock.json
+          cache-dependency-path: seizurelens/site/package-lock.json
       - name: Test engine
         working-directory: seizurelens/engine
         run: node --test
@@ -47,7 +45,7 @@ jobs:
       - name: Prepare public artifact
         run: |
           mkdir -p public-site
-          rsync -a --exclude=node_modules --exclude=tests --exclude=tools --exclude=assets/models --exclude=.gitignore --exclude=package.json --exclude=package-lock.json --exclude=README.md seizurelens/site/ public-site/
+          rsync -a --exclude=node_modules --exclude=tests --exclude=tools --exclude=assets/models --exclude=.gitignore seizurelens/site/ public-site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
